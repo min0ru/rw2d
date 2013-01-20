@@ -1,0 +1,35 @@
+   % ================= WSIMPLE.RW1 ==================
+   % Example of simple robot 
+   % with an eye
+   % and a gun.
+   % Run:    RW1_DUEL.EXE  WSIMPLE.RW1
+
+   ROBOT "WinSimple Robot"
+
+     COLOR FFD010
+
+     FRONT EYE
+     LEFT  GUN
+
+   START:
+
+     ACT FRONT        % Look in front
+     if N!=6 : L1     % If there is a robot there then
+        RIGHT
+        ACT LEFT      % shoot
+        LEFT
+        GOTO START
+     L1:
+     if N!=3 : L3     % If there is a box with missles then
+        STEP          % go ahead
+        GOTO START
+     L3:              % If there is neither box nor robot then
+                      % it means that there is a barrier in the direction 
+     if D==1 : L4     % If the distance from it is greater then 1 then
+        STEP          % make a step
+        GOTO START
+     L4:
+     RIGHT            % If the barrier is in the next cell
+     GOTO START       % turn to right
+
+   END
