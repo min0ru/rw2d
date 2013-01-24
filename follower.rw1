@@ -1,0 +1,74 @@
+robot "Follower"
+author "Shaos"
+left eye
+right eye
+back gun
+start:
+  buf = 0
+  recv bb
+  if N>=0 : start
+received:
+  % received code from mouse
+  oo=bb
+%  say "received coordinates:"
+%  print X
+%  print Y
+%  print oo
+  xx=X
+  yy=Y
+go_loop:
+  if yy>0 : go_straight
+  if yy==0 : go_left_right
+  left
+  left
+  yy=-yy
+  xx=-xx
+  goto go_straight
+go_left_right:
+  if xx==0 : go_finish
+  if xx<0 : go_left
+  % go right
+  right
+  tt=yy
+  yy=xx
+  xx=-tt
+  goto go_straight
+go_left:
+  left
+  tt=xx
+  xx=yy
+  yy=-tt
+go_straight:
+  if xx!=0 : go_step
+  if oo==2 : do_kill
+  if oo==6 : do_kill
+go_step:
+%  say "step"
+  step
+  if N>0 : go_check
+  yy=yy-1
+%  print xx
+%  print yy
+  recv bb
+  if N<0 : received
+  goto go_loop
+go_check:
+  recv bb
+  if N<0 : received
+  goto go_straight
+do_kill:
+  left
+  left
+  act back
+  act back
+  act back
+  act back
+  act back
+  left
+  left
+  oo = 0
+  goto go_straight
+go_finish:
+  say "I'm here"
+  goto start
+  end
