@@ -6,10 +6,6 @@
 
 #ifndef _ROBOTWAR_H
 #define _ROBOTWAR_H
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
 #include "my_text.h"
 
 #define VARMAX  32512

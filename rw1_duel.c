@@ -7,6 +7,10 @@
    2.2.x : 01.2013 (converted to C)
 */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 #include <math.h>
 #include "rw1_win.h"
 #include "rw1_duel.h"

@@ -4,6 +4,10 @@
    19 Jan 2013 - Rewritten as pure C program
 */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 #include "robotwar.h"
 #include "my_hex.h"
 #include "my_text.h"

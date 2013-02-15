@@ -53,3 +53,4 @@ int hex2i(char *s)
    if(len==8) n=(hexx(s[0])<<28)|(hexx(s[1])<<24)|(hexx(s[2])<<20)|(hexx(s[3])<<16)|(hexx(s[4])<<12)|(hexx(s[5])<<8)|(hexx(s[6])<<4)|hexx(s[7]);
    return n;
 }
+
