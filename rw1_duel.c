@@ -7,6 +7,7 @@
    2.2.x : 01.2013 (converted to C)
 */
 
+#include <math.h>
 #include "rw1_win.h"
 #include "rw1_duel.h"
 #include "my_hex.h"
@@ -66,19 +67,19 @@ struct mstru
 
 struct sstru
 {
-  USHORT time;
-  USHORT all_shoot;
-  USHORT good_shoot;
-  USHORT kill_shoot;
-  USHORT min_missle;
-  USHORT max_missle;
-  USHORT fin_missle;
-  USHORT min_energy;
-  USHORT max_energy;
-  USHORT fin_energy;
-  USHORT boxes;
-  USHORT damages;
-  USHORT reason;
+  unsigned short time;
+  unsigned short all_shoot;
+  unsigned short good_shoot;
+  unsigned short kill_shoot;
+  unsigned short min_missle;
+  unsigned short max_missle;
+  unsigned short fin_missle;
+  unsigned short min_energy;
+  unsigned short max_energy;
+  unsigned short fin_energy;
+  unsigned short boxes;
+  unsigned short damages;
+  unsigned short reason;
 } rwstat[MNUM];
 
 int selrobot[MNUM];
@@ -90,14 +91,14 @@ void Fire2(short i,short j,short k,short kr);
 void RShow(short k);
 void DrawSelect(int x,int y,int k);
 
-BYTE povx[NPOV][RW1SIZE][RW1SIZE];
-BYTE povy[NPOV][RW1SIZE][RW1SIZE];
+unsigned char povx[NPOV][RW1SIZE][RW1SIZE];
+unsigned char povy[NPOV][RW1SIZE][RW1SIZE];
 
 int rstep[MNUM];
 
 char _last[100];
 
-void msg(char *s){MessageBox(0,s,"Message",MB_OK|MB_ICONEXCLAMATION);}
+//void msg(char *s){MessageBox(0,s,"Message",MB_OK|MB_ICONEXCLAMATION);}
 
 void Message(char *s,int k)
 {
@@ -254,23 +255,14 @@ void TextureDraw(Texture *t,int x,int y)
   long *ptr = t->image;
   for(j=0;j<RW1SIZE;j++){
   for(i=0;i<RW1SIZE;i++){
-      if(*ptr) SetPixel(memDC,x+i,y+j,*ptr); /* WinAPI */
+      if(*ptr) WritePixel(x+i,y+j,*ptr);
       ptr++;
   }}
 }
 
 Texture trobot[MNUM];
 
-#define MAXSPR 256
-HBITMAP sprBitmap[MAXSPR];
-HDC sprDC[MAXSPR];
-int sprIndex[MAXSPR];
-int sprNum = 0;
-int sprStp = 9;
-int sprBeg = 0x1000;
 char SprStr[100];
-
-#define CELLSIZE  32
 
 // char code[16];
 // int codelen = 0; // 9 every time!
@@ -321,119 +313,6 @@ int spr_compile(char *_s,int f,char *code)
   return 1;
 }
 
-#define MAX_COLO 255
-
-long GetResizePixel(char *img,short ddx,short ddy,double fi,double fj)
-{
-   int i,j,k,i0,j0,i1,j1,r,g,b;
-   long lk;
-   int colo[4];
-   int colr[4];
-   int colg[4];
-   int colb[4];
-   double di,dj,mi,mj;
-   double d1,d2,dd[4],ddd;
-   double dr,dg,db;
-   di = (ddx-1)*fi;
-   dj = (ddy-1)*fj;
-   if(di<0) di=0;
-   if(di>=ddx) di=ddx-1;
-   if(dj<0) dj=0;
-   if(dj>=ddx) dj=ddy-1;
-   i0 = di;
-   j0 = dj;
-   i1 = i0;
-   j1 = j0;
-   mi = di-i0;
-   mj = dj-j0;
-   if(mi>0) i1++;
-   if(mj>0) j1++;
-   if(i0>=ddx) i0=ddx-1;
-   if(i1>=ddx) i1=ddx-1;
-   if(j0>=ddy) j0=ddy-1;
-   if(j1>=ddy) j1=ddy-1;
-   colo[0] = img[i0+j0*ddx];
-   colo[1] = img[i1+j0*ddx];
-   colo[2] = img[i0+j1*ddx];
-   colo[3] = img[i1+j1*ddx];
-#if 0
-   printf("%2.2X %2.2X %2.2X %2.2X\n",colo[0],colo[1],colo[2],colo[3]);
-#endif
-   for(i=0;i<4;i++)
-   {
-      k = colo[i]&7;
-#if 0
-      j = (colo[i]&8)>>3;
-#endif
-      colr[i] = ((k&4)>>2)*MAX_COLO;
-      colg[i] = ((k&2)>>1)*MAX_COLO;
-      colb[i] = ((k&1))*MAX_COLO;
-      if(!k) colr[i]<<=1;
-      if(!k) colg[i]<<=1;
-      if(!k) colb[i]<<=1;
-   }
-   d1 = di-i0;
-   d2 = dj-j0;
-   dd[0] = sqrt(d1*d1+d2*d2);
-   d1 = di-i1;
-   d2 = dj-j0;
-   dd[1] = sqrt(d1*d1+d2*d2);
-   d1 = di-i0;
-   d2 = dj-j1;
-   dd[2] = sqrt(d1*d1+d2*d2);
-   d1 = di-i1;
-   d2 = dj-j1;
-   dd[3] = sqrt(d1*d1+d2*d2);
-   for(i=0;i<4;i++) dd[i] = 1-dd[i];
-   ddd = dd[0]+dd[1]+dd[2]+dd[3];
-   for(i=0;i<4;i++) dd[i] = dd[i]/ddd;
-   dr = 0;
-   dg = 0;
-   db = 0;
-   for(i=0;i<4;i++)
-   {
-      dr += colr[i]*dd[i];
-      dg += colg[i]*dd[i];
-      db += colb[i]*dd[i];
-   }
-   r = dr;
-   g = dg;
-   b = db;
-   if(r<0) r=0;
-   if(g<0) g=0;
-   if(b<0) b=0;
-   if(r>MAX_COLO) r=MAX_COLO;
-   if(g>MAX_COLO) g=MAX_COLO;
-   if(b>MAX_COLO) b=MAX_COLO;
-   lk = (r|(g<<8)|(b<<16));
-   return lk;
-}
-
-int CreateSprite(char *image,int index)
-{
-  int i,j,k;
-  double dcol,drow;
-  long *bigimage;
-  bigimage = (long*)malloc(sizeof(long)*CELLSIZE*CELLSIZE);
-  if(bigimage==NULL) return 0;
-  dcol = drow = CELLSIZE;
-  k = 0;
-  for(j=0;j<CELLSIZE;j++){
-  for(i=0;i<CELLSIZE;i++){
-     bigimage[k++] = GetResizePixel(image,8,8,i/dcol,j/drow);
-  }}
-  sprBitmap[index] = CreateCompatibleBitmap(memDC,CELLSIZE,CELLSIZE);
-  sprDC[index] = CreateCompatibleDC(memDC);
-  SelectObject(sprDC[index],sprBitmap[index]);
-  k = 0;
-  for(j=0;j<CELLSIZE;j++){
-  for(i=0;i<CELLSIZE;i++){
-     SetPixel(sprDC[index],i,j,bigimage[k++]);
-  }}
-  free(bigimage);
-  return index;
-}
-
 int ReadSpr(char *s)
 {
   Line *lin;
@@ -464,9 +343,7 @@ int ReadSpr(char *s)
             j++;
          }
      }
-     CreateSprite(image,sprNum);
-     sprIndex[sprNum] = sprBeg + sprNum*sprStp;
-     sprNum++;
+     WriteSprite(image);
   }
   TextDel(spr);
   return 1;
@@ -500,11 +377,11 @@ void LeftPov(short n,short k)
    y = (RobotGetY(r[n]))<<SBIT;
    if(k<NPOV)
    {
-     BitBlt(memDC,x,y,RW1SIZE,RW1SIZE,hdEmpty,0,0,SRCCOPY);
+     WriteTile(x,y,TILE_EMPTY,RW1SIZE);
      for(i=0;i<RW1SIZE;i++){
      for(j=0;j<RW1SIZE;j++){
        b = TextureGetPixel(&trobot[n],povx[k][i][j],povy[k][i][j]);
-       if(b) SetPixel(memDC,x+i,y+j,b);
+       if(b) WritePixel(x+i,y+j,b);
      }}
      DrawSelect(x,y,n);
    }
@@ -524,11 +401,11 @@ void RightPov(short n,short k)
    if(k==0) TextureRight(&trobot[n]);
    if(k<NPOV)
    {
-     BitBlt(memDC,x,y,RW1SIZE,RW1SIZE,hdEmpty,0,0,SRCCOPY);
+     WriteTile(x,y,TILE_EMPTY,RW1SIZE);
      for(i=0;i<RW1SIZE;i++){
      for(j=0;j<RW1SIZE;j++){
        b = TextureGetPixel(&trobot[n],povx[NPOV-k-1][i][j],povy[NPOV-k-1][i][j]);
-       if(b) SetPixel(memDC,x+i,y+j,b);
+       if(b) WritePixel(x+i,y+j,b);
      }}
      DrawSelect(x,y,n);
    }
@@ -544,139 +421,139 @@ void Sound(short i,short d)
    sprintf(str,"%i %i",i,d);
 }
 
-#define ENERGYCOLOR RGB(200,255,0)
-#define STATE1COLOR RGB(150,0,0)
-#define STATE2COLOR RGB(200,200,0)
-#define STATE3COLOR RGB(0,150,0)
-#define MISSLECOLOR RGB(0,63,255)
+#define ENERGYCOLOR 0x00FFFF // RGB(200,255,0)
+#define STATE1COLOR 0x000096 // RGB(150,0,0)
+#define STATE2COLOR 0x00C8C8 // RGB(200,200,0)
+#define STATE3COLOR 0x009600 // RGB(0,150,0)
+#define MISSLECOLOR 0xFF3F00 // RGB(0,63,255)
 
 void DrawDigit(int x,int y,int d)
 {
    switch(d)
    {
      case 0:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 1:
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x+1,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 2:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 3:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 4:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 5:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 6:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 7:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 8:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x,y+3,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x,y+3,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
      case 9:
-       SetPixel(memDC,x,y,MISSLECOLOR);
-       SetPixel(memDC,x+1,y,MISSLECOLOR);
-       SetPixel(memDC,x+2,y,MISSLECOLOR);
-       SetPixel(memDC,x,y+1,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+1,MISSLECOLOR);
-       SetPixel(memDC,x,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+2,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+3,MISSLECOLOR);
-       SetPixel(memDC,x,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+1,y+4,MISSLECOLOR);
-       SetPixel(memDC,x+2,y+4,MISSLECOLOR);
+       WritePixel(x,y,MISSLECOLOR);
+       WritePixel(x+1,y,MISSLECOLOR);
+       WritePixel(x+2,y,MISSLECOLOR);
+       WritePixel(x,y+1,MISSLECOLOR);
+       WritePixel(x+2,y+1,MISSLECOLOR);
+       WritePixel(x,y+2,MISSLECOLOR);
+       WritePixel(x+1,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+2,MISSLECOLOR);
+       WritePixel(x+2,y+3,MISSLECOLOR);
+       WritePixel(x,y+4,MISSLECOLOR);
+       WritePixel(x+1,y+4,MISSLECOLOR);
+       WritePixel(x+2,y+4,MISSLECOLOR);
        break;
    }
 }
@@ -691,20 +568,20 @@ void DrawSelect(int x,int y,int k)
    kk = r[k]->E;
    for(ii=0;ii<kk;ii++)
    {
-      SetPixel(memDC,xx,yy,ENERGYCOLOR);
-      SetPixel(memDC,xx+1,yy,ENERGYCOLOR);
+      WritePixel(xx,yy,ENERGYCOLOR);
+      WritePixel(xx+1,yy,ENERGYCOLOR);
       yy -= 2;
    }
    // My Robots
    if(myrobot[k])
-      ii = RGB(0,255,0);
+      ii = 0x00FF00; // RGB(0,255,0);
    else
-      ii = RGB(255,0,0);
+      ii = 0x0000FF; // RGB(255,0,0);
    yy = y+1;
    for(xx=x+RW1SIZE-8;xx<=x+RW1SIZE-2;xx++)
-      SetPixel(memDC,xx,yy,ii);
+      WritePixel(xx,yy,ii);
    for(yy=y+1;yy<=y+8;yy++)
-      SetPixel(memDC,xx,yy,ii);
+      WritePixel(xx,yy,ii);
    // Missle Number
    kk = r[k]->M;
    if(kk==0) return;
@@ -726,7 +603,7 @@ void RShow(short k)
    if(f_f>=200) return;
    x = (RobotGetX(r[k]))<<SBIT;
    y = (RobotGetY(r[k]))<<SBIT;
-   BitBlt(memDC,x,y,RW1SIZE,RW1SIZE,hdEmpty,0,0,SRCCOPY);
+   WriteTile(x,y,TILE_EMPTY,RW1SIZE);
    if(r[k]->E>0)
    {
       TextureDraw(&trobot[k],x,y);
@@ -803,32 +680,32 @@ void Fire1(short i,short j,short k,short kr)
     case 0:
       MAP_(i,j,0);
       if(f_f<200) //tfire.Draw(x,y);
-         BitBlt(memDC,x,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+         WriteTile(x,y,TILE_FIRE,RW1SIZE);
       break;
     case 1:
       if(f_f<200)
       {
        if(y>=RW1SIZE)
-          BitBlt(memDC,x,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE)
-          BitBlt(memDC,x+RW1SIZE,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y,TILE_FIRE,RW1SIZE);
        if(y<dy-RW1SIZE)
-          BitBlt(memDC,x,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y+RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x>=RW1SIZE)
-          BitBlt(memDC,x-RW1SIZE,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y,TILE_FIRE,RW1SIZE);
       }
       break;
     case 2:
       if(f_f<200)
       {
        if(x>=RW1SIZE&&y>=RW1SIZE)    // tfire.Draw(x-RW1SIZE,y-RW1SIZE);
-          BitBlt(memDC,x-RW1SIZE,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE&&y>=RW1SIZE)  // tfire.Draw(x+RW1SIZE,y-RW1SIZE);
-          BitBlt(memDC,x+RW1SIZE,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE&&y<dy-RW1SIZE)// tfire.Draw(x+RW1SIZE,y+RW1SIZE);
-          BitBlt(memDC,x+RW1SIZE,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y+RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x>=RW1SIZE&&y<dy-RW1SIZE)  // tfire.Draw(x-RW1SIZE,y+RW1SIZE);
-          BitBlt(memDC,x-RW1SIZE,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y+RW1SIZE,TILE_FIRE,RW1SIZE);
       }
       break;
     case 3:
@@ -873,12 +750,10 @@ void Fire1(short i,short j,short k,short kr)
                 if((MAPLO_(ii,jj)>>4)!=1)
                 {  MAP_(ii,jj,0);
                    if(f_f<200) //tempty.Draw(ii<<SBIT,jj<<SBIT);
-                      BitBlt(memDC,ii<<SBIT,jj<<SBIT,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                      WriteTile(ii<<SBIT,jj<<SBIT,TILE_EMPTY,RW1SIZE);
                 }
                 else if(f_f<200) //thole.Draw(ii<<SBIT,jj<<SBIT);
-                        BitBlt(memDC,ii<<SBIT,jj<<SBIT,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                        WriteTile(ii<<SBIT,jj<<SBIT,TILE_EMPTY,RW1SIZE);
              }
           }
       }}
@@ -902,42 +777,42 @@ void Fire2(short i,short j,short k,short kr)
       if(f_f<200)
       {
 //       tfire.Draw(x,y);
-       BitBlt(memDC,x,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+       WriteTile(x,y,TILE_FIRE,RW1SIZE);
 //    case 1:
        if(y>=RW1SIZE)   //tfire.Draw(x,y-RW1SIZE);
-          BitBlt(memDC,x,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE) //tfire.Draw(x+RW1SIZE,y);
-          BitBlt(memDC,x+RW1SIZE,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y,TILE_FIRE,RW1SIZE);
        if(y<dy-RW1SIZE) //tfire.Draw(x,y+RW1SIZE);
-          BitBlt(memDC,x,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y+RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x>=RW1SIZE)   //tfire.Draw(x-RW1SIZE,y);
-          BitBlt(memDC,x-RW1SIZE,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y,TILE_FIRE,RW1SIZE);
       }
       break;
     case 1:
       if(f_f<200)
       {
        if(x>=RW1SIZE&&y>=RW1SIZE)     //tfire.Draw(x-RW1SIZE,y-RW1SIZE);
-          BitBlt(memDC,x-RW1SIZE,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE&&y>=RW1SIZE)   //tfire.Draw(x+RW1SIZE,y-RW1SIZE);
-          BitBlt(memDC,x+RW1SIZE,y-RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y-RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x<dx-RW1SIZE&&y<dy-RW1SIZE) //tfire.Draw(x+RW1SIZE,y+RW1SIZE);
-          BitBlt(memDC,x+RW1SIZE,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+RW1SIZE,y+RW1SIZE,TILE_FIRE,RW1SIZE);
        if(x>=RW1SIZE&&y<dy-RW1SIZE)   //tfire.Draw(x-RW1SIZE,y+RW1SIZE);
-          BitBlt(memDC,x-RW1SIZE,y+RW1SIZE,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-RW1SIZE,y+RW1SIZE,TILE_FIRE,RW1SIZE);
       }
       break;
     case 2:
       if(f_f<200)
       {
        if(x>=siz2)   //tfire.Draw(x-siz2,y);
-          BitBlt(memDC,x-siz2,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x-siz2,y,TILE_FIRE,RW1SIZE);
        if(y>=siz2)   //tfire.Draw(x,y-siz2);
-          BitBlt(memDC,x,y-siz2,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y-siz2,TILE_FIRE,RW1SIZE);
        if(x<dx-siz2) //tfire.Draw(x+siz2,y);
-          BitBlt(memDC,x+siz2,y,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x+siz2,y,TILE_FIRE,RW1SIZE);
        if(y<dy-siz2) //tfire.Draw(x,y+siz2);
-          BitBlt(memDC,x,y+siz2,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+          WriteTile(x,y+siz2,TILE_FIRE,RW1SIZE);
       }
       break;
     case 3:
@@ -946,7 +821,7 @@ void Fire2(short i,short j,short k,short kr)
          x = ii+i;
          y = jj+j;
          if(x>=0&&y>=0&&x<DDX&&y<DDY&&f_f<200) //tfire.Draw(x<<SBIT,y<<SBIT);
-            BitBlt(memDC,x<<SBIT,y<<SBIT,RW1SIZE,RW1SIZE,hdFire,0,0,SRCCOPY);
+            WriteTile(x<<SBIT,y<<SBIT,TILE_FIRE,RW1SIZE);
       }}
       break;
     case 4:
@@ -991,12 +866,10 @@ void Fire2(short i,short j,short k,short kr)
                 if((MAPLO_(ii,jj)>>4)!=1)
                 { MAP_(ii,jj,0);
                   if(f_f<200) //tempty.Draw(ii<<SBIT,jj<<SBIT);
-                     BitBlt(memDC,ii<<SBIT,jj<<SBIT,RW1SIZE,RW1SIZE,
-                            hdEmpty,0,0,SRCCOPY);
+                     WriteTile(ii<<SBIT,jj<<SBIT,TILE_EMPTY,RW1SIZE);
                 }
                 else if(f_f<200) //thole.Draw(ii<<SBIT,jj<<SBIT);
-                        BitBlt(memDC,ii<<SBIT,jj<<SBIT,RW1SIZE,RW1SIZE,
-                            hdHole,0,0,SRCCOPY);
+                        WriteTile(ii<<SBIT,jj<<SBIT,TILE_HOLE,RW1SIZE);
 
              }
           }
@@ -1012,8 +885,8 @@ void htrace(int x,int y,int xk)
   if(f_f>=200) return;
   for(i=x;i<=xk;i+=4)
   {
-    for(j=y+ 6;j<y+10;j++) SetPixel(memDC,i,j,TCOL);
-    for(j=y+22;j<y+26;j++) SetPixel(memDC,i,j,TCOL);
+    for(j=y+ 6;j<y+10;j++) WritePixel(i,j,TCOL);
+    for(j=y+22;j<y+26;j++) WritePixel(i,j,TCOL);
   }
 }
 
@@ -1023,8 +896,8 @@ void vtrace(int x,int y,int yk)
   if(f_f>=200) return;
   for(j=y;j<=yk;j+=4)
   {
-    for(i=x+ 6;i<x+10;i++) SetPixel(memDC,i,j,TCOL);
-    for(i=x+22;i<x+26;i++) SetPixel(memDC,i,j,TCOL);
+    for(i=x+ 6;i<x+10;i++) WritePixel(i,j,TCOL);
+    for(i=x+22;i<x+26;i++) WritePixel(i,j,TCOL);
   }
 }
 
@@ -1038,7 +911,7 @@ void exits(char *s,int e)
    if(e==3) strcat(str,"Can't open file: ");
    if(e==4) strcat(str,"Too many options: ");
    sprintf(st2,"%s %s !\n\n",str,s);
-   MessageBox(0,st2,"Fatal Error",MB_OK|MB_ICONEXCLAMATION);
+   WriteFatal(st2);
    exit(-1);
 }
 
@@ -1399,26 +1272,20 @@ int rw1_draw(void)
         k++;
         switch(kk1)
         {
-           case 0: BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+           case 0: WriteTile(i<<SBIT,j<<SBIT,TILE_EMPTY,RW1SIZE);
                    break;
-           case 1: BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdHole,0,0,SRCCOPY);
+           case 1: WriteTile(i<<SBIT,j<<SBIT,TILE_HOLE,RW1SIZE);
                    break;
-           case 2: BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdStone[kk2-1],0,0,SRCCOPY);
+           case 2: WriteTile(i<<SBIT,j<<SBIT,TILE_STONE1+kk2-1,RW1SIZE);
                    break;
-           case 3: BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdPile[0],0,0,SRCCOPY);
+           case 3: WriteTile(i<<SBIT,j<<SBIT,TILE_PILE1,RW1SIZE); // TODO: pile rotation
                    break;
-           case 4: BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdReactor,0,0,SRCCOPY);
+           case 4: WriteTile(i<<SBIT,j<<SBIT,TILE_REACTOR,RW1SIZE);
                    break;
            case 6: kk2 = map[k-1]>>8;
                    x[kk2] = i;
                    y[kk2] = j;
-                   BitBlt(memDC,i<<SBIT,j<<SBIT,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                   WriteTile(i<<SBIT,j<<SBIT,TILE_EMPTY,RW1SIZE);
                    break;
         }
     }}
@@ -1585,12 +1452,12 @@ int rw1_draw(void)
 
   rtime = 0;
 
-  #if 0
+/*
    for(i=0;i<sprNum;i++)
    {
       BitBlt(memDC,i<<SBIT,9<<SBIT,RW1SIZE,RW1SIZE,sprDC[i],0,0,SRCCOPY);
    }
-  #endif
+*/
 
   return 1;
 }
@@ -1633,7 +1500,7 @@ int substep = 0;
 int ok = 1;
 int ibre = 2000;
 
-DWORD rw1_step(LPVOID param)
+unsigned long rw1_step(void* param)
 {
  static char str[2048];
  static int i,j,k,a[MNUM];
@@ -1693,7 +1560,7 @@ sprintf(str,"%u",rtime++);  // !!!
             if((MAPLO_(_X_box[j],_Y_box[j])>>4)==0)
             {   MAP_(_X_box[j],_Y_box[j],0x30);
                 if(f_f<200) //tbox.Draw(_X_box[j]<<SBIT,_Y_box[j]<<SBIT);
-                   BitBlt(memDC,_X_box[j]<<SBIT,_Y_box[j]<<SBIT,RW1SIZE,RW1SIZE,hdPile[0],0,0,SRCCOPY);
+                   WriteTile(_X_box[j]<<SBIT,_Y_box[j]<<SBIT,TILE_PILE1,RW1SIZE);
             }
         }
      }
@@ -1953,10 +1820,8 @@ sprintf(str,"%u",rtime++);  // !!!
                   {
                      //tempty.Draw(i1,j1);
                      //tempty.Draw(i2,j2);
-                     BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
-                     BitBlt(memDC,i2,j2,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                     WriteTile(i1,j1,TILE_EMPTY,RW1SIZE);
+                     WriteTile(i2,j2,TILE_EMPTY,RW1SIZE);
                   }
                   ix = RR(i1,i2,j);
                   iy = RR(j1,j2,j);
@@ -2013,33 +1878,33 @@ sprintf(str,"%u",rtime++);  // !!!
                      case 0:
                           if(++comx[i]>=DDX) comd[i]=1;
                           else if(f_f<200)
-                           BitBlt(memDC,(comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        MISSIZE,MISSIZE,hdBall,0,0,SRCCOPY);
+                           WriteTile((comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     TILE_BALL,MISSIZE);
                           //tmissle0.Draw(comx[i]<<SBIT,comy[i]<<SBIT);
                           break;
                      case 1:
                           if(--comy[i]<0) comd[i]=1;
                           else if(f_f<200)
-                           BitBlt(memDC,(comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        MISSIZE,MISSIZE,hdBall,0,0,SRCCOPY);
+                           WriteTile((comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     TILE_BALL,MISSIZE);
                           //tmissle1.Draw(comx[i]<<SBIT,comy[i]<<SBIT);
                           break;
                      case 2:
                           if(--comx[i]<0) comd[i]=1;
                           else if(f_f<200)
-                           BitBlt(memDC,(comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        MISSIZE,MISSIZE,hdBall,0,0,SRCCOPY);
+                           WriteTile((comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     TILE_BALL,MISSIZE);
                           //tmissle2.Draw(comx[i]<<SBIT,comy[i]<<SBIT);
                           break;
                      case 3:
                           if(++comy[i]>=DDY) comd[i]=1;
                           else if(f_f<200)
-                           BitBlt(memDC,(comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
-                                        MISSIZE,MISSIZE,hdBall,0,0,SRCCOPY);
+                           WriteTile((comx[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     (comy[i]<<SBIT)+RW1SIZE2-MISSIZE2,
+                                     TILE_BALL,MISSIZE);
                           //tmissle3.Draw(comx[i]<<SBIT,comy[i]<<SBIT);
                           break;
                   }
@@ -2052,8 +1917,7 @@ sprintf(str,"%u",rtime++);  // !!!
                   {
                      MAP_(i2,j2,0);
                      if(f_f<200) //tempty.Draw(i2<<SBIT,j2<<SBIT,5);
-                        BitBlt(memDC,i2<<SBIT,j2<<SBIT,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                        WriteTile(i2<<SBIT,j2<<SBIT,TILE_EMPTY,RW1SIZE);
                   }
                   if(comd[i]) break;
                   i1 = comx[i]<<SBIT;
@@ -2063,28 +1927,24 @@ sprintf(str,"%u",rtime++);  // !!!
                      case 0: MAP_(comx[i],comy[i],0x50|comk[i]); // 05.11.2002 !!!
                              break;
                      case 1: if(f_f<200) //thole.Draw(i1,j1);
-                                BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                       hdHole,0,0,SRCCOPY);
+                                WriteTile(i1,j1,TILE_HOLE,RW1SIZE);
                              break;
                      case 2: k2 = MAPLO_(comx[i],comy[i])&0x0F;
                              if(f_f<200) //tfire.Draw(i1,j1);
-                                BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                       hdFire,0,0,SRCCOPY);
+                                WriteTile(i1,j1,TILE_FIRE,RW1SIZE);
                              Sound(FIREF,FIRES); //SS
 
                              if(--k2>0)
                              {  if(f_f<200)
                                 {  //tstone.Draw(i1,j1);
-                                   BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                          hdStone[k2-1],0,0,SRCCOPY);
+                                   WriteTile(i1,j1,TILE_STONE1+k2-1,RW1SIZE);
                                    //DrawChar(i1+4,j1+4,k2+'0',192,210); !!!
                                 }
                                 MAP_(comx[i],comy[i],0x20+k2);
                              }
                              else
                              {  if(f_f<200) //tempty.Draw(i1,j1);
-                                   BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                          hdEmpty,0,0,SRCCOPY);
+                                   WriteTile(i1,j1,TILE_EMPTY,RW1SIZE);
                                 MAP_(comx[i],comy[i],0);
                              }
                              comd[i] = 1;
@@ -2120,12 +1980,10 @@ sprintf(str,"%u",rtime++);  // !!!
                              }
                              if(f_f<200)
                              {  //tfire.Draw(i1,j1); !!!
-                                BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                       hdFire,0,0,SRCCOPY);
+                                WriteTile(i1,j1,TILE_FIRE,RW1SIZE);
                                 Sound(FIREF,FIRES); //SS
                                 //tempty.Draw(i1,j1);
-                                BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                       hdEmpty,0,0,SRCCOPY);
+                                WriteTile(i1,j1,TILE_EMPTY,RW1SIZE);
                              }
                              MAP_(comx[i],comy[i],0);
                              comd[i] = 1;
@@ -2145,12 +2003,10 @@ sprintf(str,"%u",rtime++);  // !!!
                               }
                              }
                              if(f_f<200) //tfire.Draw(i1,j1);
-                             BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                 hdFire,0,0,SRCCOPY);
+                             WriteTile(i1,j1,TILE_FIRE,RW1SIZE);
                              Sound(FIREF,FIRES);
                              if(nn<NUM) RShow(nn);
-                             else BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,
-                                         hdEmpty,0,0,SRCCOPY);
+                             else WriteTile(i1,j1,TILE_EMPTY,RW1SIZE);
                              comd[i] = 1;
                              break;
                      default:
@@ -2158,7 +2014,7 @@ sprintf(str,"%u",rtime++);  // !!!
                              sprintf(str,"Fatal Error: 1001\n\n"
                                          "comn=%i x=%i y=%i\n",
                                          comn[i],comx[i],comy[i]);
-                             MessageBox(0,str,"Fatal Error",MB_OK|MB_ICONEXCLAMATION);
+                             WriteFatal(str);
                              exit(1);
                              break;
                   }
@@ -2238,8 +2094,7 @@ sprintf(str,"%u",rtime++);  // !!!
                   i2 <<= SBIT;
                   i3 <<= SBIT;
                   if(f_f<200) //tempty.Draw(i2,i3);
-                     BitBlt(memDC,i2,i3,RW1SIZE,RW1SIZE,
-                          hdEmpty,0,0,SRCCOPY);
+                     WriteTile(i2,i3,TILE_EMPTY,RW1SIZE);
                   r[k]->E = 0;
                   r[k]->N = 0;
                   rwstat[k].reason = 1;
@@ -2284,16 +2139,8 @@ sprintf(str,"%u",rtime++);  // !!!
                   break;
              case 0x16: // set
                   k = command[i]&0xFF;
-                  nn = (comi[i]&(sprBeg-1))/sprStp;
-             //     WriteShell("SET ");
-             //     WriteShellInt(nn);
-                  if(nn>=0&&nn<sprNum)
-                  {
-                     i1 = comx[i]<<SBIT;
-                     j1 = comy[i]<<SBIT;
-                     if(f_f<200&&Platform==2) BitBlt(memDC,i1,j1,RW1SIZE,RW1SIZE,sprDC[nn],0,0,SRCCOPY);
-                //     comk[i]
-                  }
+                  if(f_f<200 && Platform==2)
+                     WriteTile(comx[i]<<SBIT,comy[i]<<SBIT,-comi[i],RW1SIZE);
                   command[i] = 0;
                   break;
            }

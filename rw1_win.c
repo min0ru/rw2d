@@ -1,10 +1,19 @@
 /* RW1_WIN.CPP - Shabarshin A.A. 22.07.1999 */
 
+#include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
 #include <direct.h>
 #include "rw1_win.h"
 #include "rw1_duel.h"
+
+#define TIMER_ID   111
+#define TIMER_MS   36
+#define SCROLLSTEP 16
+
+#define WM_MYREG (WM_USER+100)
+#define WM_MYCOM (WM_USER+101)
 
 LRESULT CALLBACK WindowFunc (HWND, UINT, WPARAM, LPARAM);
 
@@ -74,6 +83,129 @@ void SetPathes(void)
 // MessageBox(NULL,path,"Path",MB_OK);
 }
 
+#define MAXSPR 256
+HBITMAP sprBitmap[MAXSPR];
+HDC sprDC[MAXSPR];
+int sprIndex[MAXSPR];
+int sprNum = 0;
+int sprStp = 9;
+int sprBeg = 0x1000;
+
+#define CELLSIZE  32
+
+#define MAX_COLO 255
+
+long GetResizePixel(char *img,short ddx,short ddy,double fi,double fj)
+{
+   int i,j,k,i0,j0,i1,j1,r,g,b;
+   long lk;
+   int colo[4];
+   int colr[4];
+   int colg[4];
+   int colb[4];
+   double di,dj,mi,mj;
+   double d1,d2,dd[4],ddd;
+   double dr,dg,db;
+   di = (ddx-1)*fi;
+   dj = (ddy-1)*fj;
+   if(di<0) di=0;
+   if(di>=ddx) di=ddx-1;
+   if(dj<0) dj=0;
+   if(dj>=ddx) dj=ddy-1;
+   i0 = di;
+   j0 = dj;
+   i1 = i0;
+   j1 = j0;
+   mi = di-i0;
+   mj = dj-j0;
+   if(mi>0) i1++;
+   if(mj>0) j1++;
+   if(i0>=ddx) i0=ddx-1;
+   if(i1>=ddx) i1=ddx-1;
+   if(j0>=ddy) j0=ddy-1;
+   if(j1>=ddy) j1=ddy-1;
+   colo[0] = img[i0+j0*ddx];
+   colo[1] = img[i1+j0*ddx];
+   colo[2] = img[i0+j1*ddx];
+   colo[3] = img[i1+j1*ddx];
+#if 0
+   printf("%2.2X %2.2X %2.2X %2.2X\n",colo[0],colo[1],colo[2],colo[3]);
+#endif
+   for(i=0;i<4;i++)
+   {
+      k = colo[i]&7;
+#if 0
+      j = (colo[i]&8)>>3;
+#endif
+      colr[i] = ((k&4)>>2)*MAX_COLO;
+      colg[i] = ((k&2)>>1)*MAX_COLO;
+      colb[i] = ((k&1))*MAX_COLO;
+      if(!k) colr[i]<<=1;
+      if(!k) colg[i]<<=1;
+      if(!k) colb[i]<<=1;
+   }
+   d1 = di-i0;
+   d2 = dj-j0;
+   dd[0] = sqrt(d1*d1+d2*d2);
+   d1 = di-i1;
+   d2 = dj-j0;
+   dd[1] = sqrt(d1*d1+d2*d2);
+   d1 = di-i0;
+   d2 = dj-j1;
+   dd[2] = sqrt(d1*d1+d2*d2);
+   d1 = di-i1;
+   d2 = dj-j1;
+   dd[3] = sqrt(d1*d1+d2*d2);
+   for(i=0;i<4;i++) dd[i] = 1-dd[i];
+   ddd = dd[0]+dd[1]+dd[2]+dd[3];
+   for(i=0;i<4;i++) dd[i] = dd[i]/ddd;
+   dr = 0;
+   dg = 0;
+   db = 0;
+   for(i=0;i<4;i++)
+   {
+      dr += colr[i]*dd[i];
+      dg += colg[i]*dd[i];
+      db += colb[i]*dd[i];
+   }
+   r = dr;
+   g = dg;
+   b = db;
+   if(r<0) r=0;
+   if(g<0) g=0;
+   if(b<0) b=0;
+   if(r>MAX_COLO) r=MAX_COLO;
+   if(g>MAX_COLO) g=MAX_COLO;
+   if(b>MAX_COLO) b=MAX_COLO;
+   lk = (r|(g<<8)|(b<<16));
+   return lk;
+}
+
+int CreateSprite(char *image,int index)
+{
+  int i,j,k;
+  double dcol,drow;
+  long *bigimage;
+  bigimage = (long*)malloc(sizeof(long)*CELLSIZE*CELLSIZE);
+  if(bigimage==NULL) return 0;
+  dcol = drow = CELLSIZE;
+  k = 0;
+  for(j=0;j<CELLSIZE;j++){
+  for(i=0;i<CELLSIZE;i++){
+     bigimage[k++] = GetResizePixel(image,8,8,i/dcol,j/drow);
+  }}
+  sprBitmap[index] = CreateCompatibleBitmap(memDC,CELLSIZE,CELLSIZE);
+  sprDC[index] = CreateCompatibleDC(memDC);
+  SelectObject(sprDC[index],sprBitmap[index]);
+  k = 0;
+  for(j=0;j<CELLSIZE;j++){
+  for(i=0;i<CELLSIZE;i++){
+     SetPixel(sprDC[index],i,j,bigimage[k++]);
+  }}
+  free(bigimage);
+  return index;
+}
+
 HANDLE hStdOut;
 
 HWND CreateShell (LPCSTR szTitle)
@@ -86,19 +218,103 @@ HWND CreateShell (LPCSTR szTitle)
    return NULL;
 }
 
-BOOL WriteShell(LPSTR str)
+int WriteShell(char* str)
 {
    DWORD dwBuf;
    if(fHidden) return 0;
    return WriteConsole(hStdOut,str,lstrlen(str),&dwBuf,NULL);
 }
 
-BOOL WriteShellInt(int i)
+int WriteShellInt(int i)
 {
    char str[32];
    if(fHidden) return 0;
    sprintf(str,"%i (%4.4X) %c\n",i,i,(i>0x20&&i<0xFF)?i:' ');
    return WriteShell(str);
+}
+
+int WriteFatal(char* str)
+{
+   MessageBox(0,str,"Fatal Error",MB_OK|MB_ICONEXCLAMATION);
+   return 1;
+}
+
+int WritePixel(int x, int y, long c)
+{
+   SetPixel(memDC,x,y,c);
+   return 1;
+}
+
+int WriteSprite(char* image)
+{
+   CreateSprite(image,sprNum);
+   sprIndex[sprNum] = sprBeg + sprNum*sprStp;
+   return sprNum++;
+}
+
+int WriteTile(int x, int y, int t, int s)
+{
+   int nn,r = 1;
+   if(t<0)
+   {
+     nn = ((-t)&(sprBeg-1))/sprStp;
+//     WriteShell("SET ");
+//     WriteShellInt(nn);
+     if(nn>=0&&nn<sprNum)
+        BitBlt(memDC,x,y,s,s,sprDC[nn],0,0,SRCCOPY);
+     return r;
+   }
+   switch(t)
+   {
+     case TILE_PILE1:
+       BitBlt(memDC,x,y,s,s,hdPile[0],0,0,SRCCOPY);
+       break;
+     case TILE_PILE2:
+       BitBlt(memDC,x,y,s,s,hdPile[1],0,0,SRCCOPY);
+       break;
+     case TILE_PILE3:
+       BitBlt(memDC,x,y,s,s,hdPile[2],0,0,SRCCOPY);
+       break;
+     case TILE_PILE4:
+       BitBlt(memDC,x,y,s,s,hdPile[3],0,0,SRCCOPY);
+       break;
+     case TILE_PILE5:
+       BitBlt(memDC,x,y,s,s,hdPile[4],0,0,SRCCOPY);
+       break;
+     case TILE_EMPTY:
+       BitBlt(memDC,x,y,s,s,hdEmpty,0,0,SRCCOPY);
+       break;
+     case TILE_STONE1:
+       BitBlt(memDC,x,y,s,s,hdStone[0],0,0,SRCCOPY);
+       break;
+     case TILE_STONE2:
+       BitBlt(memDC,x,y,s,s,hdStone[1],0,0,SRCCOPY);
+       break;
+     case TILE_STONE3:
+       BitBlt(memDC,x,y,s,s,hdStone[2],0,0,SRCCOPY);
+       break;
+     case TILE_STONE4:
+       BitBlt(memDC,x,y,s,s,hdStone[3],0,0,SRCCOPY);
+       break;
+     case TILE_STONE5:
+       BitBlt(memDC,x,y,s,s,hdStone[4],0,0,SRCCOPY);
+       break;
+     case TILE_REACTOR:
+       BitBlt(memDC,x,y,s,s,hdReactor,0,0,SRCCOPY);
+       break;
+     case TILE_HOLE:
+       BitBlt(memDC,x,y,s,s,hdHole,0,0,SRCCOPY);
+       break;
+     case TILE_FIRE:
+       BitBlt(memDC,x,y,s,s,hdFire,0,0,SRCCOPY);
+       break;
+     case TILE_BALL:
+       BitBlt(memDC,x,y,s,s,hdBall,0,0,SRCCOPY);
+       break;
+     default:
+       r = 0;
+   }
+   return r;
 }
 
 int WINAPI WinMain ( HINSTANCE hThisIn,

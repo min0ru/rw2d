@@ -1,8 +1,6 @@
 #ifndef __RW1_DUEL_H
 #define __RW1_DUEL_H
 
-#include <time.h>
-
 #define VERSION "2.2-alpha (" __DATE__ ")"
 
 //#define FULLDEB
@@ -60,7 +58,7 @@ extern "C" {
 #endif
 int rw1_init(int argc,char **argv);
 int rw1_draw(void);
-DWORD rw1_step(LPVOID param);
+unsigned long rw1_step(void* param);
 extern void RShow(short k);
 extern void RSend(int x, int y);
 extern void RSelect(int x1, int y1, int x2, int y2);

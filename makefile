@@ -33,7 +33,7 @@ robotwar.obj: robotwar.c robotwar.h
     $(cc) $(cflags) robotwar.c
 
 rw1_duel.obj: rw1_duel.c rw1_duel.h
-    $(cc) $(cflags) rw1_duel.c 
+    $(cc) $(cflags) rw1_duel.c
 
 my_hex.obj: my_hex.c my_hex.h
     $(cc) $(cflags) my_hex.c
