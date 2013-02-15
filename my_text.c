@@ -1,11 +1,12 @@
-/* my_text.c - Alexander Shabarshin (shaos@mail.ru)
+/* my_text.c - Alexander A. Shabarshin <ashabarshin@gmail.com>
 
-   Classes Text and Line for representation of text as list of lines
+   RELEASED AS PUBLIC DOMAIN, USE ON YOUR OWN RISK!!!
 
    29 Nov 1996 - First C++ version (http://home.ural.ru/~shabun/public/TEXT.ZIP)
    31 Oct 2000 - Modified for ANSI-C (includable file text.hpp without classes)
    28 Nov 2005 - Divided to my_text.h and my_text.c files (with fixes and comments)
-*/   
+   14 Feb 2013 - Added some old functions for string manipulations
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -323,7 +324,7 @@ int TextSort(Text *t, TextFld field)
    ff=1;
    if(t->num<1) return 0;
    switch(field)
-   {  
+   {
       case TextFldNul:
               break;
       case TextFldStr:
@@ -575,22 +576,22 @@ Line* TextFindNext(Text *t)
       switch(t->find_fld)
       {
          case TextFldNul: res++; break;
-	 case TextFldStr: if(!strcmp(l->str,t->find_str)) res++; break;    
-	 case TextFldTyp: if(l->type==t->find_type) res++; break;    
-	 case TextFldId1: if(l->id==t->find_id) res++; break;    
-	 case TextFldId2: if(l->id2==t->find_id2) res++; break;    
-	 case TextFldAdr: if(l->adr==t->find_adr) res++; break;    
-	 case TextFldLen: if(l->len==t->find_len) res++; break;    
+         case TextFldStr: if(!strcmp(l->str,t->find_str)) res++; break;
+         case TextFldTyp: if(l->type==t->find_type) res++; break;
+         case TextFldId1: if(l->id==t->find_id) res++; break;
+         case TextFldId2: if(l->id2==t->find_id2) res++; break;
+         case TextFldAdr: if(l->adr==t->find_adr) res++; break;
+         case TextFldLen: if(l->len==t->find_len) res++; break;
       }
       switch(t->find_fld2)
       {
          case TextFldNul: res++; break;
-	 case TextFldStr: if(!strcmp(l->str,t->find_str)) res++; break;    
-	 case TextFldTyp: if(l->type==t->find_type) res++; break;    
-	 case TextFldId1: if(l->id==t->find_id) res++; break;    
-	 case TextFldId2: if(l->id2==t->find_id2) res++; break;    
-	 case TextFldAdr: if(l->adr==t->find_adr) res++; break;    
-	 case TextFldLen: if(l->len==t->find_len) res++; break;    
+         case TextFldStr: if(!strcmp(l->str,t->find_str)) res++; break;
+         case TextFldTyp: if(l->type==t->find_type) res++; break;
+         case TextFldId1: if(l->id==t->find_id) res++; break;
+         case TextFldId2: if(l->id2==t->find_id2) res++; break;
+         case TextFldAdr: if(l->adr==t->find_adr) res++; break;
+         case TextFldLen: if(l->len==t->find_len) res++; break;
       }
       if(res==2) ll=l;
       l = l->next;
@@ -599,3 +600,45 @@ Line* TextFindNext(Text *t)
    t->find = l;
    return ll;
 }
+
+/* OTHER STRING MANIPULATION FUNCTIONS */
+
+int wild_cmp(char *str, char *wld)
+{
+  int i,j,k;
+  char *ps,*pw;
+#if 0
+  static int wild_n = 0;
+  printf("\n%u)\t'%s'\n\t'%s'\n",++wild_n,str,wld);
+#endif
+  if(*str==0&&*wld==0) return 1;
+  ps = &str[1];
+  pw = &wld[1];
+  if(*str==*wld) return wild_cmp(ps,pw);
+  if(*wld=='?') return wild_cmp(ps,pw);
+  if(*wld=='*')
+  {
+     if(*pw==0) return 1;
+     while(*pw!=*ps)
+     {
+        laba:
+        if(*ps++==0) return 0;
+     }
+     if(wild_cmp(ps,pw)) return 1;
+     else goto laba;
+  }
+  return 0;
+}
+
+int strwcmp(char *str, char *wld)
+{
+  int i,j,k;
+  k =0;
+  for(i=0;i<(int)strlen(wld);i++)
+  {
+    if(wld[i]=='*') k++;
+  }
+  if((int)strlen(str)<i-k) return 0;
+  return wild_cmp(str,wld);
+}
+

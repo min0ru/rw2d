@@ -5,7 +5,6 @@
 #include <direct.h>
 #include "rw1_win.h"
 #include "rw1_duel.h"
-#include "shell.h"
 
 LRESULT CALLBACK WindowFunc (HWND, UINT, WPARAM, LPARAM);
 
@@ -75,6 +74,32 @@ void SetPathes(void)
 // MessageBox(NULL,path,"Path",MB_OK);
 }
 
+HANDLE hStdOut;
+
+HWND CreateShell (LPCSTR szTitle)
+{
+   if(fHidden) return 0;
+   FreeConsole();
+   AllocConsole();
+   SetConsoleTitle(szTitle);
+   hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+   return NULL;
+}
+
+BOOL WriteShell(LPSTR str)
+{
+   DWORD dwBuf;
+   if(fHidden) return 0;
+   return WriteConsole(hStdOut,str,lstrlen(str),&dwBuf,NULL);
+}
+
+BOOL WriteShellInt(int i)
+{
+   char str[32];
+   if(fHidden) return 0;
+   sprintf(str,"%i (%4.4X) %c\n",i,i,(i>0x20&&i<0xFF)?i:' ');
+   return WriteShell(str);
+}
 
 int WINAPI WinMain ( HINSTANCE hThisIn,
                      HINSTANCE hPrevInst,

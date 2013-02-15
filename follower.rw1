@@ -4,7 +4,7 @@ left eye
 right eye
 back gun
 start:
-  buf = 0
+  bb = 0
   recv bb
   if N>=0 : start
 received:
@@ -64,10 +64,10 @@ do_kill:
   act back
   act back
   act back
-  left
-  left
-  oo = 0
-  goto go_straight
+%  left
+%  left
+%  oo=0
+  goto start
 go_finish:
   say "I'm here"
   goto start

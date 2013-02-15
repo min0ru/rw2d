@@ -1,7 +1,7 @@
-/* my_hex.c - Alexander Shabarshin (shaos@mail.ru)
+/* my_hex.c - Alexander A. Shabarshin <ashabarshin@gmail.com>
 
-   Functions to work with hexadecimal numbers
-   
+   RELEASED AS PUBLIC DOMAIN, USE ON YOUR OWN RISK!!!
+
    17 Nov 2000 - First version hex.hpp
    28 Nov 2005 - Divided to my_hex.h and my_hex.c files
    09 Sep 2007 - Support for up to 8 hexadecmal digits

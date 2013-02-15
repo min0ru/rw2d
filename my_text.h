@@ -1,11 +1,4 @@
-/* my_text.h - Alexander Shabarshin (shaos@mail.ru)
-
-   Classes Text and Line for representation of text as list of lines
-   
-   29 Nov 1996 - First C++ version (http://home.ural.ru/~shabun/public/TEXT.ZIP)
-   31 Oct 2000 - Modified for ANSI-C (includable file text.hpp without classes)
-   28 Nov 2005 - Divided to my_text.h and my_text.c files (with fixes and comments)
-*/   
+/* my_text.h - Alexander A. Shabarshin <ashabarshin@gmail.com>  */
 
 #ifndef __MY_TEXT_H
 #define __MY_TEXT_H
@@ -151,6 +144,10 @@ Line* TextFindFirstStrTyp(Text *t, char *s, int y);
 Line* TextFindFirstTypId(Text *t, int y, int i);
 /* Return pointer to next Line object or NULL if no more search results. */
 Line* TextFindNext(Text *t);
+
+/* Other string manipulation functions */
+
+int strwcmp(char *str, char *wld);
 
 #ifdef __cplusplus
 } /* extern "C" */

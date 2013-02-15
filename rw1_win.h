@@ -12,3 +12,11 @@ extern HWND hMainWnd;
 extern HDC memDC;
 extern HDC hdPile[5],hdEmpty,hdStone[5],hdReactor,hdHole,hdFire,hdBall;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+BOOL WriteShell(LPSTR str);
+BOOL WriteShellInt(int i);
+#ifdef __cplusplus
+}
+#endif

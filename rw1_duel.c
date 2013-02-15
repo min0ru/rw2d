@@ -9,7 +9,6 @@
 
 #include "rw1_win.h"
 #include "rw1_duel.h"
-#include "shell.h"
 #include "my_hex.h"
 #include "my_text.h"
 #include "robotwar.h"
