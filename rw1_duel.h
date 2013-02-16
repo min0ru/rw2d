@@ -1,7 +1,7 @@
 #ifndef __RW1_DUEL_H
 #define __RW1_DUEL_H
 
-#define VERSION "2.2-alpha (" __DATE__ ")"
+#define VERSION "2.2-alpha"
 
 //#define FULLDEB
 //#define MAPDRAW

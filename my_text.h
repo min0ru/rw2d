@@ -148,6 +148,8 @@ Line* TextFindNext(Text *t);
 /* Other string manipulation functions */
 
 int strwcmp(char *str, char *wld);
+int strdelspc(char *s);
+char* strskipspc(char* p);
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -642,4 +642,24 @@ int strwcmp(char *str, char *wld)
   return wild_cmp(str,wld);
 }
 
+int strdelspc(char *s)
+{
+  int i,j=0;
+  for(i=0;i<(int)strlen(s);i++)
+  {
+     if(s[i]!=' '&&s[i]!='\t')
+     {
+        s[j] = s[i];
+        j++;
+     }
+  }
+  s[j] = 0;
+  return 1;
+}
+
+char* strskipspc(char* p)
+{
+  while(*p==' '||*p=='\n') p++;
+  return p;
+}
 

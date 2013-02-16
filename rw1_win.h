@@ -1,13 +1,6 @@
 #ifndef __RW1_WIN_H
 #define __RW1_WIN_H
 
-/*
-extern int globTick,nReg;
-extern HWND hMainWnd;
-extern HDC memDC;
-extern HDC hdPile[5],hdEmpty,hdStone[5],hdReactor,hdHole,hdFire,hdBall;
-*/
-
 #define TILE_PILE1    1
 #define TILE_PILE2    2
 #define TILE_PILE3    3

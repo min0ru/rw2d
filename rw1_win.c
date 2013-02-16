@@ -1,3 +1,28 @@
+/*
+ Robot Warfare 2D
+ ================
+
+ Copyright (c) 1998-2013 A.A.Shabarshin <me@shaos.net>
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom
+ the Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included
+ in all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+*/
+
 /* RW1_WIN.CPP - Shabarshin A.A. 22.07.1999 */
 
 #include <windows.h>
@@ -359,7 +384,7 @@ int WINAPI WinMain ( HINSTANCE hThisIn,
 
  CreateShell("RW1 Console");
  WriteShell("Robot Warfare 1 v" VERSION " (" __DATE__ ")\n"); 
- WriteShell("Copyright (c) 1998-2013, Alexander Shabarshin <ashabarshin@gmail.com>\n");
+ WriteShell("Copyright (c) 1998-2013 A.A.Shabarshin <me@shaos.net>\n");
  WriteShell("For more details please visit http://rwar.net\n\n");
 
  argv = (char**)malloc(sizeof(char*)*100);
@@ -678,7 +703,7 @@ LRESULT CALLBACK WindowFunc( HWND hwnd,
            case 112: // F1
                 MessageBox(hwnd,
                 "RW1 Arena v" VERSION " (" __DATE__ ")\n\n"
-                "Copyright (c) 1998-2013, A.A.Shabarshin.\n"
+                "Copyright (c) 1998-2013 A.A.Shabarshin\n"
                 "All rights reserved\n\n"
                 "Part of Robot Warfare 1 Game ( http://rwar.net )\n",
                 "About",MB_OK|MB_ICONINFORMATION);
