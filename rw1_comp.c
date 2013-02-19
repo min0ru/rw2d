@@ -30,10 +30,9 @@ int main(int argc,char **argv)
 {
    char *po;
    Robot *r;
-   printf("\n");
+   printf("\nRobot Warfare 1 Classic Compiler v1.999 (c) 1998-2013 A.A.Shabarshin\n");
    if(argc<2)
    {
-      printf("\nRobot Warfare 1 Classic Compiler v1.999 (c) 1998-2013 A.A.Shabarshin\n");
       printf("\nUsage:\n");
       printf("\n   RW1_COMP.EXE  FILE.RW1\n\n");
       exit(1);
