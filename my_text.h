@@ -3,6 +3,11 @@
 #ifndef __MY_TEXT_H
 #define __MY_TEXT_H
 
+#ifdef __QUICKDRAW__ /* Hack to make it compilable in Xcode */
+#define Line MyLine
+#define Text MyText
+#endif
+
 #define MY_MAXLEN 1024 /* Limit for line length */
 
 /* Enumeration for Text errors */
@@ -67,89 +72,54 @@ extern "C" {
 
 /* Functions for Line object: */
 
-/* Constructor from string. Return pointer to new Line object. */
 Line* LineNew(char *s);
-/* Destructor. Delete Line object by pointer. */
 void LineDel(Line *l);
-/* Get string from Line object. */
 char* LineGetStr(Line *l);
-/* Set type field of Line object. */
 void LineSetTyp(Line *l, int t);
-/* Get type field of Line object. */
 int LineGetTyp(Line *l);
-/* Set 1st identifier of Line object. */
 void LineSetId1(Line *l, int i);
-/* Get 1st identifier of Line object. */
 int LineGetId1(Line *l);
-/* Set 2nd identifier of Line object. */
 void LineSetId2(Line *l, int i);
-/* Get 2nd identifier of Line object. */
 int LineGetId2(Line *l);
-/* Set adr field of Line object. */
 void LineSetAdr(Line *l, unsigned short u);
-/* Get adr field of Line object. */
 unsigned short LineGetAdr(Line *l);
-/* Set len field of Line object. */
 void LineSetLen(Line *l, unsigned short u);
-/* Get len field of Line object. */
 unsigned short LineGetLen(Line *l);
 
 /* Functions for Text object: */
 
-/* Constructor without parameters. Return pointer to new Text object. */
 Text* TextNew(void);
-/* Destructor. Delete Text object by pointer. */
 void TextDel(Text *t);
-/* Write error with specified code to stdout and exit program. */
 void TextError(TextErr err);
-/* Return number of lines in Text object. */
 long TextGetNumber(Text *t);
-/* Add string as line to end of text. Return pointer to new Line object. */
 Line* TextAdd(Text *t, char *s);
-/* Insert string as line to be with specified index. Return pointer to new Line object. */
 Line* TextInsert(Text *t, long n, char *s);
-/* Delete line with specified index. */
 void TextDelete(Text *t, long n);
-/* Delete all lines in Text object. */
 void TextAllDelete(Text *t);
-/* Return pointer to Line object by index (0 for first). */
 Line* TextGet(Text *t, long n);
-/* Return index of Line object (0 for first, -1 if not found). */
 long TextIndex(Text *t, Line *l);
-/* Swap Line object and next Line object. Return 2 if first/last, 1 if not, 0 if error. */
 int TextReplace(Text *t, Line *l1);
-/* Slow sorting for Text object by field identifier. Return 1 if Ok or 0 if no lines. */
 int TextSort(Text *t, TextFld field);
-/* Save Text object to text file. */
 void TextSave(Text *t, char *filename);
-/* Load Text object from text file. */
 void TextLoad(Text *t, char *filename);
-/* Write list of lines to stdout */
 void TextList(Text *t);
-/* Search Line object by string. Return pointer to first one or NULL. */
 Line* TextFindFirstStr(Text *t, char *s);
-/* Search Line object by type. Return pointer to first one or NULL. */
 Line* TextFindFirstTyp(Text *t, int y);
-/* Search Line object by 1st identifier. Return pointer to first one or NULL. */
 Line* TextFindFirstId1(Text *t, int i);
-/* Search Line object by 2nd identifier. Return pointer to first one or NULL. */
 Line* TextFindFirstId2(Text *t, int i);
-/* Search Line object by adr. Return pointer to first one or NULL. */
 Line* TextFindFirstAdr(Text *t, unsigned short u);
-/* Search Line object by len. Return pointer to first one or NULL. */
 Line* TextFindFirstLen(Text *t, unsigned short u);
-/* Search Line object by string and type. Return pointer to first one or NULL. */
 Line* TextFindFirstStrTyp(Text *t, char *s, int y);
-/* Search Line object by type and id. Return pointer to first one or NULL. */
 Line* TextFindFirstTypId(Text *t, int y, int i);
-/* Return pointer to next Line object or NULL if no more search results. */
 Line* TextFindNext(Text *t);
 
 /* Other string manipulation functions */
 
 int strwcmp(char *str, char *wld);
-int strdelspc(char *s);
-char* strskipspc(char* p);
+int strdels(char *s);
+char* strskips(char* p);
+int hexx(char c);
+int hex2i(char *s);
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -601,7 +601,7 @@ Line* TextFindNext(Text *t)
    return ll;
 }
 
-/* OTHER STRING MANIPULATION FUNCTIONS */
+/* <><><><><><><><><><> Other String Manipulation Functions <><><><><><><><><><> */
 
 int wild_cmp(char *str, char *wld)
 {
@@ -630,6 +630,7 @@ int wild_cmp(char *str, char *wld)
   return 0;
 }
 
+/* Compare string with wildcard that may have '?' for one and '*' for many characters */
 int strwcmp(char *str, char *wld)
 {
   int i,j,k;
@@ -642,7 +643,8 @@ int strwcmp(char *str, char *wld)
   return wild_cmp(str,wld);
 }
 
-int strdelspc(char *s)
+/* Delete spaces from string and return new length of the string */
+int strdels(char *s)
 {
   int i,j=0;
   for(i=0;i<(int)strlen(s);i++)
@@ -654,12 +656,53 @@ int strdelspc(char *s)
      }
   }
   s[j] = 0;
-  return 1;
+  return j;
 }
 
-char* strskipspc(char* p)
+/* Skip spaces and return pointer to next character that is not space */
+char* strskips(char* p)
 {
-  while(*p==' '||*p=='\n') p++;
+  while(*p==' '||*p=='\t') p++;
   return p;
 }
 
+/* Convert hexadecimal digit to integer */
+int hexx(char c)
+{  
+  int i = -1;
+  switch(c)
+  {
+    case '0': i=0;break;
+    case '1': i=1;break;
+    case '2': i=2;break;
+    case '3': i=3;break;
+    case '4': i=4;break;
+    case '5': i=5;break;
+    case '6': i=6;break;
+    case '7': i=7;break;
+    case '8': i=8;break;
+    case '9': i=9;break;
+    case 'a': i=10;break;
+    case 'b': i=11;break;
+    case 'c': i=12;break;
+    case 'd': i=13;break;
+    case 'e': i=14;break;
+    case 'f': i=15;break;
+    case 'A': i=10;break;
+    case 'B': i=11;break;
+    case 'C': i=12;break;
+    case 'D': i=13;break;
+    case 'E': i=14;break;
+    case 'F': i=15;break;
+  }
+  return i;
+}
+
+/* Convert string with hexadecimal number to integer */
+int hex2i(char *s)
+{
+  char *ptr;
+  long l = strtol(s,&ptr,16);
+  if(*ptr) return -1;
+  return (int)l;
+}

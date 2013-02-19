@@ -39,7 +39,6 @@
 #include <math.h>
 #include "rw1_win.h"
 #include "rw1_duel.h"
-#include "my_hex.h"
 #include "my_text.h"
 #include "robotwar.h"
 
@@ -53,7 +52,6 @@ int NUM = 1;
 int rtime = 0;
 char sglob[100];
 short reg,dx,dy;
-int DDX,DDY;
 unsigned long *map;
 Robot *r[MNUM];
 int JobStep = 0;
@@ -384,7 +382,7 @@ void InitPov(void)
   double a,c,s;
   if(f_f>=200) return;
   for(k=0;k<NPOV;k++)
-  {  a = M_PI/2.0/(NPOV+1)*(k+1);
+  {  a = MY_PI/2.0/(NPOV+1)*(k+1);
      c = cos(a);
      s = sin(a);
      for(i=0;i<RW1SIZE;i++){ ii=i-16;
@@ -1245,7 +1243,7 @@ int rw1_init(int argc0,char **argv0)
            MAP_(line->id,line->id2,(line->type<<4)|((ok-1)<<8));
      }
   }
-  if(!zapRand) for(i=ok;i<NUM;i++) MAP_(Random(DDX),Random(DDY),0x60|(i<<8));
+  if(!zapRand) for(i=ok;i<NUM;i++) MAP_(MyRandom(DDX),MyRandom(DDY),0x60|(i<<8));
 
   if(f_d)
   {  fout=fopen(FILEOUT,"wt");
@@ -1513,8 +1511,8 @@ int rw1_draw(void)
   //  Message("ROBOTS were started");
 
   //  for(i=0;i<5;i++)
-  //  {  Fire1(Random(20),Random(10));
-  //     Fire2(Random(20),Random(10));
+  //  {  Fire1(MyRandom(20),MyRandom(10));
+  //     Fire2(MyRandom(20),MyRandom(10));
   //     for(j=0;j<=NPOV;j++)
   //     {  LeftPov(1,j);
   //        RightPov(0,j);

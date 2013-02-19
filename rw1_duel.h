@@ -33,7 +33,7 @@ extern int DDX,DDY;
 #define MISSIZE  8
 #define MISSIZE2 4
 
-#define M_PI 3.14159265358979323846
+#define MY_PI 3.14159265358979323846
 
 extern int f_f;
 extern int f_d;

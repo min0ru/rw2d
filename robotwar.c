@@ -34,9 +34,11 @@
 #include <string.h>
 #include <ctype.h>
 #include "robotwar.h"
-#include "my_hex.h"
 #include "my_text.h"
-#include "rw1_win.h"
+
+#if 1
+#define DEBUG
+#endif
 
 #if 0
 #define RDUMP
@@ -52,8 +54,11 @@
 #define EXPR_ERR_OVERFL  -21
 #define EXPR_ERR_INDEX   -22
 
-#define DelSpaces strdelspc
-#define SkipSpace strskipspc
+#define DelSpaces strdels
+#define SkipSpace strskips
+
+int DDX = 20;
+int DDY = 10;
 
 void StrUp(char *str)
 {
@@ -1030,8 +1035,8 @@ short Prepro(Text *t)
 
 Robot* RobotNew(short num, char *s)
 {
-   char str[100];
-   int i,j,k,len;
+   char str[100],*sp,*po;
+   int i,j,k,len,ftype;
    long fsize;
    unsigned short ks,ksf,offs;
    FILE *f;
@@ -1066,7 +1071,7 @@ Robot* RobotNew(short num, char *s)
    if(r->var==NULL) Error2(0,"VAR");
    for(i=0;i<VARMAX;i++) r->var[i]=0;
    r->sp = VARMAX-1;
-   r->angle = Random(4);
+   r->angle = MyRandom(4);
    r->StepJob = 0;
    r->Platform = 0;
    r->d_file = NULL;
@@ -1074,12 +1079,25 @@ Robot* RobotNew(short num, char *s)
    r->d_line = NULL;
 /* end of init */
    if(s==NULL) return r;
-   strcpy(str,s);
-   for(i=0;i<(int)strlen(str);i++) str[i]=toupper(str[i]);
-   len=strlen(str);
-   if(len<4) Error2(2,s);
-   if(str[len-4]!='.'||str[len-3]!='R'||str[len-2]!='W') Error2(2,s);
-   if(str[len-1]=='0')
+   ftype = 0;
+   if(strlen(s)<100 && strchr(s,'\n')==NULL)
+   {
+     strcpy(str,s);
+     for(i=0;i<(int)strlen(str);i++) str[i]=toupper(str[i]);
+     len=strlen(str);
+     if(len<4) Error2(2,s);
+     if(str[len-4]=='.' && str[len-3]=='R' && str[len-2]=='W')
+     {
+       if(str[len-1]=='0') ftype = 1;
+       else if(str[len-1]=='1') ftype = 2;
+       else Error2(2,s);
+     }
+     else if(!strcmp(&str[len-6],".BCODE")) ftype = 1;
+     else if(!strcmp(&str[len-6],".ROBOT")) ftype = 2;
+     else Error2(2,s);
+   }
+   else ftype = 3;
+   if(ftype==1)
    {
      f=fopen(s,"rb");
      fseek(f,0L,SEEK_END);
@@ -1147,13 +1165,11 @@ Robot* RobotNew(short num, char *s)
         _f_=NULL;
         _v_=NULL;
         _l_=NULL;
-
         if(fgetc(f)!='E') Error2(15,s);
         if(fgetc(f)!='B') Error2(15,s);
         if(fgetc(f)!='U') Error2(15,s);
         if(fgetc(f)!='G') Error2(15,s);
         if(fgetc(f)!=0x0) Error2(15,s);
-
         while(1)
         {
           _fil = (struct DebugFile*)malloc(sizeof(struct DebugFile));
@@ -1178,10 +1194,10 @@ Robot* RobotNew(short num, char *s)
 #endif
         }
         if(_f_!=NULL&&_f_->next!=NULL){free(_f_->next);_f_->next=NULL;}
-
         while(1)
         {
-          _var = (struct DebugVar*)malloc(sizeof(struct DebugVar));
+          _var = (struct 
+	  DebugVar*)malloc(sizeof(struct DebugVar));
           if(_var==NULL) Error2(0,"Robot Debug");
           _var->next = NULL;
           if(r->d_vars==NULL) r->d_vars = _var;
@@ -1208,7 +1224,6 @@ Robot* RobotNew(short num, char *s)
         }
         if(_v_!=NULL&&_v_->next!=NULL){free(_v_->next);_v_->next=NULL;}
         if(r->d_vars!=NULL&&*r->d_vars->name==0){free(r->d_vars);r->d_vars=NULL;}
-
         while(1)
         {
           _lin = (struct DebugLine*)malloc(sizeof(struct DebugLine));
@@ -1235,19 +1250,36 @@ Robot* RobotNew(short num, char *s)
      } 
      fclose(f);
    }
-   if(str[len-1]=='1')
+   if(ftype==2||ftype==3)
    {
      t = TextNew();
      if(t==NULL) Error1(0);
-     TextLoad(t,s);
-     i=0;
-     for(l=t->first;l!=NULL;l=(Line*)l->next)
-     {  i++;
-        l->id2=0;
-        l->id=i;
+     if(ftype==2) TextLoad(t,s);
+     else /* ftype==3 */
+     {
+        sp = (char*)malloc(strlen(s)+1);
+	if(sp==NULL) Error2(0,"RobotNew");
+        strcpy(sp,s);
+        po = strtok(sp,"\n");
+	while(po!=NULL)
+	{
+	  l = TextAdd(t,po);
+	  if(l==NULL||l->str==NULL) Error2(0,"RobotNew");
+	  po = strtok(NULL,"\n");
+	}
+	free(sp);
+#if 0
+        TextList(t);
+#endif
      }
-     // Preprocessing
-     if(Prepro(t))
+     i = 0;
+     for(l=t->first;l!=NULL;l=(Line*)l->next)
+     {
+        l->id2=0;
+        l->id=++i;
+     }
+     /* Preprocessing */
+     if(Prepro(t) && ftype==2)
      {  str[strlen(str)-1]='_';
         TextSave(t,str);
      }
@@ -2074,9 +2106,11 @@ void RobotCompile(Robot *r, Text *t)
 
    r->code = (unsigned char*)malloc(r->cur);
    if(r->code==NULL) Error2(0,"Compile");
+#if 0
    printf("\n name=%s\n",r->name);
    printf(" var=%u\n",r->nvar);
    printf(" code=%u\n",r->cur);
+#endif   
 
    i = 0;
    ln = -1;
@@ -2446,7 +2480,7 @@ char* RobotStep(Robot *r, FILE *f)
    r->StepJob = 1;
  freeloop:
    po = NULL;
-   r->R = Random(1000);
+   r->R = MyRandom(1000);
    r->command = 0;
    if(r->E<=0){r->StepJob=0;return NULL;}
    if((r->xr>0&&MAPLO(r->xr-1,r->yr)==0x40)||
@@ -2816,8 +2850,10 @@ char* RobotStep(Robot *r, FILE *f)
           j = evaluate((unsigned char*)str2,k,r->var,VARMAX,r->regs);
           if(j < 0) 
           {
+#if 0
              WriteShell(">>> Evaluate Error ");
              WriteShellInt(j);
+#endif
              r->halt=1;
           }
           RobotArrReg(r);
@@ -3215,7 +3251,7 @@ void RobotArrReg(Robot *r)
 
 unsigned short Rand = 14;
 
-unsigned short Random(unsigned short i)
+unsigned short MyRandom(unsigned short i)
 {
   unsigned short tmp;
   Rand = (0x6255*Rand+0x3619)&0xFFFF;
@@ -3254,17 +3290,17 @@ unsigned long* MakeMap(int n,int x,int y)
    i = 0;
    for(k=0;k<kamen;k++)
    {
-      while(map[i]) i=Random(sz);
+      while(map[i]) i=MyRandom(sz);
       map[i] = 0x25;
    }
    for(k=0;k<yama;k++)
    {
-      while(map[i]) i=Random(sz);
+      while(map[i]) i=MyRandom(sz);
       map[i] = 0x10;
    }
    for(k=0;k<yaschik;k++)
    {
-      while(map[i]) i=Random(sz);
+      while(map[i]) i=MyRandom(sz);
       map[i] = 0x30;
       if(_N_box<DMBOX)
       {
@@ -3275,12 +3311,12 @@ unsigned long* MakeMap(int n,int x,int y)
    }
    for(k=0;k<reaktor;k++)
    {
-      while(map[i]) i=Random(sz);
+      while(map[i]) i=MyRandom(sz);
       map[i] = 0x40;
    }
    for(k=0;k<n;k++)
    {
-      while(map[i]) i=Random(sz);
+      while(map[i]) i=MyRandom(sz);
       map[i] = 0x60 + (k<<8);
    }
 

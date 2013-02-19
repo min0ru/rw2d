@@ -120,7 +120,7 @@ extern "C" {
   void RobotSetName(Robot *r, char *n);
   void RobotSetAuthor(Robot *r, char *n);
 
-  unsigned short Random(unsigned short i);
+  unsigned short MyRandom(unsigned short i);
   unsigned long* MakeMap(int n,int x,int y);
   void DebugMAP(int x,int y,int z);
 

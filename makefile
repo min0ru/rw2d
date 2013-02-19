@@ -7,7 +7,7 @@ cflags=-c -K -I$(bcc)\include
 lflags=-Tpe -aa -m -L$(bcc)\lib
 rcflags=-i$(bcc)\include
 libs=cw32.lib import32.lib
-objs=rw1_win.obj robotwar.obj rw1_duel.obj my_hex.obj my_text.obj
+objs=rw1_win.obj robotwar.obj rw1_duel.obj my_text.obj
 
 all: rw1_win.exe rw1_comp.exe
 
@@ -35,14 +35,11 @@ robotwar.obj: robotwar.c robotwar.h
 rw1_duel.obj: rw1_duel.c rw1_duel.h
     $(cc) $(cflags) rw1_duel.c
 
-my_hex.obj: my_hex.c my_hex.h
-    $(cc) $(cflags) my_hex.c
-
 my_text.obj: my_text.c my_text.h
     $(cc) $(cflags) my_text.c
 
-rw1_comp.exe: rw1_comp.c robotwar.c my_text.obj my_hex.obj
-    $(cc) -I$(bcc)\include -L$(bcc)\lib rw1_comp.c my_text.obj my_hex.obj
+rw1_comp.exe: rw1_comp.c robotwar.c my_text.obj
+    $(cc) -I$(bcc)\include -L$(bcc)\lib rw1_comp.c my_text.obj
 
 rw1_win.exe: $(objs) rw1_win.res
     $(link) $(lflags) c0w32.obj $(objs),rw1_win.exe,rw1_win.map,$(libs),,rw1_win.res
