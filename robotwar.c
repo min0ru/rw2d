@@ -2110,7 +2110,7 @@ void RobotCompile(Robot *r, Text *t)
    printf("\n name=%s\n",r->name);
    printf(" var=%u\n",r->nvar);
    printf(" code=%u\n",r->cur);
-#endif   
+#endif   
 
    i = 0;
    ln = -1;
