@@ -1,4 +1,4 @@
-bcc=d:\borland
+bcc=c:\borland
 bin=$(bcc)\bin
 cc=$(bin)\bcc32
 rc=$(bin)\brcc32

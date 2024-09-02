@@ -1,1 +1,1 @@
-d:\borland\bin\make.exe clean
+c:\borland\bin\make.exe clean

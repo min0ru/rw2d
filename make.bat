@@ -1,1 +1,1 @@
-d:\borland\bin\make.exe
+c:\borland\bin\make.exe
