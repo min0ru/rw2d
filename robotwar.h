@@ -1,9 +1,3 @@
-/* robotwar.h - Alexander Shabarshin (shaos@mail.ru)
-
-   10 Nov 1998 - Start working on C++ version
-   19 Jan 2013 - Rewritten as pure C program
-*/
-
 #ifndef _ROBOTWAR_H
 #define _ROBOTWAR_H
 #include "my_text.h"
