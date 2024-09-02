@@ -9,6 +9,6 @@ Released under MIT license (see file LICENSE) in 2013
 
 https://gitlab.com/shaos/rw2d
 
-Old DOS source code could be found here:
+Old source code for DOS could be found here:
 
 https://gitlab.com/shaos/rw1o
