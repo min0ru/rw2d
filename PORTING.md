@@ -9,11 +9,11 @@ Follow this protocol for every step. Keep it mechanical and sequential.
 ### 1. Orient
 - Read this file top to bottom.
 - Identify which step is current (first step whose **Execution Log** is still empty).
-- Check out or create the step's branch from the **previous step's branch** (or
-  `master` for Step 1):
+- Check out or create the step's branch. Each branch chains from the previous:
   ```
-  git checkout -b port/<step-branch> port/<previous-step-branch>
+  git checkout -b port/<this-step> port/<previous-step>
   ```
+  Step 1 chains from `port/cross-platform` (this planning branch).
 
 ### 2. Plan
 - Re-read the step's **Goal**, **Scope**, and **Completion Criteria**.
@@ -45,14 +45,24 @@ Follow this protocol for every step. Keep it mechanical and sequential.
 - Do **not** merge into `master` — leave that for human review.
 
 ### Rules
-- One step = one branch = one commit (or a small series of tidy commits).
-- Each branch is created from the **previous step's branch**, forming a chain.
-- If something is unclear or a decision has project-wide impact, stop and ask.
+- One step = one branch = one logical unit of work.
+- Each branch chains from the previous step's branch (see Branch Chain below).
+- Stop and ask if something is unclear or has a project-wide impact.
 - Do not start the next step until all criteria for the current one pass.
 
 ---
 
 > See also: [GUIDELINES.md](GUIDELINES.md) — code style and quality rules.
+
+---
+
+## Target Platform
+
+**Ubuntu 24.04 LTS (x86-64)**
+
+```sh
+sudo apt install build-essential cmake clang clang-format clang-tidy libsdl2-dev
+```
 
 ---
 
@@ -138,19 +148,17 @@ portable parts of the project on Linux. Set up code formatting (clang-format),
 static analysis (clang-tidy), and a minimal smoke test via CTest.
 
 **Scope:**
-- Write `CMakeLists.txt` targeting the portable sources:
-  `robotwar.c`, `rw1_duel.c`, `my_text.c`, `rw1_comp.c`
-- Add a stub / no-op implementation of the `rw1_win.h` interface so that
-  `rw1_win.exe` equivalent can at least link (headless, no real rendering yet)
-- Add `.clang-format` (LLVM / Google style) and `.clang-tidy` config
-- Add one CTest smoke test: run `rw1_comp` with no arguments and assert it exits
-  without crashing (exit code check)
-- Update `.gitignore` for CMake build artefacts
+- Write `CMakeLists.txt` building only the portable sources for now:
+  `robotwar.c`, `rw1_duel.c`, `my_text.c`, `rw1_comp.c` → produces `rw1_comp` binary
+- Add `.clang-format` (BasedOnStyle: LLVM) and `.clang-tidy` config files
+- Add one CTest smoke test: run `rw1_comp` with no arguments, assert it exits
+  without crashing (any exit code is fine — just no crash/signal)
+- Add `build/` to `.gitignore`
 
 **Completion Criteria:**
 - `cmake -B build && cmake --build build` succeeds with zero errors on Ubuntu 24.04
-- `cmake --build build --target test` (or `ctest`) passes the smoke test
-- `clang-format --dry-run` and `clang-tidy` run without blocking errors
+- `ctest --test-dir build --output-on-failure` passes
+- `.clang-format` and `.clang-tidy` files exist and are valid (tools parse them without error)
 
 **Execution Log:**
 > _To be filled in during implementation._
@@ -166,17 +174,20 @@ runs on Linux in a fully headless mode (no window, no rendering). This validates
 that all portable code works correctly on the target platform before any SDL2 work.
 
 **Scope:**
-- Create `rw1_headless.c` implementing the `rw1_win.h` interface with no-op stubs
-  (`WritePixel` → nothing, `WriteTile` → nothing, etc.)
-- Wire `rw1_headless.c` into CMake as a selectable backend (`-DPLATFORM=headless`)
-- Add a CTest smoke test: run a short headless duel (load `nsimple.rw0` / `nsimple.rw1`,
-  simulate N ticks via `-f2` / `-gN` flag) and assert it exits cleanly
-- Fix `<direct.h>` → `<unistd.h>` portability issue (guarded with `#ifdef _WIN32`)
+- Create `rw1_headless.c` implementing every function from `rw1_win.h` as a no-op
+  stub (`WritePixel` → nothing, `WriteTile` → nothing, `WriteShell` → `printf`, etc.)
+  and a plain `main()` entry point that calls into the duel logic
+- Extend `CMakeLists.txt` to build the arena binary (`rw1_arena`) using
+  `rw1_headless.c` as the platform backend
+- Fix the `<direct.h>` portability issue in any file that includes it
+  (guard with `#ifdef _WIN32`, use `<unistd.h>` on Linux)
+- Add a CTest smoke test: run `rw1_arena nsimple.rw0 nsimple.rw1 -f2 -g100`
+  (100 ticks, no rendering) and assert it exits cleanly (exit code 0)
 
 **Completion Criteria:**
-- `cmake -DPLATFORM=headless -B build && cmake --build build` succeeds on Ubuntu
-- Headless duel smoke test passes (runs without crash or sanitizer error)
-- No `direct.h` include warnings on Linux
+- `cmake -B build && cmake --build build` produces both `rw1_comp` and `rw1_arena`
+- Headless duel smoke test passes (exits 0, no crash)
+- No `direct.h`-related errors or warnings on Linux
 
 **Execution Log:**
 > _To be filled in during implementation._
@@ -194,23 +205,23 @@ The game should open a window, render the arena using tile bitmaps loaded from
 **Scope:**
 - Add SDL2 as a required dependency in CMake (`find_package(SDL2 REQUIRED)`)
 - Write `rw1_sdl.c` implementing all functions from `rw1_win.h`:
-  - Load tile BMP assets from `resources/` at startup
+  - Load tile BMP assets from `resources/` at startup using `SDL_LoadBMP`
   - `WriteTile` → `SDL_RenderCopy` with the appropriate texture
   - `WritePixel` → `SDL_RenderDrawPoint`
-  - `WriteSprite` → render robot sprite (8×8 pixel image from `Robot.image`)
-  - `WriteShell` / `WriteShellInt` → `printf` to stdout for now
+  - `WriteSprite` → draw the robot's 8×8 pixel image onto the renderer
+  - `WriteShell` / `WriteShellInt` → `printf` to stdout
   - `WriteFatal` → `fprintf(stderr, ...)` + `SDL_ShowSimpleMessageBox`
-  - Main entry point: SDL event loop replacing `WinMain` / `WindowFunc`
-  - Timer-based game tick replacing `SetTimer` / `WM_TIMER`
-- Wire `rw1_sdl.c` into CMake as `-DPLATFORM=sdl2` (default on Linux)
-- Smoke test: launch the SDL2 binary with `-f2 -g100` (100 ticks, no rendering
-  wait), assert it exits cleanly
+  - Replace `WinMain` / Windows message loop with `SDL_PollEvent` + a fixed-interval
+    game tick (e.g. `SDL_Delay`)
+- Add `rw1_sdl.c` as an alternative backend target in CMake (`rw1_arena_sdl`)
+- Smoke test: `SDL_VIDEODRIVER=offscreen rw1_arena_sdl nsimple.rw0 nsimple.rw1 -f2 -g100`,
+  assert exit code 0
 
 **Completion Criteria:**
-- `cmake -DPLATFORM=sdl2 -B build && cmake --build build` succeeds on Ubuntu
-- Application window opens, arena tiles are visible
-- Quitting the window exits cleanly (no crash, no leak reported by sanitizers)
-- Smoke test passes in CI (headless SDL via `SDL_VIDEODRIVER=offscreen`)
+- `cmake -B build && cmake --build build` produces `rw1_arena_sdl` on Ubuntu
+- Application window opens, arena tiles are visible when run normally
+- Window close exits cleanly (exit code 0)
+- Offscreen smoke test passes
 
 **Execution Log:**
 > _To be filled in during implementation._
@@ -225,25 +236,35 @@ The game should open a window, render the arena using tile bitmaps loaded from
 contributors on Linux.
 
 **Scope:**
-- Fix all clang-tidy warnings introduced in previous steps
-- Apply clang-format to all modified/new `.c`/`.h` files
-- Update `README.md` with Linux build instructions (dependencies, cmake commands)
-- Verify the original Borland `makefile` still works conceptually (add a comment
-  that it is Windows/Borland-only and unchanged intentionally)
-- Optionally: add a simple `Dockerfile` or CI workflow stub for Ubuntu builds
+- Fix all clang-tidy warnings introduced in previous steps (new/modified files only)
+- Apply clang-format to all new/modified `.c` and `.h` files
+- Update `README.md` with a "Building on Linux" section (install command + cmake commands)
+- Add a minimal GitHub Actions workflow (`.github/workflows/build.yml`) that
+  installs dependencies and runs `cmake --build` + `ctest` on Ubuntu 24.04
 
 **Completion Criteria:**
 - `clang-tidy` reports zero issues on new/modified files
-- `clang-format --dry-run` reports no diffs on new/modified files
-- `README.md` contains a "Building on Linux" section with working commands
-- All CTest tests pass on a clean Ubuntu 24.04 environment
+- `clang-format --dry-run --Werror` reports no diffs on new/modified files
+- `README.md` has a working "Building on Linux" section
+- GitHub Actions workflow file is present and syntactically valid (`yamllint`)
 
 **Execution Log:**
 > _To be filled in during implementation._
 
 ---
 
-## Branch Summary
+## Branch Chain
+
+Branches form a linear chain — each is created from the previous:
+
+```
+master
+  └── port/cross-platform     (planning — this document)
+        └── port/cmake-build-system   (Step 1)
+              └── port/headless-backend     (Step 2)
+                    └── port/sdl2-backend         (Step 3)
+                          └── port/cleanup                (Step 4)
+```
 
 | Branch | Purpose |
 |---|---|
@@ -251,13 +272,4 @@ contributors on Linux.
 | `port/cmake-build-system` | Step 1: CMake + clang-format + clang-tidy + CTest |
 | `port/headless-backend` | Step 2: Stub backend, headless duel smoke test |
 | `port/sdl2-backend` | Step 3: SDL2 window + rendering |
-| `port/cleanup` | Step 4: Warnings, formatting, README |
-
-## Target Platform
-
-**Ubuntu 24.04 LTS (x86-64)**
-
-Dependencies to install:
-```sh
-apt install build-essential cmake clang clang-format clang-tidy libsdl2-dev
-```
+| `port/cleanup` | Step 4: Warnings, formatting, README, CI |

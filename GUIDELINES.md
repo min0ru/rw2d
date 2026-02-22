@@ -14,7 +14,8 @@ Do not apply these retroactively to untouched legacy code.
 
 ## C Style
 
-- Functions are short — if it doesn't fit on one screen, consider splitting.
+- Functions are short — aim for under 40 lines. If it needs a comment block at the
+  top explaining what it does, it's probably too long.
 - No magic numbers — use named constants or `#define`.
 - One variable declaration per line.
 - Every error return value is checked; failures are handled or explicitly ignored
@@ -38,3 +39,4 @@ Do not apply these retroactively to untouched legacy code.
 - Do not refactor code you are not otherwise changing.
 - Do not add abstractions "for future use".
 - Do not silently ignore return values from OS or library calls.
+- Do not leave the build broken or tests failing in any commit.
