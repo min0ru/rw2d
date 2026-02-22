@@ -18,7 +18,7 @@ https://gitlab.com/shaos/rw1o
 Install dependencies (Debian/Ubuntu):
 
 ```sh
-sudo apt install build-essential cmake clang clang-format clang-tidy
+sudo apt install build-essential cmake clang clang-format clang-tidy libsdl2-dev
 ```
 
 Build:

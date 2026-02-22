@@ -307,7 +307,10 @@ contributors on Linux.
 - GitHub Actions workflow file is present and syntactically valid (`yamllint`)
 
 **Execution Log:**
-> _To be filled in during implementation._
+- Added `libsdl2-dev` to the `README.md` install command (was missing from the original entry)
+- Created `.github/workflows/build.yml`: Ubuntu 24.04 CI that installs deps, builds with CMake, runs CTest, checks lint and format on push/PR to `port/cross-platform` and `port/**` branches
+- Lint and format already clean from previous steps; `make lint` and `make format` produce no changes on `rw1_headless.c` and `rw1_sdl.c`
+- All 6 CTests pass; YAML validated with Python `yaml.safe_load`
 
 ---
 
