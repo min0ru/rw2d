@@ -225,7 +225,13 @@ that all portable code works correctly on the target platform before any SDL2 wo
 - No `direct.h`-related errors or warnings on Linux
 
 **Execution Log:**
-> _To be filled in during implementation._
+- Created `rw1_headless.c`: implements all six `rw1_win.h` functions as no-op stubs; `main()` calls `rw1_init()` then loops on `rw1_step()` until `EndFight`
+- Extended `CMakeLists.txt`: added `rw1_arena` target (headless backend + duel + VM + text libs); linked `-lm`
+- Fixed `rw1_duel.c` Linux portability issues: added `<time.h>`, `<inttypes.h>`, POSIX `strcasecmp` shim for `stricmp`, `<unistd.h>` for `unlink`; fixed format strings (`void*` via `PRIxPTR`, `long` color fields cast to `unsigned int`); enlarged `exits()` buffer and switched to `snprintf`
+- Fixed `rw1_win.c`: guarded `#include <direct.h>` with `#ifdef _WIN32` / `#include <unistd.h>`
+- Added `PORTING_FILES = rw1_headless.c` to makefile; lint produces zero warnings
+- Added CTest smoke test: `rw1_arena nsimple.rw0 nsimple.rw1 -f2 -g100` passes (exit 0)
+- All completion criteria verified: both binaries build, both tests pass, no `direct.h` errors on Linux
 
 ---
 

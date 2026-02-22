@@ -37,6 +37,13 @@
 #include <string.h>
 #include <ctype.h>
 #include <math.h>
+#include <time.h>
+#include <inttypes.h>
+#ifndef _WIN32
+#include <strings.h>  /* strcasecmp */
+#include <unistd.h>   /* unlink */
+#define stricmp strcasecmp
+#endif
 #include "rw1_win.h"
 #include "rw1_duel.h"
 #include "my_text.h"
@@ -930,14 +937,14 @@ void vtrace(int x,int y,int yk)
 
 void exits(char *s,int e)
 {
-   char str[256],st2[256];
+   char str[256],st2[512];
    strcpy(str,"\n\n");
    if(e==0) strcat(str,"Out of memory: ");
    if(e==1) strcat(str,"Unknown error: ");
    if(e==2) strcat(str,"File doesn't exist: ");
    if(e==3) strcat(str,"Can't open file: ");
    if(e==4) strcat(str,"Too many options: ");
-   sprintf(st2,"%s %s !\n\n",str,s);
+   snprintf(st2,sizeof(st2),"%s %s !\n\n",str,s);
    WriteFatal(st2);
    exit(-1);
 }
@@ -1538,7 +1545,7 @@ unsigned long rw1_step(void* param)
  static int old_f_f = -1;
  static int wins;
 
- sprintf(st1,"0x%8.8X",param);
+ sprintf(st1,"0x%08" PRIxPTR,(uintptr_t)param);
 
 // if(f_s && !SoundStep()) SoundRewind();
 
@@ -2308,7 +2315,7 @@ sprintf(str,"%u",rtime++);  // !!!
      sprintf(st1,"> lvar=%u\n",RobotGetLVar(r[k]));
      strcat(str,st1);
      sprintf(st1,"> color=#%2.2X%2.2X%2.2X\n",
-               RobotGetR(r[k]),RobotGetG(r[k]),RobotGetB(r[k]));
+               (unsigned int)RobotGetR(r[k]),(unsigned int)RobotGetG(r[k]),(unsigned int)RobotGetB(r[k]));
      strcat(str,st1);
      sprintf(st1,"> equip=%u%u%u%u\n",
                RobotGetE(r[k],0),RobotGetE(r[k],1),RobotGetE(r[k],2),RobotGetE(r[k],3));

@@ -29,7 +29,11 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#ifdef _WIN32
 #include <direct.h>
+#else
+#include <unistd.h>
+#endif
 #include "rw1_win.h"
 #include "rw1_duel.h"
 

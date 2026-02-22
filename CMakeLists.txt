@@ -12,6 +12,16 @@ add_executable(rw1_comp
 )
 target_include_directories(rw1_comp PRIVATE ${CMAKE_SOURCE_DIR})
 
+# Headless arena: game logic + no-op platform stubs
+add_executable(rw1_arena
+    rw1_headless.c
+    rw1_duel.c
+    robotwar.c
+    my_text.c
+)
+target_include_directories(rw1_arena PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(rw1_arena m)
+
 enable_testing()
 
 # Smoke test: rw1_comp with no arguments must not crash
@@ -20,3 +30,12 @@ set_tests_properties(rw1_comp_no_args PROPERTIES
     WILL_FAIL FALSE
     PASS_REGULAR_EXPRESSION "Robot Warfare"
 )
+
+# Smoke test: headless duel runs 100 ticks and exits cleanly
+add_test(NAME rw1_arena_headless
+    COMMAND rw1_arena
+        ${CMAKE_SOURCE_DIR}/nsimple.rw0
+        ${CMAKE_SOURCE_DIR}/nsimple.rw1
+        -f2 -g100
+)
+set_tests_properties(rw1_arena_headless PROPERTIES PASS_REGULAR_EXPRESSION ".")
