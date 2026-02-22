@@ -47,14 +47,37 @@ int WriteTile(int x, int y, int t, int s) {
 
 /* --- Entry point --------------------------------------------------------- */
 
+/* Strip -t<N> from argv before passing to rw1_init (which rejects unknown flags).
+ * Returns max ticks (0 = unlimited). */
+static int strip_max_ticks(int *argc, char **argv) {
+    int max_ticks = 0;
+    int dst = 0;
+    for (int i = 0; i < *argc; i++) {
+        if (argv[i][0] == '-' && argv[i][1] == 't' && argv[i][2] != '\0') {
+            max_ticks = atoi(&argv[i][2]);
+        } else {
+            argv[dst++] = argv[i];
+        }
+    }
+    *argc = dst;
+    return max_ticks;
+}
+
 int main(int argc, char **argv) {
-    if (rw1_init(argc, argv) != 0) {
+    int max_ticks = strip_max_ticks(&argc, argv);
+
+    if (rw1_init(argc, argv) == 0) {
         fprintf(stderr, "rw1_init failed\n");
         return 1;
     }
 
-    while (!EndFight)
+    rw1_draw(); /* initialises robot map pointers and arena positions */
+
+    int tick = 0;
+    while (!EndFight && (max_ticks == 0 || tick < max_ticks)) {
         rw1_step(NULL);
+        tick++;
+    }
 
     return 0;
 }

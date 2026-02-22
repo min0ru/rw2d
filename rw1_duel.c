@@ -1260,6 +1260,7 @@ int rw1_init(int argc0,char **argv0)
 
   po = strrchr(argv[rn[0]],'.');
   ok = 0;
+  if(po==NULL) exits1("File has no extension");
   if(!stricmp(po,".rw1")) ok=1;
   if(!stricmp(po,".rw0")) ok=2;
   if(!ok) exits1("File extention is bad");

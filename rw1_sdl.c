@@ -202,17 +202,17 @@ int WriteTile(int x, int y, int t, int s) {
 /* --- Entry point -------------------------------------------------------- */
 
 int main(int argc, char **argv) {
-    /* Derive resources path from the directory containing argv[0]. */
-    char *sep = strrchr(argv[0], '/');
-    if (sep) {
-        size_t dir_len = (size_t)(sep - argv[0]);
-        if (dir_len + 12 < sizeof(g_res_dir)) {
-            memcpy(g_res_dir, argv[0], dir_len);
-            snprintf(g_res_dir + dir_len, sizeof(g_res_dir) - dir_len, "/resources");
-        }
+    /* Strip -t<N> from argv before rw1_init (which rejects unknown flags). */
+    int max_ticks = 0;
+    int new_argc = 0;
+    for (int i = 0; i < argc; i++) {
+        if (argv[i][0] == '-' && argv[i][1] == 't' && argv[i][2] != '\0')
+            max_ticks = atoi(&argv[i][2]);
+        else
+            argv[new_argc++] = argv[i];
     }
 
-    if (rw1_init(argc, argv) != 0) {
+    if (rw1_init(new_argc, argv) == 0) {
         fprintf(stderr, "rw1_init failed\n");
         return 1;
     }
@@ -224,7 +224,8 @@ int main(int argc, char **argv) {
     SDL_RenderPresent(g_renderer);
 
     SDL_Event ev;
-    while (!EndFight) {
+    int tick = 0;
+    while (!EndFight && (max_ticks == 0 || tick < max_ticks)) {
         while (SDL_PollEvent(&ev)) {
             if (ev.type == SDL_QUIT)
                 goto done;
@@ -234,6 +235,7 @@ int main(int argc, char **argv) {
         rw1_step(NULL);
         SDL_RenderPresent(g_renderer);
         SDL_Delay(FRAME_MS);
+        tick++;
     }
 
 done:

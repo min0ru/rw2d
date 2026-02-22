@@ -45,6 +45,13 @@ make test     # all tests must pass
 make lint     # must produce zero warnings on PORTING_FILES
 ```
 
+- **Manually launch each produced binary** with representative arguments and verify the
+  exit code is 0. CTest alone is not sufficient — a binary can segfault after "passing"
+  a CTest if the test's assertions are too weak:
+  ```sh
+  ./build/rw1_arena nsimple.rw0 nsimple.rw0 -t50        # must exit 0
+  env SDL_VIDEODRIVER=offscreen ./build/rw1_arena_sdl nsimple.rw0 nsimple.rw0 -t50  # must exit 0
+  ```
 - Check every **Completion Criteria** bullet explicitly — do not guess.
 - If a criterion is not met, fix it before moving on.
 
@@ -227,11 +234,12 @@ that all portable code works correctly on the target platform before any SDL2 wo
 **Execution Log:**
 - Created `rw1_headless.c`: implements all six `rw1_win.h` functions as no-op stubs; `main()` calls `rw1_init()` then loops on `rw1_step()` until `EndFight`
 - Extended `CMakeLists.txt`: added `rw1_arena` target (headless backend + duel + VM + text libs); linked `-lm`
-- Fixed `rw1_duel.c` Linux portability issues: added `<time.h>`, `<inttypes.h>`, POSIX `strcasecmp` shim for `stricmp`, `<unistd.h>` for `unlink`; fixed format strings (`void*` via `PRIxPTR`, `long` color fields cast to `unsigned int`); enlarged `exits()` buffer and switched to `snprintf`
+- Fixed `rw1_duel.c` Linux portability issues: added `<time.h>`, `<inttypes.h>`, POSIX `strcasecmp` shim for `stricmp`, `<unistd.h>` for `unlink`; fixed format strings (`void*` via `PRIxPTR`, `long` color fields cast to `unsigned int`); enlarged `exits()` buffer and switched to `snprintf`; added NULL check for `strrchr()` result before `stricmp`
 - Fixed `rw1_win.c`: guarded `#include <direct.h>` with `#ifdef _WIN32` / `#include <unistd.h>`
 - Added `PORTING_FILES = rw1_headless.c` to makefile; lint produces zero warnings
-- Added CTest smoke test: `rw1_arena nsimple.rw0 nsimple.rw1 -f2 -g100` passes (exit 0)
-- All completion criteria verified: both binaries build, both tests pass, no `direct.h` errors on Linux
+- Added `-t<N>` max-ticks flag to `rw1_headless.c` (processed before `rw1_init` so legacy code never sees it); CTest uses `-t500`
+- **Key pitfall**: `rw1_draw()` must be called before `rw1_step()` — `RobotSetMap()` lives inside `rw1_draw()`; skipping it leaves `r[k]->map = NULL` and segfaults in `RobotStep()`
+- Added CTest smoke test: `rw1_arena nsimple.rw0 nsimple.rw0 -t500` passes (exit 0)
 
 ---
 
@@ -270,10 +278,11 @@ The game should open a window, render the arena using tile bitmaps loaded from
 - `WritePixel`: draws a single pixel using COLORREF (0x00BBGGRR) → SDL RGB extraction
 - `WriteSprite`: builds an SDL_Texture from the 8×8 palette-index image (3-bit palette, bit2=R bit1=G bit0=B)
 - Sprite index encoding mirrors Windows version: index = ((-t) & (SPR_BEG-1)) / SPR_STP
-- Resources path derived from argv[0] directory; falls back to `"resources"` relative to cwd
+- Resources loaded relative to cwd (`"resources"`); do not derive from argv[0] (binary may be in a different directory)
 - SDL initialised after `rw1_init()` so DDX/DDY are known for window sizing; falls back to software renderer for offscreen mode
+- Added `-t<N>` max-ticks flag (same pattern as headless backend) so CTest can terminate; `-t50` used for SDL test (50 × 36ms ≈ 2s)
 - Extended `CMakeLists.txt`: `rw1_arena_sdl` target with `find_package(SDL2 REQUIRED)`; offscreen CTest with `SDL_VIDEODRIVER=offscreen` and `WORKING_DIRECTORY` set to source dir
-- All three completion criteria verified: `rw1_arena_sdl` builds, 3/3 tests pass, lint clean
+- **Key pitfall**: `PASS_REGULAR_EXPRESSION "."` in CTest matches any output including error messages — tests falsely passed even when `rw1_init` failed; fixed by relying on exit code (no regex) and verifying binaries launch cleanly with manual runs
 
 ---
 

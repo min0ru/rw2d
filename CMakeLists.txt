@@ -42,24 +42,23 @@ set_tests_properties(rw1_comp_no_args PROPERTIES
     PASS_REGULAR_EXPRESSION "Robot Warfare"
 )
 
-# Smoke test: headless duel runs 100 ticks and exits cleanly
+# Smoke test: headless duel — two pre-compiled robots, 500 ticks, must exit 0
 add_test(NAME rw1_arena_headless
     COMMAND rw1_arena
         ${CMAKE_SOURCE_DIR}/nsimple.rw0
-        ${CMAKE_SOURCE_DIR}/nsimple.rw1
-        -f2 -g100
+        ${CMAKE_SOURCE_DIR}/nsimple.rw0
+        -t500
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
-set_tests_properties(rw1_arena_headless PROPERTIES PASS_REGULAR_EXPRESSION ".")
 
-# Smoke test: SDL2 arena runs 100 ticks offscreen and exits cleanly
+# Smoke test: SDL2 arena — offscreen, two pre-compiled robots, 50 ticks, must exit 0
 add_test(NAME rw1_arena_sdl_offscreen
     COMMAND rw1_arena_sdl
         ${CMAKE_SOURCE_DIR}/nsimple.rw0
-        ${CMAKE_SOURCE_DIR}/nsimple.rw1
-        -f2 -g100
+        ${CMAKE_SOURCE_DIR}/nsimple.rw0
+        -t50
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
 set_tests_properties(rw1_arena_sdl_offscreen PROPERTIES
     ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    PASS_REGULAR_EXPRESSION "."
 )
