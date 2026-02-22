@@ -49,8 +49,8 @@ make lint     # must produce zero warnings on PORTING_FILES
   exit code is 0. CTest alone is not sufficient — a binary can segfault after "passing"
   a CTest if the test's assertions are too weak:
   ```sh
-  ./build/rw1_arena nsimple.rw0 nsimple.rw0 -t50        # must exit 0
-  env SDL_VIDEODRIVER=offscreen ./build/rw1_arena_sdl nsimple.rw0 nsimple.rw0 -t50  # must exit 0
+  ./build/rw1_arena robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50        # must exit 0
+  env SDL_VIDEODRIVER=offscreen ./build/rw1_arena_sdl robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50  # must exit 0
   ```
 - Check every **Completion Criteria** bullet explicitly — do not guess.
 - If a criterion is not met, fix it before moving on.

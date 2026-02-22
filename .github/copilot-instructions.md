@@ -97,4 +97,4 @@ master → port/cross-platform → port/cmake-build-system → port/headless-bac
 ## Robot Program Files
 - `.rw1` — robot source code (human-readable, compiled by `rw1_comp`)
 - `.rw0` — compiled robot bytecode (loaded by the arena at runtime)
-- Sample robots: `nsimple.rw0/.rw1`, `wsimple.rw1`, `follower.rw1`, `mouse.rw1`, `killer.rw0`
+- Sample robots: `robots/src/` (`.rw1` sources), `robots/compiled/` (`.rw0` bytecode). `nsimple`, `wsimple`, `follower`, `mouse` sources; `nsimple`, `wsimple`, `follower`, `killer` compiled.
