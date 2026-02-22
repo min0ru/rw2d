@@ -265,7 +265,15 @@ The game should open a window, render the arena using tile bitmaps loaded from
 - Offscreen smoke test passes
 
 **Execution Log:**
-> _To be filled in during implementation._
+- Created `rw1_sdl.c`: SDL2 backend implementing all six `rw1_win.h` functions plus `main()`
+- `WriteTile`: renders pre-loaded BMP tile textures or previously registered sprite textures
+- `WritePixel`: draws a single pixel using COLORREF (0x00BBGGRR) → SDL RGB extraction
+- `WriteSprite`: builds an SDL_Texture from the 8×8 palette-index image (3-bit palette, bit2=R bit1=G bit0=B)
+- Sprite index encoding mirrors Windows version: index = ((-t) & (SPR_BEG-1)) / SPR_STP
+- Resources path derived from argv[0] directory; falls back to `"resources"` relative to cwd
+- SDL initialised after `rw1_init()` so DDX/DDY are known for window sizing; falls back to software renderer for offscreen mode
+- Extended `CMakeLists.txt`: `rw1_arena_sdl` target with `find_package(SDL2 REQUIRED)`; offscreen CTest with `SDL_VIDEODRIVER=offscreen` and `WORKING_DIRECTORY` set to source dir
+- All three completion criteria verified: `rw1_arena_sdl` builds, 3/3 tests pass, lint clean
 
 ---
 
