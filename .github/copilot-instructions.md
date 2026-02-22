@@ -71,7 +71,7 @@ The central data structure. Key fields: `X,Y,D` (position/direction), `E` (energ
 
 ## Key Conventions (GUIDELINES.md)
 
-- Apply style rules **only to new/modified code**, never retroactively to untouched legacy code.
+- Apply style rules and tooling **only to new/modified porting code** (files introduced or changed during the port). Do not reformat or lint legacy source files (`robotwar.c`, `rw1_duel.c`, `my_text.c`, `rw1_win.c`, etc.).
 - `snake_case` for functions and variables; `UPPER_SNAKE_CASE` for macros and constants.
 - Functions aim for under 40 lines; no magic numbers — use `#define`.
 - Every error return value must be checked or explicitly ignored with a comment.
@@ -85,9 +85,13 @@ The port follows a strict sequential step process on named branches:
 master → port/cross-platform → port/cmake-build-system → port/headless-backend → port/sdl2-backend → port/cleanup
 ```
 - One step = one branch = one logical unit of work.
-- Always verify with `cmake -B build && cmake --build build` and `ctest` before committing.
+- New source files introduced per step must be added to `PORTING_FILES` in the `makefile`.
+- `rw1_win.c/h` are Windows-only — never add to `PORTING_FILES` or lint targets.
+- Verify in this order before committing: `make format` → `make build` → `make test` → `make lint`
+- All four must pass with zero errors/warnings on `PORTING_FILES`.
 - Do **not** merge into `master` — leave for human review.
-- Commit messages: `feat(step-N): <short description>`.
+- Commit messages: `feat(step-N): <short description>`. Aim for one commit per step.
+- When writing a `makefile`, use Python to write the file (heredocs strip tabs silently).
 - See `PORTING.md` for full step goals, scope, and completion criteria.
 
 ## Robot Program Files

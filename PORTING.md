@@ -9,44 +9,71 @@ Follow this protocol for every step. Keep it mechanical and sequential.
 ### 1. Orient
 - Read this file top to bottom.
 - Identify which step is current (first step whose **Execution Log** is still empty).
-- Check out or create the step's branch. Each branch chains from the previous:
+- Create the step's branch from `port/cross-platform` (always, not from the previous step):
+  ```sh
+  git checkout port/cross-platform
+  git checkout -b port/<this-step>
   ```
-  git checkout -b port/<this-step> port/<previous-step>
-  ```
-  Step 1 chains from `port/cross-platform` (this planning branch).
 
 ### 2. Plan
 - Re-read the step's **Goal**, **Scope**, and **Completion Criteria**.
 - If scope is non-trivial, write a short sub-task list directly into the step's
   **Execution Log** section before touching any code.
 - Keep sub-tasks small and concrete (one action each).
+- Identify every new file this step will add and list them — they will become `PORTING_FILES`.
 
 ### 3. Implement
 - Work through sub-tasks one at a time.
 - Prefer the smallest change that satisfies the criteria — do not over-engineer.
 - After each meaningful change: build and run tests to catch regressions early.
+- **Do not touch legacy source files** (`robotwar.c`, `rw1_duel.c`, `my_text.c`,
+  `rw1_win.c`, `rw1_win.h`) unless the step explicitly requires it.
+- When writing a `makefile`, use Python or a dedicated tool to write the file —
+  shell heredocs silently strip tabs and cause `missing separator` errors.
+- When adding new source files to the step, add them to `PORTING_FILES` in the
+  `makefile` so that `make lint` and `make format` cover them automatically.
+- `rw1_win.c` and `rw1_win.h` are Windows-only and cannot compile on Linux;
+  never add them to `PORTING_FILES` or `LINT_FILES`.
 
 ### 4. Verify
-- Run the full build: `cmake -B build && cmake --build build`
-- Run all tests: `ctest --test-dir build --output-on-failure`
+Run all of these in order and fix any failure before proceeding:
+
+```sh
+make format   # format new porting files (PORTING_FILES must be set if any exist)
+make build    # must succeed with zero errors
+make test     # all tests must pass
+make lint     # must produce zero warnings on PORTING_FILES
+```
+
 - Check every **Completion Criteria** bullet explicitly — do not guess.
 - If a criterion is not met, fix it before moving on.
 
-### 5. Log & Commit
+### 5. Log, Merge & Branch
 - Fill in the step's **Execution Log** with 3–8 bullet points:
   what was done, what problems were hit, what was decided.
-- Stage all changes: `git add -A`
-- Commit with a clear message referencing the step:
+- Commit any remaining changes on the step branch:
   ```
   feat(step-N): <short description>
 
   Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
   ```
-- Do **not** merge into `master` — leave that for human review.
+- Squash-merge the step branch into `port/cross-platform` (the integration branch):
+  ```sh
+  git checkout port/cross-platform
+  git merge --squash port/<this-step>
+  git commit -m "feat(step-N): <short description>
+
+  Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+  ```
+- Create the next step's branch from the updated `port/cross-platform`:
+  ```sh
+  git checkout -b port/<next-step>
+  ```
+- Do **not** merge `port/cross-platform` into `master` — leave that for human review.
 
 ### Rules
 - One step = one branch = one logical unit of work.
-- Each branch chains from the previous step's branch (see Branch Chain below).
+- Every step branch forks from `port/cross-platform` and squash-merges back into it.
 - Stop and ask if something is unclear or has a project-wide impact.
 - Do not start the next step until all criteria for the current one pass.
 
@@ -161,7 +188,15 @@ static analysis (clang-tidy), and a minimal smoke test via CTest.
 - `.clang-format` and `.clang-tidy` files exist and are valid (tools parse them without error)
 
 **Execution Log:**
-> _To be filled in during implementation._
+- Added `CMakeLists.txt` building `rw1_comp` from portable sources (`rw1_comp.c`, `my_text.c`)
+- Added `.clang-format` (BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 100)
+- Added `.clang-tidy` (clang-diagnostic-* and clang-analyzer-* checks)
+- Added CTest smoke test: `rw1_comp` with no arguments exits cleanly and prints expected banner
+- Added `build/` to `.gitignore`
+- Replaced Borland `makefile` with CMake-based Linux wrapper (`build`, `test`, `lint`, `format`, `clean` targets)
+- `lint`/`format` targets cover only new porting files; legacy code is left untouched per GUIDELINES
+- Added "Building on Linux" section to `README.md`
+- All completion criteria verified: build succeeds, test passes, clang-format and clang-tidy configs are valid
 
 ---
 
@@ -253,22 +288,23 @@ contributors on Linux.
 
 ---
 
-## Branch Chain
+## Branch Strategy
 
-Branches form a linear chain — each is created from the previous:
+`port/cross-platform` is the **integration branch** — all step work accumulates here
+via squash merges. Each step gets its own short-lived branch forked from it.
 
 ```
-master
-  └── port/cross-platform     (planning — this document)
-        └── port/cmake-build-system   (Step 1)
-              └── port/headless-backend     (Step 2)
-                    └── port/sdl2-backend         (Step 3)
-                          └── port/cleanup                (Step 4)
+master  (original Windows code — do not touch)
+  └── port/cross-platform  (integration — all porting work lands here)
+        ├── port/cmake-build-system  ──squash──▶ port/cross-platform  (Step 1)
+        ├── port/headless-backend    ──squash──▶ port/cross-platform  (Step 2)
+        ├── port/sdl2-backend        ──squash──▶ port/cross-platform  (Step 3)
+        └── port/cleanup             ──squash──▶ port/cross-platform  (Step 4)
 ```
 
 | Branch | Purpose |
 |---|---|
-| `port/cross-platform` | Planning branch — this document |
+| `port/cross-platform` | Integration branch — accumulates all porting work |
 | `port/cmake-build-system` | Step 1: CMake + clang-format + clang-tidy + CTest |
 | `port/headless-backend` | Step 2: Stub backend, headless duel smoke test |
 | `port/sdl2-backend` | Step 3: SDL2 window + rendering |

@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.16)
+project(rw2d C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Compiler: rw1_comp (portable — no platform backend needed)
+# rw1_comp.c includes robotwar.c directly via #define _WITHOUT_INTERPRETER
+add_executable(rw1_comp
+    rw1_comp.c
+    my_text.c
+)
+target_include_directories(rw1_comp PRIVATE ${CMAKE_SOURCE_DIR})
+
+enable_testing()
+
+# Smoke test: rw1_comp with no arguments must not crash
+add_test(NAME rw1_comp_no_args COMMAND rw1_comp)
+set_tests_properties(rw1_comp_no_args PROPERTIES
+    WILL_FAIL FALSE
+    PASS_REGULAR_EXPRESSION "Robot Warfare"
+)

@@ -12,3 +12,30 @@ https://gitlab.com/shaos/rw2d
 Old source code for DOS could be found here:
 
 https://gitlab.com/shaos/rw1o
+
+## Building on Linux
+
+Install dependencies (Debian/Ubuntu):
+
+```sh
+sudo apt install build-essential cmake clang clang-format clang-tidy
+```
+
+Build:
+
+```sh
+make
+```
+
+Run tests:
+
+```sh
+make test
+```
+
+Format and lint new porting source files:
+
+```sh
+make format
+make lint
+```
