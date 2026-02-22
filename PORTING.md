@@ -1,5 +1,52 @@
 # Robot Warfare 2D — Cross-Platform Porting Plan
 
+---
+
+## AI Agent Execution Protocol
+
+Follow this protocol for every step. Keep it mechanical and sequential.
+
+### 1. Orient
+- Read this file top to bottom.
+- Identify which step is current (first step whose **Execution Log** is still empty).
+- Check out the step's branch: `git checkout <branch>` (create from `master` if absent).
+
+### 2. Plan
+- Re-read the step's **Goal**, **Scope**, and **Completion Criteria**.
+- If scope is non-trivial, write a short sub-task list directly into the step's
+  **Execution Log** section before touching any code.
+- Keep sub-tasks small and concrete (one action each).
+
+### 3. Implement
+- Work through sub-tasks one at a time.
+- Prefer the smallest change that satisfies the criteria — do not over-engineer.
+- After each meaningful change: build and run tests to catch regressions early.
+
+### 4. Verify
+- Run the full build: `cmake -B build && cmake --build build`
+- Run all tests: `ctest --test-dir build --output-on-failure`
+- Check every **Completion Criteria** bullet explicitly — do not guess.
+- If a criterion is not met, fix it before moving on.
+
+### 5. Log & Commit
+- Fill in the step's **Execution Log** with 3–8 bullet points:
+  what was done, what problems were hit, what was decided.
+- Stage all changes: `git add -A`
+- Commit with a clear message referencing the step:
+  ```
+  feat(step-N): <short description>
+
+  Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+  ```
+- Do **not** merge into `master` — leave that for human review.
+
+### Rules
+- One step = one branch = one commit (or a small series of tidy commits).
+- If something is unclear or a decision has project-wide impact, stop and ask.
+- Do not start the next step until all criteria for the current one pass.
+
+---
+
 ## Project Analysis
 
 ### Overview
