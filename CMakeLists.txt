@@ -62,3 +62,17 @@ add_test(NAME rw1_arena_sdl_offscreen
 set_tests_properties(rw1_arena_sdl_offscreen PROPERTIES
     ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
 )
+
+# Render check: verify the framebuffer has non-black pixels after rw1_draw().
+# A fully-black result means tiles were not painted (retained-rendering regression).
+add_test(NAME rw1_arena_sdl_render_check
+    COMMAND rw1_arena_sdl
+        ${CMAKE_SOURCE_DIR}/nsimple.rw0
+        ${CMAKE_SOURCE_DIR}/nsimple.rw0
+        --check-render
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
+set_tests_properties(rw1_arena_sdl_render_check PROPERTIES
+    ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
+    PASS_REGULAR_EXPRESSION "RENDER CHECK OK"
+)

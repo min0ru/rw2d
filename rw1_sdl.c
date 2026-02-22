@@ -61,7 +61,8 @@ static const char *TILE_NAMES[TILE_COUNT] = {
 
 static SDL_Window *g_window = NULL;
 static SDL_Renderer *g_renderer = NULL;
-static SDL_Texture *g_tiles[TILE_COUNT]; /* index = TILE_xxx constant */
+static SDL_Texture *g_framebuffer = NULL; /* persistent backing texture (like a GDI DC) */
+static SDL_Texture *g_tiles[TILE_COUNT];  /* index = TILE_xxx constant */
 static SDL_Texture *g_sprites[MAX_SPRITES];
 static int g_sprite_count = 0;
 static char g_res_dir[512] = "resources"; /* path to resources/ */
@@ -120,16 +121,31 @@ static int sdl_init(void) {
         return -1;
     }
 
+    /* Request render-target support so we can use g_framebuffer as a persistent canvas. */
     g_renderer =
-        SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+        SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_TARGETTEXTURE);
     if (!g_renderer) {
-        /* Fall back to software renderer (needed for offscreen driver). */
+        /* Fall back to software renderer (offscreen driver, CI, etc.). */
         g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_SOFTWARE);
         if (!g_renderer) {
             fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError());
             return -1;
         }
     }
+
+    /* Persistent off-screen framebuffer that survives SDL_RenderPresent.
+     * WriteTile / WritePixel always draw into this texture so static tiles are
+     * retained between frames, matching the original GDI retained-rendering model. */
+    g_framebuffer =
+        SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
+    if (!g_framebuffer) {
+        fprintf(stderr, "SDL_CreateTexture (framebuffer): %s\n", SDL_GetError());
+        return -1;
+    }
+    /* Clear framebuffer to black and make it the active render target. */
+    SDL_SetRenderTarget(g_renderer, g_framebuffer);
+    SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(g_renderer);
 
     /* Load tile textures */
     for (int i = 1; i < TILE_COUNT; i++)
@@ -145,6 +161,8 @@ static void sdl_cleanup(void) {
     for (int i = 1; i < TILE_COUNT; i++)
         if (g_tiles[i])
             SDL_DestroyTexture(g_tiles[i]);
+    if (g_framebuffer)
+        SDL_DestroyTexture(g_framebuffer);
     if (g_renderer)
         SDL_DestroyRenderer(g_renderer);
     if (g_window)
@@ -199,15 +217,49 @@ int WriteTile(int x, int y, int t, int s) {
     return 0;
 }
 
+/* --- Render verification ------------------------------------------------ */
+
+/* Read the framebuffer pixels and count non-black ones.
+ * Returns the count, or -1 on error.
+ * Used by --check-render to assert the arena was actually painted. */
+static int count_nonblack_pixels(void) {
+    int w = DDX * RW1SIZE;
+    int h = DDY * RW1SIZE;
+    Uint32 *pixels = (Uint32 *)malloc((size_t)(w * h) * sizeof(Uint32));
+    if (!pixels)
+        return -1;
+
+    SDL_SetRenderTarget(g_renderer, g_framebuffer);
+    int rc = SDL_RenderReadPixels(g_renderer, NULL, SDL_PIXELFORMAT_RGBA8888, pixels,
+                                  w * (int)sizeof(Uint32));
+    SDL_SetRenderTarget(g_renderer, NULL);
+    if (rc != 0) {
+        free(pixels);
+        return -1;
+    }
+
+    int count = 0;
+    for (int i = 0; i < w * h; i++) {
+        /* RGBA8888: mask out alpha channel, check RGB */
+        if ((pixels[i] & 0xFFFFFF00u) != 0)
+            count++;
+    }
+    free(pixels);
+    return count;
+}
+
 /* --- Entry point -------------------------------------------------------- */
 
 int main(int argc, char **argv) {
-    /* Strip -t<N> from argv before rw1_init (which rejects unknown flags). */
+    /* Strip -t<N> and --check-render from argv before rw1_init sees them. */
     int max_ticks = 0;
+    int check_render = 0;
     int new_argc = 0;
     for (int i = 0; i < argc; i++) {
         if (argv[i][0] == '-' && argv[i][1] == 't' && argv[i][2] != '\0')
             max_ticks = atoi(&argv[i][2]);
+        else if (strcmp(argv[i], "--check-render") == 0)
+            check_render = 1;
         else
             argv[new_argc++] = argv[i];
     }
@@ -221,6 +273,25 @@ int main(int argc, char **argv) {
         return 1;
 
     rw1_draw();
+
+    if (check_render) {
+        /* Verify the framebuffer has non-black pixels after the initial draw.
+         * A fully-black framebuffer means tiles were never painted (rendering bug). */
+        int nonblack = count_nonblack_pixels();
+        if (nonblack <= 0) {
+            fprintf(stderr, "RENDER CHECK FAILED: framebuffer is all black (nonblack=%d)\n",
+                    nonblack);
+            sdl_cleanup();
+            return 1;
+        }
+        printf("RENDER CHECK OK: %d non-black pixels in initial frame\n", nonblack);
+        sdl_cleanup();
+        return 0;
+    }
+
+    /* Blit initial framebuffer state to screen. */
+    SDL_SetRenderTarget(g_renderer, NULL);
+    SDL_RenderCopy(g_renderer, g_framebuffer, NULL, NULL);
     SDL_RenderPresent(g_renderer);
 
     SDL_Event ev;
@@ -230,9 +301,12 @@ int main(int argc, char **argv) {
             if (ev.type == SDL_QUIT)
                 goto done;
         }
-        SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
-        SDL_RenderClear(g_renderer);
+        /* Draw into the persistent framebuffer (retained rendering). */
+        SDL_SetRenderTarget(g_renderer, g_framebuffer);
         rw1_step(NULL);
+        /* Blit framebuffer to screen. */
+        SDL_SetRenderTarget(g_renderer, NULL);
+        SDL_RenderCopy(g_renderer, g_framebuffer, NULL, NULL);
         SDL_RenderPresent(g_renderer);
         SDL_Delay(FRAME_MS);
         tick++;
