@@ -9,7 +9,11 @@ Follow this protocol for every step. Keep it mechanical and sequential.
 ### 1. Orient
 - Read this file top to bottom.
 - Identify which step is current (first step whose **Execution Log** is still empty).
-- Check out the step's branch: `git checkout <branch>` (create from `master` if absent).
+- Check out or create the step's branch from the **previous step's branch** (or
+  `master` for Step 1):
+  ```
+  git checkout -b port/<step-branch> port/<previous-step-branch>
+  ```
 
 ### 2. Plan
 - Re-read the step's **Goal**, **Scope**, and **Completion Criteria**.
@@ -42,8 +46,13 @@ Follow this protocol for every step. Keep it mechanical and sequential.
 
 ### Rules
 - One step = one branch = one commit (or a small series of tidy commits).
+- Each branch is created from the **previous step's branch**, forming a chain.
 - If something is unclear or a decision has project-wide impact, stop and ask.
 - Do not start the next step until all criteria for the current one pass.
+
+---
+
+> See also: [GUIDELINES.md](GUIDELINES.md) — code style and quality rules.
 
 ---
 
