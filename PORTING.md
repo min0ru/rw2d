@@ -314,6 +314,42 @@ contributors on Linux.
 
 ---
 
+### Step 5 — MinGW Windows Cross-Compilation
+
+**Branch:** `port/mingw-cross-compile`
+
+**Goal:** Enable cross-compiling the project for 64-bit Windows from Linux using
+the MinGW-w64 toolchain. Produce `rw1_comp.exe` and `rw1_arena.exe` (headless)
+without requiring a Windows host. Also clean up legacy Windows batch files that
+are no longer needed.
+
+**Scope:**
+- Create `cmake/toolchain-mingw64.cmake` — CMake toolchain file for `x86_64-w64-mingw32`
+- Make SDL2 a soft dependency in `CMakeLists.txt` (`OPTIONAL` component or conditional
+  `find_package`) — SDL2 Windows dev libs are rarely pre-installed; the SDL2 target
+  should be silently skipped rather than cause a build error
+- Add `make cross` target to `makefile`: configures and builds into `build-windows/`
+  using the toolchain file
+- Remove legacy Windows-only files: `clean.bat`, `make.bat`, `run.bat`, `run1.run`
+- Update `README.md` with cross-compilation instructions
+
+**Completion Criteria:**
+- `cmake -B build-windows -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake && cmake --build build-windows` succeeds
+- `build-windows/rw1_comp.exe` and `build-windows/rw1_arena.exe` exist as valid PE binaries (`file` command shows "PE32+")
+- `make build` (Linux native) still succeeds — SDL2 still builds for native target
+- `make test` still passes all tests
+- `clean.bat`, `make.bat`, `run.bat`, `run1.run` are gone from the repository
+
+**Execution Log:**
+- Created `cmake/toolchain-mingw64.cmake`: targets `x86_64-w64-mingw32-gcc`, sets `CMAKE_FIND_ROOT_PATH` to `/usr/x86_64-w64-mingw32`
+- Changed `find_package(SDL2 REQUIRED)` → `find_package(SDL2 QUIET)` + conditional block; `rw1_arena_sdl` is skipped when cross-compiling or SDL2 is absent; SDL2 tests are wrapped in `if(TARGET rw1_arena_sdl)`
+- Added `make cross` and `make clean-cross` targets to `makefile` (outputs to `build-windows/`)
+- Verified: `make cross` produces `build-windows/rw1_comp.exe` and `build-windows/rw1_arena.exe` as valid PE32+ x86-64 binaries
+- Native Linux build and all 76 tests continue to pass unchanged
+- Removed legacy files: `clean.bat`, `make.bat`, `run.bat`, `run1.run`
+- Updated `README.md` with cross-compilation instructions
+- Updated `.github/workflows/build.yml` to install `mingw-w64` and run `make cross` in CI
+
 ## Branch Strategy
 
 `port/cross-platform` is the **integration branch** — all step work accumulates here
@@ -322,10 +358,11 @@ via squash merges. Each step gets its own short-lived branch forked from it.
 ```
 master  (original Windows code — do not touch)
   └── port/cross-platform  (integration — all porting work lands here)
-        ├── port/cmake-build-system  ──squash──▶ port/cross-platform  (Step 1)
-        ├── port/headless-backend    ──squash──▶ port/cross-platform  (Step 2)
-        ├── port/sdl2-backend        ──squash──▶ port/cross-platform  (Step 3)
-        └── port/cleanup             ──squash──▶ port/cross-platform  (Step 4)
+        ├── port/cmake-build-system    ──squash──▶ port/cross-platform  (Step 1)
+        ├── port/headless-backend      ──squash──▶ port/cross-platform  (Step 2)
+        ├── port/sdl2-backend          ──squash──▶ port/cross-platform  (Step 3)
+        ├── port/cleanup               ──squash──▶ port/cross-platform  (Step 4)
+        └── port/mingw-cross-compile   ──squash──▶ port/cross-platform  (Step 5)
 ```
 
 | Branch | Purpose |
@@ -335,3 +372,4 @@ master  (original Windows code — do not touch)
 | `port/headless-backend` | Step 2: Stub backend, headless duel smoke test |
 | `port/sdl2-backend` | Step 3: SDL2 window + rendering |
 | `port/cleanup` | Step 4: Warnings, formatting, README, CI |
+| `port/mingw-cross-compile` | Step 5: MinGW-w64 cross-compilation toolchain |

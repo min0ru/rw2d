@@ -22,16 +22,21 @@ add_executable(rw1_arena
 target_include_directories(rw1_arena PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(rw1_arena m)
 
-# SDL2 arena: game logic + SDL2 rendering backend
-find_package(SDL2 REQUIRED)
-add_executable(rw1_arena_sdl
-    rw1_sdl.c
-    rw1_duel.c
-    robotwar.c
-    my_text.c
-)
-target_include_directories(rw1_arena_sdl PRIVATE ${CMAKE_SOURCE_DIR} ${SDL2_INCLUDE_DIRS})
-target_link_libraries(rw1_arena_sdl ${SDL2_LIBRARIES} m)
+# SDL2 arena: game logic + SDL2 rendering backend (skipped when cross-compiling
+# or when SDL2 is not available — Windows SDL2 dev libs require separate setup)
+find_package(SDL2 QUIET)
+if(SDL2_FOUND AND NOT CMAKE_CROSSCOMPILING)
+    add_executable(rw1_arena_sdl
+        rw1_sdl.c
+        rw1_duel.c
+        robotwar.c
+        my_text.c
+    )
+    target_include_directories(rw1_arena_sdl PRIVATE ${CMAKE_SOURCE_DIR} ${SDL2_INCLUDE_DIRS})
+    target_link_libraries(rw1_arena_sdl ${SDL2_LIBRARIES} m)
+else()
+    message(STATUS "SDL2 not found or cross-compiling — skipping rw1_arena_sdl target")
+endif()
 
 enable_testing()
 
@@ -81,27 +86,29 @@ add_test(NAME rw1_arena_headless
 )
 
 # Smoke test: SDL2 arena — offscreen, two pre-compiled robots, 50 ticks, must exit 0
-add_test(NAME rw1_arena_sdl_offscreen
-    COMMAND rw1_arena_sdl
-        ${ROBOTS_COMPILED}/nsimple.rw0
-        ${ROBOTS_COMPILED}/nsimple.rw0
-        -t50
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-)
-set_tests_properties(rw1_arena_sdl_offscreen PROPERTIES
-    ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
-)
+if(TARGET rw1_arena_sdl)
+    add_test(NAME rw1_arena_sdl_offscreen
+        COMMAND rw1_arena_sdl
+            ${ROBOTS_COMPILED}/nsimple.rw0
+            ${ROBOTS_COMPILED}/nsimple.rw0
+            -t50
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+    set_tests_properties(rw1_arena_sdl_offscreen PROPERTIES
+        ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
+    )
 
-# Render check: verify the framebuffer has non-black pixels after rw1_draw().
-# A fully-black result means tiles were not painted (retained-rendering regression).
-add_test(NAME rw1_arena_sdl_render_check
-    COMMAND rw1_arena_sdl
-        ${ROBOTS_COMPILED}/nsimple.rw0
-        ${ROBOTS_COMPILED}/nsimple.rw0
-        --check-render
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-)
-set_tests_properties(rw1_arena_sdl_render_check PROPERTIES
-    ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
-    PASS_REGULAR_EXPRESSION "RENDER CHECK OK"
-)
+    # Render check: verify the framebuffer has non-black pixels after rw1_draw().
+    # A fully-black result means tiles were not painted (retained-rendering regression).
+    add_test(NAME rw1_arena_sdl_render_check
+        COMMAND rw1_arena_sdl
+            ${ROBOTS_COMPILED}/nsimple.rw0
+            ${ROBOTS_COMPILED}/nsimple.rw0
+            --check-render
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+    set_tests_properties(rw1_arena_sdl_render_check PROPERTIES
+        ENVIRONMENT "SDL_VIDEODRIVER=offscreen"
+        PASS_REGULAR_EXPRESSION "RENDER CHECK OK"
+    )
+endif()

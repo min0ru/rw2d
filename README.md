@@ -39,3 +39,21 @@ Format and lint new porting source files:
 make format
 make lint
 ```
+
+## Cross-Compiling for Windows (from Linux)
+
+Install MinGW-w64 (Debian/Ubuntu):
+
+```sh
+sudo apt install mingw-w64
+```
+
+Build Windows binaries (`rw1_comp.exe`, `rw1_arena.exe`):
+
+```sh
+make cross
+```
+
+Output is placed in `build-windows/`. The SDL2 rendering backend is omitted from
+the cross-build because SDL2 Windows development libraries require separate setup
+(download from [libsdl.org](https://libsdl.org/)).
