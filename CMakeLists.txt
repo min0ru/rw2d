@@ -104,6 +104,48 @@ add_test(NAME rw1_arena_headless
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
 
+# Runtime tests: run each compiled robot vs nsimple for 50 ticks.
+# Verifies that every robot binary is valid and the VM handles it without crashing.
+foreach(robot
+    ammofag1 ammofag2 bersek_1 beta blooder bob btr crystalp
+    demon denni denni2 denni3 devil1 drakon3 drtron04
+    egor egor2 egor3 eye follower f_spider ghost0a giant2
+    harveste ht ht2 htk htkv2 htkv21 igor ik1-001 ironma10
+    kenny2 killer konstant leopard light2 lighting loser mam monst2 most
+    mover2 myrobot newbie nsimple old_n_03 old_n_05 old_n_06 old_n_07
+    proto1 random rbot saratoga slipp05 slug sman2s speeder spider
+    srider surkov2 surkov3 t21 t22 ter thinker tormoz_c
+    varlong1 virus virus1 wsimple yeobot4 yeoda1 zorch
+)
+    add_test(NAME run_${robot}
+        COMMAND rw1_arena_headless
+            ${ROBOTS_COMPILED}/${robot}.rw0
+            ${ROBOTS_COMPILED}/nsimple.rw0
+            -t50
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+endforeach()
+
+# Multi-robot battles: verify the VM handles 3 and 5 robots without crashing.
+add_test(NAME run_multi_3robots
+    COMMAND rw1_arena_headless
+        ${ROBOTS_COMPILED}/killer.rw0
+        ${ROBOTS_COMPILED}/egor.rw0
+        ${ROBOTS_COMPILED}/nsimple.rw0
+        -t200
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
+add_test(NAME run_multi_5robots
+    COMMAND rw1_arena_headless
+        ${ROBOTS_COMPILED}/killer.rw0
+        ${ROBOTS_COMPILED}/egor.rw0
+        ${ROBOTS_COMPILED}/beta.rw0
+        ${ROBOTS_COMPILED}/nsimple.rw0
+        ${ROBOTS_COMPILED}/follower.rw0
+        -t200
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
+
 # Smoke test: SDL2 arena — offscreen, two pre-compiled robots, 50 ticks, must exit 0
 if(TARGET rw1_arena_sdl)
     add_test(NAME rw1_arena_sdl_offscreen
