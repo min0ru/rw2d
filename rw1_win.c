@@ -235,28 +235,22 @@ int CreateSprite(char *image,int index)
   return index;
 }
 
-HANDLE hStdOut;
-
 HWND CreateShell (LPCSTR szTitle)
 {
    if(fHidden) return 0;
-   /* Attach to the parent process console (e.g. the terminal running wine)
-    * so log output goes there instead of opening a new console window.
-    * Fall back to AllocConsole only when there is no parent console. */
-   if(!AttachConsole(ATTACH_PARENT_PROCESS))
-   {
-      AllocConsole();
-      SetConsoleTitle(szTitle);
-   }
-   hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+   /* Use CRT stdio (printf/fputs) instead of WriteConsole so that log output
+    * goes to file descriptor 1.  Under wine this is the Linux terminal; under
+    * native Windows it is cmd.exe's console when launched from a shell.
+    * No AllocConsole/wineconsole window is needed. */
+   (void)szTitle;
+   setbuf(stdout, NULL);
    return NULL;
 }
 
 int WriteShell(char* str)
 {
-   DWORD dwBuf;
    if(fHidden) return 0;
-   return WriteConsole(hStdOut,str,lstrlen(str),&dwBuf,NULL);
+   return fputs(str, stdout);
 }
 
 int WriteShellInt(int i)
