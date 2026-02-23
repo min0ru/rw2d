@@ -68,31 +68,28 @@ set_tests_properties(rw1_comp_no_args PROPERTIES
     PASS_REGULAR_EXPRESSION "Robot Warfare"
 )
 
-# Compiler output tests: compile each .rw1 source and compare to reference .rw0.
-# Robots requiring RW1_STD.RWI are included now that the file is in robots/src/.
-# Robots with no source (killer) or compiler crashes (pac, myxomop3) are excluded.
-foreach(robot
-    ammofag1 ammofag2 bersek_1 beta blooder bob btr crystalp
-    demon denni denni2 denni3 devil1 drakon3 drtron04
-    egor egor2 egor3 eye follower f_spider ghost0a giant2
-    harveste ht ht2 htk htkv2 htkv21 igor ik1-001 ironma10
-    kenny2 konstant leopard light2 lighting loser mam monst2 most
-    mover2 myrobot newbie old_n_03 old_n_05 old_n_06 old_n_07
-    proto1 random rbot saratoga slipp05 slug sman2s speeder spider
-    srider surkov2 surkov3 t21 t22 ter thinker tormoz_c
-    varlong1 virus virus1 wsimple yeobot4 yeoda1 zorch
-)
-    add_test(NAME compile_${robot}
-        COMMAND ${CMAKE_COMMAND}
-            -DCOMPILER=$<TARGET_FILE:rw1_comp>
-            -DSOURCE=${CMAKE_SOURCE_DIR}/robots/src/${robot}.rw1
-            -DREFERENCE=${ROBOTS_COMPILED}/${robot}.rw0
-            -DWORKDIR=${CMAKE_BINARY_DIR}
-            -P ${CMAKE_SOURCE_DIR}/cmake/test_compile_robot.cmake
-    )
-    set_tests_properties(compile_${robot} PROPERTIES
-        DEPENDS rw1_comp
-    )
+# Compiler output tests: compile each .rw1 source that has a matching reference .rw0.
+# New robots added to robots/src/ are picked up automatically after re-running cmake.
+# Robots with no reference .rw0 (e.g. those that crash the compiler) are skipped.
+# COMPILE_SKIP: robots whose source uses +include directives not supported by rw1_comp.
+set(COMPILE_SKIP nsimple)
+file(GLOB _rw1_sources "${CMAKE_SOURCE_DIR}/robots/src/*.rw1")
+foreach(src ${_rw1_sources})
+    get_filename_component(robot "${src}" NAME_WE)
+    set(ref "${ROBOTS_COMPILED}/${robot}.rw0")
+    if(EXISTS "${ref}" AND NOT robot IN_LIST COMPILE_SKIP)
+        add_test(NAME compile_${robot}
+            COMMAND ${CMAKE_COMMAND}
+                -DCOMPILER=$<TARGET_FILE:rw1_comp>
+                -DSOURCE=${src}
+                -DREFERENCE=${ref}
+                -DWORKDIR=${CMAKE_BINARY_DIR}
+                -P ${CMAKE_SOURCE_DIR}/cmake/test_compile_robot.cmake
+        )
+        set_tests_properties(compile_${robot} PROPERTIES
+            DEPENDS rw1_comp
+        )
+    endif()
 endforeach()
 
 # Smoke test: headless duel — two pre-compiled robots, 500 ticks, must exit 0
@@ -106,20 +103,13 @@ add_test(NAME rw1_arena_headless
 
 # Runtime tests: run each compiled robot vs nsimple for 50 ticks.
 # Verifies that every robot binary is valid and the VM handles it without crashing.
-foreach(robot
-    ammofag1 ammofag2 bersek_1 beta blooder bob btr crystalp
-    demon denni denni2 denni3 devil1 drakon3 drtron04
-    egor egor2 egor3 eye follower f_spider ghost0a giant2
-    harveste ht ht2 htk htkv2 htkv21 igor ik1-001 ironma10
-    kenny2 killer konstant leopard light2 lighting loser mam monst2 most
-    mover2 myrobot newbie nsimple old_n_03 old_n_05 old_n_06 old_n_07
-    proto1 random rbot saratoga slipp05 slug sman2s speeder spider
-    srider surkov2 surkov3 t21 t22 ter thinker tormoz_c
-    varlong1 virus virus1 wsimple yeobot4 yeoda1 zorch
-)
+# New robots added to robots/compiled/ are picked up automatically after re-running cmake.
+file(GLOB _rw0_files "${CMAKE_SOURCE_DIR}/robots/compiled/*.rw0")
+foreach(rw0 ${_rw0_files})
+    get_filename_component(robot "${rw0}" NAME_WE)
     add_test(NAME run_${robot}
         COMMAND rw1_arena_headless
-            ${ROBOTS_COMPILED}/${robot}.rw0
+            ${rw0}
             ${ROBOTS_COMPILED}/nsimple.rw0
             -t50
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}

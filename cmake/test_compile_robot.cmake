@@ -10,6 +10,7 @@
 # The test fails if compilation fails or the output differs from REFERENCE.
 
 get_filename_component(stem "${SOURCE}" NAME_WE)
+get_filename_component(src_dir "${SOURCE}" DIRECTORY)
 set(tmp_src "${WORKDIR}/${stem}_test.rw1")
 set(tmp_out "${WORKDIR}/${stem}_test.rw0")
 
@@ -21,6 +22,19 @@ execute_process(
 if(rc)
     message(FATAL_ERROR "Failed to copy ${SOURCE} to ${tmp_src}")
 endif()
+
+# Copy any .rwi include files from the source directory into workdir so the
+# compiler can resolve +include directives (e.g. +rw1_std.rwi).
+# The compiler uppercases all filenames, so copy with both original and
+# uppercase names to satisfy case-sensitive Linux filesystems.
+file(GLOB _rwi_files "${src_dir}/*.rwi" "${src_dir}/*.RWI")
+foreach(_rwi ${_rwi_files})
+    get_filename_component(_rwi_name "${_rwi}" NAME)
+    string(TOUPPER "${_rwi_name}" _rwi_upper)
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E copy "${_rwi}" "${WORKDIR}/${_rwi_upper}"
+    )
+endforeach()
 
 # Compile.
 execute_process(
