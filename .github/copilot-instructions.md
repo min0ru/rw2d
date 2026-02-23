@@ -2,6 +2,115 @@
 
 ## Project Overview
 
+Robot Warfare 2D is a C-based 2D robot battle simulation game, originally written for Windows with Borland C++. Programmable robots fight on a tile-based arena; a separate CLI tool (`rw1_comp`) compiles robot programs (`.rw1` source → `.rw0` bytecode).
+
+The project has been ported to Linux/SDL2 and can be cross-compiled for Windows with MinGW-w64.
+
+## Build Commands
+
+Install dependencies (Debian/Ubuntu):
+```sh
+sudo apt install build-essential cmake clang clang-format clang-tidy libsdl2-dev
+```
+
+Build (Linux):
+```sh
+make          # cmake -B build && cmake --build build
+make test     # ctest --test-dir build --output-on-failure
+make lint     # clang-tidy on new/porting files only
+make format   # clang-format on new/porting files only
+```
+
+Cross-compile for Windows (requires `sudo apt install mingw-w64`):
+```sh
+make cross      # produces build-windows/*.exe
+make test-wine  # smoke-test Windows binaries under wine64
+```
+
+Run a single test by name:
+```sh
+ctest --test-dir build -R compile_wsimple --output-on-failure
+```
+
+Compile a single robot program:
+```sh
+./build/rw1_comp robots/src/wsimple.rw1
+```
+
+## Produced Binaries
+
+| Binary | Description |
+|---|---|
+| `build/rw1_comp` | Robot compiler (`.rw1` → `.rw0`) |
+| `build/rw1_arena_headless` | Headless arena — console only, no window |
+| `build/rw1_arena_sdl` | SDL2 windowed arena (Linux) |
+| `build-windows/rw1_comp.exe` | Robot compiler (Windows) |
+| `build-windows/rw1_arena_headless.exe` | Headless arena (Windows) |
+| `build-windows/rw1_arena_win.exe` | Win32/GDI windowed arena (Windows) |
+
+## Architecture
+
+### Core (fully portable — do not modify unless the task explicitly requires it)
+| File | Role |
+|---|---|
+| `robotwar.c/.h` | Robot virtual machine / interpreter (~3350 lines) |
+| `rw1_duel.c/.h` | Arena, game-tick logic, duel management (~2385 lines) |
+| `my_text.c/.h` | Generic linked-list text/line data structure |
+| `rw1_comp.c` | Standalone robot compiler — `#include`s `robotwar.c` with `#define _WITHOUT_INTERPRETER` |
+
+### Platform backends
+| File | Role |
+|---|---|
+| `rw1_headless.c` | No-op stubs + `main()` for headless/testing use |
+| `rw1_sdl.c` | SDL2 rendering backend (Linux) |
+| `rw1_win.c/.h` | Win32/GDI frontend (cross-compiled for Windows with MinGW) |
+| `rw1_win.rc` / `cmake/rw1_win_cross.rc` | Windows resources (original / windres-compatible) |
+
+### Platform interface (the seam)
+`rw1_win.h` declares the only 6 functions backends must implement:
+```c
+int WriteShell(char *str);
+int WriteShellInt(int i);
+int WriteFatal(char *str);
+int WritePixel(int x, int y, long c);
+int WriteSprite(char *image);
+int WriteTile(int x, int y, int t, int s);
+```
+
+### Robot files
+- `robots/src/` — `.rw1` source files (160+ robots)
+- `robots/compiled/` — `.rw0` reference binaries (72 compilable robots, used in CTest)
+
+## Key Conventions
+
+See [`GUIDELINES.md`](../GUIDELINES.md) for code style rules. Summary:
+- Apply style/lint **only to new or modified files** — never reformat legacy code.
+- `snake_case` functions/variables, `UPPER_SNAKE_CASE` macros/constants.
+- Every error return checked or explicitly ignored with a comment.
+- `clang-format` before committing; zero `clang-tidy` warnings on new/modified files.
+- `rw1_win.c/h` are legacy Windows-only — never add to `PORTING_FILES` or lint targets.
+
+## AI Tasks
+
+Task plans, execution logs, and the agent protocol live in `ai/`:
+
+- [`ai/README.md`](../ai/README.md) — task index and how the numbering system works
+- [`ai/PROTOCOL.md`](../ai/PROTOCOL.md) — step-by-step agent execution protocol
+- [`ai/tasks/01-cross-platform.md`](../ai/tasks/01-cross-platform.md) — porting task (complete)
+
+**To start a new task:** read `ai/README.md`, create `ai/tasks/NN-name.md`, follow `ai/PROTOCOL.md`.
+
+## Critical Gotchas
+
+- `rw1_draw()` **must** be called before `rw1_step()` — `RobotSetMap()` lives inside `rw1_draw()`. Skipping it leaves `r[k]->map = NULL` → segfault in `RobotStep()`.
+- `rw1_init()` returns **1 on success**, 0 on failure (inverted from convention).
+- SDL2 renderer is NOT retained — use a `SDL_TEXTUREACCESS_TARGET` framebuffer.
+- `WriteConsole` under wine always spawns wineconsole. Use `printf`/`fputs` instead.
+- `windres` on Linux is case-sensitive; use `cmake/rw1_win_cross.rc` (not `rw1_win.rc`) for cross-compilation.
+
+
+## Project Overview
+
 Robot Warfare 2D is a C-based 2D robot battle simulation game, originally written for Windows with Borland C++. It is being ported to Linux/SDL2. Programmable robots fight on a tile-based arena; a separate CLI tool (`rw1_comp`) compiles robot programs (`.rw1` source → `.rw0` bytecode).
 
 ## Build Commands

@@ -3,6 +3,9 @@
 Simple rules for new and modified code in this project.
 Do not apply these retroactively to untouched legacy code.
 
+> **AI agents:** See [`ai/README.md`](ai/README.md) for the task system and
+> [`ai/PROTOCOL.md`](ai/PROTOCOL.md) for the agent execution protocol.
+
 ---
 
 ## Principles
