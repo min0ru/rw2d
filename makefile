@@ -10,7 +10,7 @@ TOOLCHAIN ?= cmake/toolchain-mingw64.cmake
 # are left untouched by these targets.
 PORTING_FILES = rw1_headless.c rw1_sdl.c
 
-.PHONY: all build test lint format clean cross clean-cross
+.PHONY: all build test lint format clean cross clean-cross test-wine
 
 all: build
 
@@ -39,3 +39,12 @@ cross:
 
 clean-cross:
 	rm -rf $(CROSS_BUILD_DIR)
+
+# Smoke-test Windows binaries under wine64.
+# WINEDEBUG=-all suppresses the spurious "wine32 is missing" hint on stderr.
+# Requires: sudo apt install wine64   (no i386 libraries needed)
+WINE64 ?= /usr/lib/wine/wine64
+test-wine: cross
+	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_comp.exe || true
+	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena.exe \
+		robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50

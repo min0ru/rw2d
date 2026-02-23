@@ -64,6 +64,11 @@ static int strip_max_ticks(int *argc, char **argv) {
 }
 
 int main(int argc, char **argv) {
+    /* Disable stdout/stderr buffering so output is visible immediately,
+     * including under wine where the C runtime may choose full buffering. */
+    setbuf(stdout, NULL);
+    setbuf(stderr, NULL);
+
     int max_ticks = strip_max_ticks(&argc, argv);
 
     if (rw1_init(argc, argv) == 0) {

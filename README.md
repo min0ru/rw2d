@@ -57,3 +57,14 @@ make cross
 Output is placed in `build-windows/`. The SDL2 rendering backend is omitted from
 the cross-build because SDL2 Windows development libraries require separate setup
 (download from [libsdl.org](https://libsdl.org/)).
+
+To smoke-test the Windows binaries locally using wine64 (no i386 required):
+
+```sh
+sudo apt install wine64
+make test-wine
+```
+
+The `test-wine` target sets `WINEDEBUG=-all` to suppress the spurious
+`wine32 is missing` warning that the wine launcher prints on stderr even for
+64-bit executables.
