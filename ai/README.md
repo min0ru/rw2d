@@ -30,6 +30,7 @@ Fill in Goal, Scope, and Completion Criteria. Leave Execution Log empty.
 | File | Status | Summary |
 |---|---|---|
 | [01-cross-platform.md](tasks/01-cross-platform.md) | ✅ Done | Linux port, SDL2 backend, MinGW cross-compile |
+| [02-compiler-fixes.md](tasks/02-compiler-fixes.md) | 🔜 Pending | Fix robot compiler errors (102/174 sources fail) |
 
 ---
 
