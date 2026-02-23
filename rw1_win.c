@@ -240,9 +240,14 @@ HANDLE hStdOut;
 HWND CreateShell (LPCSTR szTitle)
 {
    if(fHidden) return 0;
-   FreeConsole();
-   AllocConsole();
-   SetConsoleTitle(szTitle);
+   /* Attach to the parent process console (e.g. the terminal running wine)
+    * so log output goes there instead of opening a new console window.
+    * Fall back to AllocConsole only when there is no parent console. */
+   if(!AttachConsole(ATTACH_PARENT_PROCESS))
+   {
+      AllocConsole();
+      SetConsoleTitle(szTitle);
+   }
    hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
    return NULL;
 }
