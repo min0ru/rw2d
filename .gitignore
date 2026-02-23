@@ -1,3 +1,7 @@
+# Persistant settings for windows build
+rw1_win.def
+
 build/
 build-windows/
 .idea/
+
