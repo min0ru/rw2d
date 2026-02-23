@@ -1,0 +1,24 @@
+/* Cross-compilation resource file for rw1_win.c (MinGW / windres on Linux).
+ *
+ * Paths use lowercase and forward slashes to match the actual filenames in
+ * resources/ on a case-sensitive Linux filesystem.  The original rw1_win.rc
+ * uses uppercase backslash paths (Windows-style) which windres on Linux
+ * cannot resolve.
+ */
+#include "rw1_win.h"
+
+EMPTY   BITMAP resources/empty.bmp
+STONE1  BITMAP resources/stone1.bmp
+STONE2  BITMAP resources/stone2.bmp
+STONE3  BITMAP resources/stone3.bmp
+STONE4  BITMAP resources/stone4.bmp
+STONE5  BITMAP resources/stone5.bmp
+PILE1   BITMAP resources/pile1.bmp
+PILE2   BITMAP resources/pile2.bmp
+PILE3   BITMAP resources/pile3.bmp
+PILE4   BITMAP resources/pile4.bmp
+PILE5   BITMAP resources/pile5.bmp
+HOLE    BITMAP resources/hole.bmp
+FIRE    BITMAP resources/fire.bmp
+REACTOR BITMAP resources/reactor.bmp
+BALL    BITMAP resources/ball.bmp

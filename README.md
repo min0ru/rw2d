@@ -54,8 +54,16 @@ Build Windows binaries (`rw1_comp.exe`, `rw1_arena.exe`):
 make cross
 ```
 
-Output is placed in `build-windows/`. The SDL2 rendering backend is omitted from
-the cross-build because SDL2 Windows development libraries require separate setup
+Output is placed in `build-windows/`. Three binaries are produced:
+
+| Binary | Description |
+|---|---|
+| `rw1_comp.exe` | Robot source compiler (`.rw1` → `.rw0`) |
+| `rw1_arena.exe` | Headless arena — console only, no window |
+| `rw1_arena_win.exe` | **Windowed arena** — original Win32/GDI frontend |
+
+The SDL2 rendering backend (`rw1_arena_sdl.exe`) is omitted from the
+cross-build because SDL2 Windows development libraries require separate setup
 (download from [libsdl.org](https://libsdl.org/)).
 
 To smoke-test the Windows binaries locally using wine64 (no i386 required):
@@ -65,6 +73,7 @@ sudo apt install wine64
 make test-wine
 ```
 
-The `test-wine` target sets `WINEDEBUG=-all` to suppress the spurious
+`make test-wine` launches `rw1_arena_win.exe` in the background — close the
+window manually when done. It sets `WINEDEBUG=-all` to suppress the spurious
 `wine32 is missing` warning that the wine launcher prints on stderr even for
 64-bit executables.

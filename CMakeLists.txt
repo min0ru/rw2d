@@ -22,6 +22,25 @@ add_executable(rw1_arena
 target_include_directories(rw1_arena PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(rw1_arena m)
 
+# Windows GDI arena: original Win32 frontend cross-compiled with MinGW-w64.
+# Embeds tile bitmaps via windres and links against GDI32/User32.
+# Only built when targeting Windows (e.g. via cmake/toolchain-mingw64.cmake).
+if(WIN32)
+    add_executable(rw1_arena_win WIN32
+        rw1_win.c
+        rw1_duel.c
+        robotwar.c
+        my_text.c
+        cmake/rw1_win_cross.rc
+    )
+    target_include_directories(rw1_arena_win PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(rw1_arena_win gdi32 user32 m)
+    # windres resolves bitmap paths relative to CMAKE_SOURCE_DIR
+    set_source_files_properties(cmake/rw1_win_cross.rc PROPERTIES
+        COMPILE_FLAGS "--include-dir ${CMAKE_SOURCE_DIR}"
+    )
+endif()
+
 # SDL2 arena: game logic + SDL2 rendering backend (skipped when cross-compiling
 # or when SDL2 is not available — Windows SDL2 dev libs require separate setup)
 find_package(SDL2 QUIET)

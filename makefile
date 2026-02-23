@@ -48,3 +48,5 @@ test-wine: cross
 	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_comp.exe || true
 	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena.exe \
 		robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50
+	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena_win.exe \
+		robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 &
