@@ -1,0 +1,171 @@
+ROBOT "HEAVY TANK2"
+
+COLOR 000000
+
+image 77700777
+image 77700777
+image 70000007
+image 70000007
+image 70000007
+image 70000007
+image 70000007
+image 77444477
+
+Front gun
+Back eye
+Right eye
+left eye
+Start:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+St1:
+If D=1 : g1
+Right
+Right
+Step
+ACT_left:
+  ACT LEFT
+  If obj[N]=1 : Ammo_l
+  If obj[n]!=7 : ACT_RIGHT
+  If m<1 : Run
+  Left
+k1:
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  spy
+  If obj[N]>=6 : k1
+ACT_RIGHT:
+  ACT RIGHT
+  If obj[N]=1 : Ammo_r
+  If obj[N]!=7 : ACT_BACK
+  If m<1 : Run
+  right
+k2:
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  spy
+  If obj[N]>=6 : k2
+ACT_BACK:
+  ACT BACK
+  If obj[N]=1 : Ammo_b
+  If obj[N]!=7 : ACT_front
+  If m<1 : Run
+  Right
+  Right
+k3:
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  spy
+  If obj[N]>=6 : k3
+ACT_front:
+  Right
+  Right
+  ACT back
+  If obj[N]=1 : Ammo_f
+  If obj[N]!=7 : St1
+  If m<1 : Run
+  Left
+  Left
+k4:
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  spy
+  If obj[N]>=6 : k4
+GOTO ACT_LEFT
+Ammo_l:
+Right
+Ammo_b:
+Right
+Ammo_r:
+Right
+f1:
+ ENG=m
+ Step
+ If m>ENG : ACT_LEFT
+GOTO f1
+Ammo_f:
+ Right
+ Right
+f2:
+ ENG=m
+ Step
+ If m>eng : Act_left
+Run:
+  Act Right
+  If obj[N]>5 : NoGo
+  Right
+  Step
+GOTO ACT_left
+NoGo:
+  ACT LEFT
+  If obj[N]>5 : NoGo2
+  Left
+  Step
+GOTO ACT_left
+NoGo2:
+  ACT BACK
+  Right
+  Right
+  Step
+GOTO ACT_left
+g1:
+  If R>500 : T_L
+  Right
+  ACT BACK
+  If D=1 : h1
+GOTO st1
+h1:
+  Right
+  Right
+  ACT BACK
+  If D=1 : h2
+GOTO st1
+h2:
+  Right
+GOTO ST1
+T_L:
+  Left
+ACT BACK
+  If D=1 : h1
+GOTO St1
+END
+

@@ -1,0 +1,124 @@
+ROBOT "Draketron"
+
+COLOR FFFFFF
+IMAGE 0 0 0 0 0 0 0 0
+IMAGE 0 F F F F F F 0
+IMAGE 0 F 0 0 0 0 F 0
+IMAGE 0 F 0 F F 0 F 0
+IMAGE 0 F 0 F F 0 F 0
+IMAGE 0 F 0 0 0 0 F 0
+IMAGE 0 F F F F F F 0
+IMAGE 0 0 0 0 0 0 0 0
+
+FRONT EYE
+LEFT GUN
+RIGHT GUN
+BACK EYE
+
+START:
+q=0
+rSTART:
+ACT FRONT
+IF N==6 : Fire
+IF N==3 : FetchCrate
+IF N==5 : Fire
+IF N==4 : ReactorI
+ReBackI:
+ACT BACK
+IF N==6 : FireBack
+IF N==3 : TurnAround
+IF N==5 : FireBack
+
+IF q==1 : Twist
+
+LEFT
+ACT FRONT
+IF N==6 : Fire
+IF N==3 : FetchCrate
+IF N==5 : Fire
+IF N==4 : ReactorII
+ReBackII:
+ACT BACK
+IF N==6 : FireBack
+IF N==3 : TurnAround
+IF N==5 : FireBack
+IF R<150 : rSTART
+RIGHT
+
+ACT FRONT
+q=1
+IF D>1 : Walk
+IF R<200 : TurnLeft
+RIGHT
+GOTO rSTART
+Twist:
+q=0
+IF R<180 : TurnLeft
+RIGHT
+GOTO rSTART
+
+
+Walk:
+STEP
+q=0
+GOTO rSTART
+
+Fire:
+LEFT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+RIGHT
+GOTO rSTART
+
+FireBack:
+RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+RIGHT
+GOTO rSTART
+
+FetchCrate:
+STEP
+ACT FRONT
+IF N==3 : FetchCrate
+GOTO rSTART
+
+ReactorI:
+IF E<10 : Reload
+IF D>5 : Detonate
+GOTO ReBackI
+
+ReactorII:
+IF E<10 : Reload
+IF D>5 : Detonate
+GOTO ReBackII
+
+Reload:
+STEP
+ACT FRONT
+IF N!=4 : rSTART
+IF E<10 : Reload
+GOTO rSTART
+
+Detonate:
+RIGHT
+ACT LEFT
+LEFT
+GOTO rSTART
+
+TurnAround:
+LEFT
+LEFT
+STEP
+GOTO rSTART
+
+TurnLeft:
+LEFT
+GOTO rSTART
+
+END
+

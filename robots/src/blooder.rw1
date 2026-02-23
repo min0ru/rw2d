@@ -1,0 +1,182 @@
+ROBOT "BLOODER"
+
+COLOR 444444
+
+Image 0 4 0 4 0 4 0 4
+Image 4 0 4 0 4 0 4 0
+Image 0 4 0 4 0 4 0 4
+Image 4 0 4 0 4 0 4 0
+Image 0 4 0 4 0 4 0 4
+Image 4 0 4 0 4 0 4 0
+Image 0 4 0 4 0 4 0 4
+Image 4 0 4 0 4 0 4 0
+
+FRONT EYE
+RIGHT EYE
+BACK EYE
+LEFT GUN
+START:
+  def obj[11]
+  def else[11]
+  obj[5]=4
+  obj[6]=4
+  obj[4]=3
+  obj[3]=2
+  obj[10]=9
+  else[5]=1
+  else[6]=1
+  else[4]=1
+  else[1]=1
+  else[2]=1
+  else[10]=1
+GOTO START1
+St2_b:
+Right
+Ste:
+Right
+st1:
+say "st1"
+Step
+START1:
+  ACT RIGHT
+  If obj[N]=4 : Fight_r
+  If obj[N]=2 : Ammo_r
+  If E=13 : j1
+  If obj[N]=3 : Re_r
+j1:
+  ACT BACK
+  If obj[N]=4 : Fight_b
+  If obj[N]=2 : Ammo_b
+  If E=13 : j2
+  If obj[N]=3 : Re_b
+j2:
+  ACT FRONT
+  If obj[N]=4 : Fight_f
+  If obj[N]=2 : Ammo_f
+  If E=13 : j3
+  If obj[N]=3 : Re_f
+
+j3:
+  If else[N]<d : St1
+Ch1:
+  say "Choice"
+  If R<30 : Dem
+  If R>500 : T_L
+  Right
+GOTO l1
+T_L:
+  Left
+l1:
+  ACT FRONT
+  If obj[N]=4 : Fight_f
+  If obj[N]=2 : Ammo_f
+  If E=13 : j4
+  If obj[N]=3 : Re_f
+J4:
+  If else[N]<d : k1
+j5:
+  ACT BACK
+  If obj[N]=4 : Fight_b
+  left
+  If else[N]>=d : j2
+  left
+GOTO St1
+k1:
+  ACT BACK
+  If obj[N]!=4 : St1
+Fight_b:
+  say "Fight"
+  left
+n1:
+  If m<1 : Run
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Spy
+  If obj[N]=4 : n1
+  left
+GOTO j2
+Fight_r:
+Right
+Fight_f:
+say "Fight"
+Right
+n2:
+  If m<1 : Run
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Spy
+  If obj[N]=4 : n2
+  left
+  GOTO j2
+Ammo_b:
+Right
+Ammo_r:
+Right
+Ammo_f:
+Say "Ammo"
+Step
+GOTO j2
+Run:
+say "Run"
+ACT FRONT
+  If else[N]<d : St1
+  ACT BACK
+  If else[N]<d : St2_b
+  ACT RIGHT
+  If else[N]<d : Ste
+GOTO j2
+Re_b:
+Right
+Re_r:
+Right
+Re_f:
+say "Reactor"
+step
+ACT RIGHT
+If obj[N]=4 : Fight_r
+ACT BACK
+ENG=E
+If obj[N]=4 : Fight_b
+If E<ENG : Zalp_left
+GOTO j2
+Dem:
+ACT FRONT
+If obj[N]=9 : Ch1
+say "demolish"
+If M<20 : ch1
+Right
+act left
+act left
+act left
+act left
+act left
+Left
+GOTO j2
+Zalp_left:
+say "Zalp_left"
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+spy
+If obj[N]=4 : Zalp_left
+GOTO j2
+END
+

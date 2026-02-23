@@ -1,0 +1,82 @@
+    % ================= pac.RW1 ==================
+    % Run:    RW1_DUEL.EXE  pac.RW1
+
+    ROBOT "Sir_Slam_a_lot"
+
+      COLOR 000000
+
+        image F 0 0 0 0 0 0 F
+        image 0 E 0 0 0 0 E 0
+        image 0 0 E C C E 0 0
+        image 0 0 C 4 4 C 0 0
+        image 0 0 C 4 4 C 0 0
+        image 0 0 E C C E 0 0
+        image 0 E 0 0 0 0 E 0
+        image F 0 0 0 0 0 0 F
+
+      FRONT EYE
+      LEFT  GUN
+      RIGHT GUN
+
+    START:
+
+      SAY "scanning"
+      ACT FRONT          % Look in front
+
+      if N=6 : ATTACK1   %wenn robot in front FEUER
+
+      if N=3 : GO        %Raketen aufnehmen
+
+      if N=4 : ENERGIE   %aufladen
+
+      if N=1 : TURN
+
+      if D==1 : TURN
+
+      SAY "GO! GO! GO!"
+      STEP
+      STEP
+      GOTO TURN
+
+
+
+ATTACK1:
+
+SAY "DIE! DIE! DIE!"
+RIGHT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+LEFT
+GOTO START
+
+GO:
+STEP
+GOTO START
+
+ENERGIE:
+
+STEP
+ACT FRONT
+if D==1 : TURN
+GOTO ENERGIE
+
+TURN:
+
+dreh=R
+IF dreh>500 : RIGHT
+IF dreh<500 : LEFT
+GOTO START
+
+RIGHT:
+
+RIGHT
+GOTO START
+
+LEFT:
+LEFT
+GOTO START
+
+END

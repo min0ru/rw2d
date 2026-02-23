@@ -1,0 +1,189 @@
+ ROBOT "Lightning2"
+  COLOR 000000
+  FRONT EYE
+  RIGHT EYE
+  LEFT GUN
+  BACK EYE
+  Image 9 9 9 9 9 e 9 9
+  Image 9 9 9 9 e 9 9 9
+  Image 9 9 9 e 9 9 9 9
+  Image 9 9 e e e e e 9
+  Image 9 9 9 9 9 e 9 9
+  Image 9 9 9 9 e 9 9 9
+  Image 9 9 9 e 9 9 9 9
+  Image 9 9 e 9 9 9 9 9
+START:
+act front
+If n!=6 : z1
+right
+act left
+act left
+act left
+act left
+act left
+left
+goto z4
+z1:
+act right
+if n!=6 : z2
+right
+right
+act left
+act left
+act left
+act left
+act left
+left
+left
+goto z4
+z2:
+act back
+if n!=6 : z4
+left
+act left
+act left
+act left
+act left
+act left
+right
+GOTO z4
+z4:
+def obj[11]
+  def else[11]
+  obj[5]=4
+  obj[6]=4
+  obj[4]=3
+  obj[3]=2
+  else[5]=1
+  else[6]=1
+  else[4]=1
+  else[1]=1
+  else[2]=1
+  else[10]=1
+GOTO START1
+St2_b:
+Right
+Ste:
+Right
+st1:
+Step
+START1:
+  ACT RIGHT
+  If obj[N]=4 : Fight_r
+  If obj[N]=2 : Ammo_r
+  If E=13 : i1
+  If obj[N]=3 : Reac_r
+i1:
+  ACT BACK
+  If obj[N]=4 : Fight_b
+  If obj[N]=2 : Ammo_b
+  If E=13 : h1
+  If obj[N]=3 : Reac_b
+h1:
+  ACT FRONT
+  If obj[N]=4 : Fight
+  If obj[N]=2 : Ammo
+  If E=13 : i2
+  If obj[N]=3 : Reac
+i2:
+  If else[N]<d : st1
+Ch1:
+  If R>500 : T_L
+  Right
+GOTO f1
+T_L:
+  Left
+f1:
+  ACT FRONT
+  If obj[N]=4 : Fight
+  If else[N]<d : k1
+  ACT BACK
+  If obj[N]=4 : Fight_b
+  left
+  If else[N]>=d : h1
+  left
+GOTO St1
+k1:
+  ACT BACK
+  If obj[N]!=4 : St1
+Fight_b:
+  left
+j1:
+  If m<1 : Run
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Spy
+  If obj[N]=4 :j1
+  left
+  Goto h1
+Fight_r:
+right
+Fight:
+right
+j2:
+  If m<1 : Run
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Spy
+  If obj[N]=4 : j2
+  left
+  GOTO h1
+Ammo_b:
+Right
+Ammo_r:
+right
+Ammo:
+Step
+GOTO h1
+Run:
+  ACT FRONT
+  If else[N]<d : St1
+  ACT BACK
+  If else[N]<d : St2_b
+  ACT RIGHT
+  If else[N]<d : Ste
+GOTO h1
+Reac_b:
+Right
+Reac_r:
+Right
+Reac:
+Dist=D
+i3:
+If Dist=1 : i4
+Step
+ACT BACK
+If obj[N]=4 : Fight_b
+ACT FRONT
+If obj[N]=4 : Fight
+Dist=Dist-1
+GOTO i3
+i4:
+Right
+i5:
+If E=13 : Start1
+ACT FRONT
+If obj[N]=4 : Fight
+ACT BACK
+If obj[N]=4 : Fight_b
+ACT RIGHT
+If obj[N]=4 : Fight_r
+GOTO i5
+END
+

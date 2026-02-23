@@ -1,0 +1,250 @@
+ROBOT "SYKA" // I dont want to say something bad but i very like that word!
+AUTHOR "FROL"
+COLOR FFFF00
+IMAGE E 0 0 0 0 0 0 E
+IMAGE 0 E 0 0 0 0 E 0
+IMAGE 0 0 E 0 0 E 0 0
+IMAGE 0 0 0 E E 0 0 0
+IMAGE 0 0 0 E E 0 0 0
+IMAGE 0 0 E 0 0 E 0 0
+IMAGE 0 E 0 0 0 0 E 0
+IMAGE E 0 0 0 0 0 0 E
+FRONT EYE
+LEFT EYE
+RIGHT EYE
+BACK GUN
++rw1_std.rwi
+
+main()
+{
+  WHILE(1)
+  {
+    //==========================================================LOOK_AROUND
+    ACT FRONT;
+    front_N=N;
+    front_D=D;
+    ACT LEFT;
+    left_N=N;
+    left_D=D;
+    ACT RIGHT;
+    right_N=N;
+    right_D=D;
+   //=============================================================ROBOTS
+   if(left_N==@t_robot)
+   {
+    RIGHT;
+    call  back_attak
+    continue;
+   }
+   //-------------------------------
+   else if(right_N==@t_robot)
+   {
+    LEFT;
+    call  back_attak
+    continue;
+   }
+   //-------------------------------
+   else if(front_N==@t_robot)
+   {
+    LEFT;
+    LEFT;
+    call  back_attak
+    RIGHT;
+    RIGHT;
+    continue;
+   }
+   //================================================================  I like nuclear explosions!
+    if(left_N==@t_reactor && left_D > 2)
+     {
+       RIGHT;
+       ACT BACK;
+       continue
+     }
+    //------------------------------------
+    else if(right_N==@t_reactor && right_D > 2)
+      {
+       LEFT;
+       ACT BACK;
+       continue;
+      }
+      //--------------------------------
+     else if(front_N==@t_reactor && front_D > 2)
+      {
+        LEFT;
+        LEFT;
+        ACT BACK;
+        RIGHT;
+        RIGHT;
+        continue;
+      }
+  //=========================================================     Boxes
+   if(left_N==@t_box)
+   {
+    LEFT;
+    if(left_D<5)
+    {
+      for(in=0;in<left_D;in++)
+      {
+       STEP;
+      }
+      continue;
+      STEP;
+    }
+    continue;
+   }
+  //------------------------------------
+   if(right_N==@t_box)
+   {
+    RIGHT;
+    if(right_D<5)
+    {
+      for(in=0;in<right_D;in++)
+      {
+       STEP;
+      }
+      continue;
+    }
+    STEP;
+    continue;
+   }
+   //----------------------------------
+   if(front_N==@t_box)
+   {
+    if(front_D<5)
+    {
+      for(in=0;in<front_D;in++)
+      {
+       STEP;
+      }
+      continue;
+    }
+     STEP;
+     continue;
+   }
+   //============================================================ Walls
+   if((front_N != 0) && front_D<=1)
+   {
+     if((left_N != 0) && left_D<=1)
+     {
+      RIGHT;
+      if((right_N != 0) && right_D<=1)
+      {
+       RIGHT;
+      }
+      STEP;
+      continue;
+     }
+     if(!((right_N != 0) && right_D<=1) && R%2)
+     {
+      RIGHT;
+      STEP;
+      continue;
+     }
+    LEFT;
+   }//if
+   STEP;
+  }  //while
+}  //main
+
+back_attak()
+{
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ if(M>15)
+ {
+
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ ACT BACK;
+ RET;
+ }
+
+ SPY;
+ while((N==@t_robot||N==@t_missle)  && M!=0)
+  {
+   ACT BACK;
+   SPY;
+  }
+  if(M<2)
+  {
+   call find_weapons
+  }
+}
+
+find_weapons()// or run away?    i think that find weapons when there are many stones
+{                             // it is very difficult task...IT IS A BIG GEMORROY!
+  if(E>1)
+  {
+   RADAR @t_box;
+
+      if(X>0)
+       {
+        RIGHT;
+        for(in=0;in<X;in++)
+        {
+         STEP;
+        }
+
+         if(Y>0)
+         {
+          LEFT;
+           for(in=0;in<Y;in++)
+           {
+            STEP;
+           }
+         }
+
+         else
+         {
+           RIGHT;
+           for(in=Y;in<0;in++)
+           {
+            STEP;
+           }
+         }
+        RET;
+       }
+
+       else
+       {
+        LEFT;
+        for(in=X;in<0;in++)
+        {
+          STEP;
+        }
+
+        if(Y>0)
+         {
+          RIGHT;
+           for(in=0;in<Y;in++)
+           {
+            STEP;
+           }
+         }
+         else
+         {
+           LEFT;
+           for(in=Y;in<0;in++)
+           {
+            STEP;
+           }
+         }
+
+        RET;
+       }
+
+
+   }
+   else
+   {
+    RET;
+   }
+}
+
+
+

@@ -1,0 +1,187 @@
+
+% Robot with gun on left and eye on front                 
+ROBOT "Monster 7"
+  COLOR 000000
+  FRONT EYE
+  LEFT  GUN
+  image  0  0  C  C  C  C  0  0   % It is a picture
+  image  0  C  0  0  0  0  C  0
+  image  C  0  0  C  C  0  0  C
+  image  C  0  C  0  0  C  0  C
+  image  C  0  C  0  C  0  0  C
+  image  C  0  0  C  0  0  C  0
+  image  0  C  0  0  C  C  0  0
+  image  0  0  C  0  0  0  0  0  
+START:
+% This arrays allow to dicrease the number of compare operators. 
+% It is very important when our robot shoots and runs away
+% Unfortunatly initiation of arrays takes 19 battle times at the
+% very beginning of the program
+  def object[11]
+  def R_O[11]
+  eneg=E % Storing our energy
+  object[0]=3
+  object[1]=0
+  object[2]=1
+  object[3]=5
+  object[4]=4
+  object[10]=2
+  object[5]=6
+  object[6]=7
+  R_O[0]=0
+  R_O[1]=1
+  R_O[2]=1
+  R_O[3]=0
+  R_O[4]=1
+  R_O[5]=1
+  R_O[6]=1
+  R_O[10]=1
+start1:   % Beginning of Main Loop
+  ACT FRONT   % looking ahead
+  if object[N]<6 : L1  % If it is neither enemy nor missile then go to L1 
+L0:
+  dist=D % Storing distance to (possible) enemy
+  RIGHT % Turning gun to the enemy 
+shoot:
+  ACT LEFT  % shooting three times
+  ACT LEFT  
+  ACT LEFT  
+  IF M<2 : uhod % If there is not enough missiles then we try to run away
+  delta=eneg-E
+  if delta>=2 : last_stand % Being heavy damaged we increase shooting rate
+  SPY   % Test our last missile
+        % (There were three times after our last shoot
+        % and the missile can run up to 3*5=15 cells
+  if object[N]>=6 : shoot % Damaging the enemy or another missile
+                          % shooting is repeated
+  if m<5 : L6     % If there is not enough missiles then 
+                  % we turn at previous position and go to Main Loop
+  LEFT          
+  act front       % Looking on enemy direction
+  if object[N]>=6 : L0 % If we see enemy (or missile) then
+                       % shooting is repeated
+pr1:              % Else we pursue the enemy
+  if dist<3 : pr2
+  STEP
+  STEP            % We pursue the enemy (i.e run to the place where saw 
+  STEP            % it last time) as quickly as possible
+  dist=dist-3
+  goto pr1
+pr2:
+  if dist==0 : pr3
+  STEP
+  if dist==1 : pr3
+  step
+pr3:              % We riched this place
+  LEFT           
+  ACT FRONT        % Look at one direction (where the enemy can flee)
+  RIGHT
+  if object[N]>=6 : shoot % If we see the enemy (or missile) then shoot
+  RIGHT            % Else turn to another direction
+  goto start1      % and go to Main Loop
+L1:               % We do not see neither enemy nor missile.
+  if eneg>E : what % If our energy decreese then test what has happened
+  eneg=E           % storing new value of our energy
+  if N!=3 : L3     % If we do not see Box then go to L3
+L5:
+  STEP            % Move
+  goto start1     % and go to Main Loop
+L3:
+   if N!=4 : walk   % If we do not see Reactor then go to walk
+   if E<13 : reactor % If it is not enough energy then go to recharging
+   if D<4 : walk    % If reactor is not far then go to walk
+   if M<35 : walk  % If it is not enough missiles then go to walk
+blow:          % Annihilation of the reactor
+   RIGHT       % (The reactor is not necessery for us and the enemy can not
+   ACT LEFT    % use it)
+L6:
+   LEFT
+   GOTO start1
+reactor:  
+  if D!=1 : L5 % Move to the reactor
+L7:    % Recharching      
+  RIGHT     % We are turning and looking the enemy (or missile)              
+  ACT FRONT % until recharging is completed            
+  if object[N]>=6 : start1
+  if E == 13 : start1 % and go to Main Loop
+  goto L7
+walk: % Inspection of environs at left ("walking")
+  if D==1 : L4 % If there is obstacle in our path then we turn
+  STEP         % Move
+  if r<80 : L4 % We turn with 8% probability
+  left         
+  act front    % Looking at left
+  if object[N]>=6 : L0 % Seeing the enemy attack it
+  if N==3 : L5     % Seeing the Box move to it
+  if N==4 : wh01   % If we see Reactor then go to wh01
+wh02:
+  right        % We see nothing interesting and turn at previous position
+  if eneg<=E : start1 % and go to Main Loop
+  goto what    % If our energy id decreesed then we test what has happened
+wh01:
+  if e<13 : reactor % We see the reactor and repeat almost same actions
+  if d<4 : wh02                              
+  if m<35 : wh02
+  if eneg<=E : blow  % If we have everything enough then annihilate reactor
+  goto what   % Being damaged we test what has happened
+L4:           
+  if r>500 : L11  % Turn left or right accidently
+  RIGHT                        
+  goto walk1      
+what:  % Here we test what has happened when we are damaged
+  right
+  right   % Turn back
+  act front
+  if object[N]>=6 : L0  % If the enemy was walking behind then we shoot it
+uhod: % Running away. The enemy is on one side (most like on right)
+      % we want to run away dangerous line
+  ACT FRONT  
+  if D>R_O[N] : L9 % If it is empty place or the Box then move forward
+  RIGHT
+  RIGHT      % Else we turn back
+  ACT FRONT
+  if D>R_O[N] : L9 % We test opportunity moving forward
+  LEFT     % If not then we turn and the enemy is most like on back
+  ACT FRONT  
+  if D>R_O[N] : L8 % Can we move back?
+  RIGHT
+L10:
+  RIGHT  % At last we try moving to the enemy (it is not another way)
+  STEP
+  RIGHT
+  ACT FRONT
+  if D>R_O[N] : L9 % We test the opportunity fleeing at the next cell  
+  RIGHT            
+  RIGHT
+  ACT FRONT
+  if D<=R_O[N] : L10
+L9:   
+  STEP  % It seems to me that we has fled
+  eneg=E % Storing new value our energy
+  goto start1 % go to Main Loop
+L8:  % We move along dangerous line
+  STEP 
+  LEFT
+  goto uhod % and do another attempt runing away dangerous line
+LAST_STAND: % Here we increase shooting rate (if we were damaged)
+  if m<3 : uhod % If it is not enough missile then we run away
+  SPY    % Test our last missile
+  if object[N]<6 : L6 % Missing the enemy go to L6
+  act left
+  act left
+  act left  % We shoot for some times
+  act left
+  act left
+  goto last_stand % And once more
+L11: 
+  LEFT % turn left (for example if it is obstacle on our path)
+walk1: % Can we move at right now choosing direction?
+  act front % We can move at this direction when the distance
+  if d>1 : start1 % to object > 1 or 
+  if object[N]>2 : start1 % it is interesting object (execpt the wall,
+                          % the stone and the hole)
+  left
+  left    % Else turn back
+  if eneg<=E : start1
+  goto what  % if we are damaged then we test what has happened.
+END  

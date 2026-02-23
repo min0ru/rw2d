@@ -1,0 +1,181 @@
+ROBOT "UltraDead Robot"
+
+  COLOR 0000ff
+
+  FRONT EYE
+  RIGHT GUN
+  LEFT GUN
+
+START:
+  ACT 0
+  IF n!=6 : L1
+  LEFT
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  RIGHT
+  GOTO START
+L1:
+  IF n!=4 : L2
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  LEFT
+  GOTO L5
+L2:
+  IF N!=3 : l3
+  STEP
+  GOTO L5
+L3:
+  IF N!=2 : L4
+  STEP
+  STEP
+  STEP
+  LEFT
+  GOTO L5
+L4:
+  IF N!=10 : L15
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  LEFT
+  STEP
+  LEFT
+  STEP
+L15:
+  RIGHT
+  GOTO L5
+L5:
+  ACT 0
+  IF n!=6 : L6
+  LEFT
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  RIGHT
+  GOTO L5
+L6:
+  IF n!=4 : L7
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  RIGHT
+  STEP
+  RIGHT
+  STEP
+GOTO L10
+L7:
+  IF N!=3 : l8
+  STEP
+  GOTO L10
+
+L8:
+   IF N!=2 : L9
+   STEP
+   STEP
+   STEP
+   RIGHT
+   GOTO L10
+L9:
+   IF N!=10 : L16
+   STEP
+   STEP
+   STEP
+   STEP
+   STEP
+   LEFT
+L16:
+  RIGHT
+  GOTO L10
+L10:
+  ACT 0
+  IF n!=6 : L11
+  LEFT
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  RIGHT
+  GOTO START
+L11:
+  IF n!=4 : L12
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  LEFT
+  GOTO START
+L12:
+  IF N!=3 : l13
+  STEP
+  GOTO START
+L13:
+  IF N!=2 : L14
+  STEP
+  STEP
+  STEP
+  RIGHT
+  GOTO START
+L14:
+  IF N!=10 : L18
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  LEFT
+  LEFT
+L18:
+  ACT 0
+  IF N!=2 :L19
+  STEP
+  STEP
+  STEP
+  RIGHT
+  GOTO START
+L19:
+  IF N!=3 : L20
+  STEP
+  GOTO START
+L20:
+  IF N!=6 : L21
+  RIGHT
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  LEFT
+  GOTO START
+L21:
+  IF N!=1 : L25
+L25:
+   IF D==1 : L26
+   STEP
+L26:
+   IF D==1 : L22
+L22:
+  IF N!=4 : L23
+  STEP
+  STEP
+  STEP
+  STEP
+  GOTO START
+L23:
+  RIGHT
+  GOTO START
+END
+
+

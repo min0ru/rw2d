@@ -1,0 +1,93 @@
+   % =================Bersek_1.rw1 ==================
+
+   ROBOT "Bersek_1"
+
+     COLOR 000000
+
+     FRONT EYE
+     LEFT  GUN
+     right eye
+     back  eye
+  image  0  0  C  C  C  0  0  0   % Вот такая картинка
+  image  0  C  C  C  C  C  0  0
+  image  0  C  0  C  0  C  0  0
+  image  0  0  C  C  C  0  0  0
+  image  0  0  C  0  C  0  0  0
+  image  0  0  0  C  0  0  0  0
+  image  0  C  0  0  0  C  0  0
+  image  0  0  C  C  C  0  0  0
+
+   START:
+
+       ACT FRONT        % Смотрим вперед
+     if N=6 : L7
+      ACT BACK
+       if N=6 : L8
+      ACT RIGHT
+       if N=6 : L9
+
+      ACT FRONT        % Смотрим вперед
+     if N=3 : L11     % Если впереди ящик со снарядами, то
+
+      ACT right        % Смотрим вправо
+     if N=3 : L12     % Если впереди ящик со снарядами, то
+
+      ACT back        % Смотрим вправо
+     if N=3 : L13     % Если впереди ящик со снарядами, то
+
+L21:
+     ACT FRONT
+     if D==1 : L4     % Если расстояние до нее больше 1, то
+        STEP          % шагаем вперед
+        GOTO START
+L4:
+      LLL=R%2
+      IF LLL=0 : L5
+      RIGHT            % Если преграда в следующей клетке,
+      GOTO START       % то поворачиваемся по rnd
+L5:
+       LEFT
+       GOTO START
+
+L8:
+        LEFT
+        call Lfire
+        RIGHT
+        GOTO START
+L9:
+        RIGHT
+        RIGHT
+        call Lfire
+        LEFT
+        LEFT
+        GOTO START
+L7:
+        RIGHT
+        call Lfire
+        LEFT
+        GOTO START
+Lfire :
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ret
+L11:
+        STEP          % идем вперед
+        GOTO START
+L12:
+        right
+        GOTO START
+L13:
+        right
+        right
+        GOTO START
+ END

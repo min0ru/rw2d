@@ -1,35 +1,35 @@
-   % ================= WSIMPLE.RW1 ==================
-   % Example of simple robot 
-   % with an eye
-   % and a gun.
-   % Run:    RW1_DUEL.EXE  WSIMPLE.RW1
+% ѕример простейшего
+% робота с одним глазом
+% и пушкой.
+% «апуск:    RW1_DUEL.EXE  WSIMPLE.RW1
 
-   ROBOT "WinSimple Robot"
+ROBOT "WINSIMPLE ROBOT"
 
-     COLOR FFD010
+  COLOR FFD010
 
-     FRONT EYE
-     LEFT  GUN
+  FRONT EYE
+  LEFT  GUN
 
-   START:
+START:
 
-     ACT FRONT        % Look in front
-     if N!=6 : L1     % If there is a robot there then
-        RIGHT
-        ACT LEFT      % shoot
-        LEFT
-        GOTO START
-     L1:
-     if N!=3 : L3     % If there is a box with missles then
-        STEP          % go ahead
-        GOTO START
-     L3:              % If there is neither box nor robot then
-                      % it means that there is a barrier in the direction 
-     if D==1 : L4     % If the distance from it is greater then 1 then
-        STEP          % make a step
-        GOTO START
-     L4:
-     RIGHT            % If the barrier is in the next cell
-     GOTO START       % turn to right
+  ACT 0            % —мотрим вперед
+  if N!=6 : L1     % ≈сли впереди робот, то
+     RIGHT
+     ACT 3         % стрел€ем
+     LEFT
+     GOTO START
+  L1:
+  if N!=3 : L3     % ≈сли впереди €щик со снар€дами, то
+     STEP          % идем вперед
+     GOTO START
+  L3:              % ≈сли впереди нет ни €щика ни робота, то
+                   % это значит, что по направлению движени€
+                   % кака€-то преграда.
+  if D==1 : L4     % ≈сли рассто€ние до нее больше 1, то
+     STEP          % шагаем вперед
+     GOTO START
+  L4:
+  RIGHT            % ≈сли преграда в следующей клетке,
+  GOTO START       % то поворачиваемс€ направо
 
-   END
+END

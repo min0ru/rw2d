@@ -1,0 +1,79 @@
+ROBOT "Crystal+Phoenix"
+
+
+
+  COLOR 000000
+
+  IMAGE 0 0 1 2 2 1 0 0
+  IMAGE 0 1 2 3 3 2 1 0
+  IMAGE 1 2 3 C C 3 2 1
+  IMAGE 4 4 4 4 4 4 4 4
+  IMAGE 4 4 4 4 4 4 4 4
+  IMAGE 1 2 3 C C 3 2 1
+  IMAGE 0 1 2 3 3 2 1 0
+  IMAGE 0 0 1 2 2 1 0 0
+
+  FRONT EYE
+  LEFT  GUN
+
+%%%%%%  NORMAL  %%%%%%%
+
+START:
+ MOVE=0
+
+  BEGIN:
+
+  ACT 0
+
+  if N!=6 : L1
+     RIGHT
+     ACT 3
+     ACT 3
+     ACT 3
+     ACT 3
+     LEFT
+     SAY "Bring it on"
+     GOTO BEGIN
+
+  L1:
+  IF N!=1 : L3
+  IF D>1 : L3
+  IF R<600 : ML
+     RIGHT
+     GOTO BEGIN
+
+  L3:
+  if N!=3 : LX
+     STEP
+     GOTO BEGIN
+
+  LX:
+  IF N!=4 : L4
+  IF D==1 : REGEN
+  STEP
+  GOTO BEGIN
+
+  L4:
+  IF D==1 : L5
+  IF MOVE>=4 : L5
+  MOVE=MOVE+1
+  STEP
+  GOTO BEGIN
+
+  L5:
+  IF R<600 : ML
+  MOVE=0
+  RIGHT
+  GOTO BEGIN
+
+  ML:
+  LEFT
+  MOVE=0
+  GOTO START
+
+  REGEN:
+  LEFT
+  IF E<13 : REGEN
+  GOTO BEGIN
+
+END

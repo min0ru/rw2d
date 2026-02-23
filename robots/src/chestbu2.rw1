@@ -1,0 +1,99 @@
+robot "chestbuster2"
+author "Alien"
+color C0C0C0
+image 3 3 3 2 2 3 3 3
+image 4 3 2 1 1 2 3 4
+image 4 2 1 2 2 1 2 4
+image 2 1 2 E E 2 1 2
+image 2 1 2 E E 2 1 2
+image 4 2 1 2 2 1 2 4
+image 4 4 2 1 1 2 4 4
+image 4 4 4 2 2 4 4 4
+front eye
+back eye
+left gun
+right eye
++rw1_std.rwi
+start:
+ act front
+ if n!=6 : l1
+  right
+  act left;act left;act left;act left;act left
+  left
+  goto start
+l1:
+ act back
+ if n!=6 : l2
+  act left;act left;act left;act left;act left
+  right
+  goto start
+l2:
+ act right
+ if n!=6 :l3
+  right
+  right
+  act left;act left;act left;act left;act left
+  left
+  left
+  goto start
+l3:
+ act front
+ if n!=3 :l4
+  step
+  goto start
+l4:
+ act right
+ if n!=3 : l5
+ right
+ step
+ goto start
+l5:
+ act front
+ if n!=4 : l6
+lab1:
+ if(E<=7)
+    {
+     if(D==1)
+      {
+       left
+       act front
+       if n!=6 : lab1
+       right
+       act left;act left;act left;act left;act left
+      }
+     else
+       {
+        step
+       }
+    }
+   else
+    {
+     right
+     goto start
+    }
+
+l6:
+ if D==1: l7
+  q=r%2
+  if q==1 : q_step
+   f=r%2
+   if f==1 : f_left
+    right
+    goto f_end
+   f_left:
+    left
+    f_end:
+    goto start
+  q_step:
+   step
+   goto start
+l7:
+ w=r%2
+ if w==1: w_left
+  right
+  goto w_end
+ w_left:
+  left
+  w_end:
+  goto start
+end

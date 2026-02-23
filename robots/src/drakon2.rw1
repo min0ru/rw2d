@@ -1,0 +1,139 @@
+
+ROBOT "Drakon 2"
+
+  COLOR 00FF00
+
+  FRONT EYE
+  RIGHT EYE
+  BACK  EYE
+  LEFT  GUN
+
+START:
+
+
+Poisk_1:
+
+   act 1
+   if N==6 : BD1_1
+   if N==3 : Pod_Sn1_1
+   if N==4 : Zar1_1
+   act 2
+   if N==6 : BD1_2
+   if N==3 : Pod_Sn1_2
+   if N==4 : Zar1_2
+   act 0
+   if N==6 : BD1_0
+   if N==3 : Pod_Sn1_0
+   if N==4 : Zar1_0
+   Dal=D
+L3:
+   if Dal==1 : L4
+   step
+   act 1
+   if N==6 : BD1_1
+   if N==3 : Pod_Sn1_1
+   if N==4 : Zar1_1
+   Dal=Dal-1
+   goto L3
+L4:
+   call povorot
+   goto Poisk_1
+
+
+Poisk_2:
+
+   act 1
+   if N==6 : BD1_1
+   if N==3 : Pod_Sn1_1
+   act 2
+   if N==6 : BD1_2
+   if N==3 : Pod_Sn1_2
+   act 0
+   if N==6 : BD1_0
+   if N==3 : Pod_Sn1_0
+   Dal=D
+L2_3:
+   if Dal==1 : L2_4
+   step
+   act 1
+   if N==6 : BD1_1
+   if N==3 : Pod_Sn1_1
+   Dal=Dal-1
+   goto L2_3
+L2_4:
+   call povorot
+   goto Poisk_2
+
+
+BD1_1:
+   right
+BD1_0:
+   right
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 0
+   if D==1 : Poisk_1
+   step
+   goto Poisk_1
+BD1_2:
+   left
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 0
+   if D==1 : L_BD1
+   step
+   goto Poisk_1
+L_BD1:
+   right
+   right
+   step
+   goto Poisk_1
+
+
+Pod_Sn1_2:
+   right
+Pod_Sn1_1:
+   right
+Pod_Sn1_0:
+   act 0
+   step
+   if D==1 : Poisk_1
+   goto Pod_Sn1_0
+
+
+Zar1_2:
+   right
+Zar1_1:
+   right
+Zar1_0:
+   act 0
+   if D==1 : Zar
+   step
+   goto Zar1_0
+Zar:
+   if E<13 : Zar
+   right
+   goto Poisk_2
+
+
+Povorot:
+   i=R%2
+   if i==1 : L_left
+   right
+   ret
+L_left:
+   left
+   ret
+
+END
+

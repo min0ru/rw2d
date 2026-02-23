@@ -1,0 +1,656 @@
+robot "Freebot0.99A"
+author "SIMON"
+
+//Color...
+color 000000
+image F 0 0 0 0 0 0 F
+image F 0 0 0 0 0 0 F
+image F F 0 0 0 0 F F
+image F F F 0 0 F F F
+image F F F F F F F F
+image 0 F F F F F F 0
+image 0 0 F F F F 0 0
+image 0 0 0 F F 0 0 0
+
+//equipment
+front eye
+left eye
+right eye
+back gun
+
++rw1_std.rwi
+
+main()
+{
+  def main[11]={0,1,1,500,400,600,700,1,0,0,1}
+  def zelm[6]={z1,z2,z3,z4,z5,z6}
+  call walk
+}
+
+walk()
+{
+  act front
+  if(main[N]<D) step
+  else
+  {
+    if(main[N]>=600) call firefsh
+    if(main[N]>1) call inf
+  }
+  goto rturn
+m1:
+  act left
+  if(main[N]>=D)
+  {
+    if(main[N]>=600) call firelsh
+    if(main[N]<2) call nowayl
+    call inl
+  }
+  else
+  {
+  }
+  left
+  step
+m2:
+  act right
+  if(main[N]>=D)
+  {
+    if(main[N]>=600) call firersh
+    if(main[N]<2) call nowayr
+    call inr
+  }
+  else
+  {
+  }
+  right
+  step
+  goto m1
+}
+
+rt()
+{
+  right
+  step
+  goto m1
+}
+
+lt()
+{
+  left
+  step
+  goto m2
+}
+
+nowayl()
+{
+  act front
+  if(main[N]==D||main[N]>=600)
+  {
+    if(main[N]>=600) goto firefsh
+    act right
+    if(main[N]>=600) goto firersh
+    if(main[N]<D) goto rt
+    if(main[N]<2)
+    {
+      left;left
+      goto walk
+    }
+    goto inr
+  }
+mnwl:
+  step
+  act left
+  if(main[N]<D)
+  {
+    if(R>400) goto lt
+    act right
+    if(main[N]>=D)
+    {
+      if(main[N]>=600) goto firersh
+      if(main[N]<2) goto lt
+      goto inr
+    }
+    goto rt
+  }
+  if(main[N]<2)
+  {
+    act right
+    if(main[N]<D) goto rt
+    if(main[N]<2)
+    {
+      act front
+      if(main[N]==D)
+      {
+        left;left
+        goto mnwr
+      }
+      goto mnwl
+    }
+    if(main[N]>=600) goto firer
+    goto inr
+  }
+  if(main[N]>=600) goto firel
+  goto inl
+}
+
+nowayr()
+{
+  act front
+  if(main[N]==D||main[N]>=600)
+  {
+    if(main[N]>=600) goto firefsh
+    act left
+    if(main[N]>=600) goto firelsh
+    if(main[N]<D) goto lt
+    if(main[N]<2)
+    {
+      left;left
+      goto walk
+    }
+    goto inl
+  }
+mnwr:
+  step
+  act right
+  if(main[N]<D)
+  {
+    if(R>400) goto rt
+    act left
+    if(main[N]>=D)
+    {
+      if(main[N]>=600) goto firelsh
+      if(main[N]<2) goto rt
+      goto inl
+    }
+    goto lt
+  }
+  if(main[N]<2)
+  {
+    act left
+    if(main[N]<D) goto lt
+    if(main[N]<2)
+    {
+      act front
+      if(main[N]==D)
+      {
+        left;left
+        goto mnwl
+      }
+      goto mnwr
+    }
+    if(main[N]>=600) goto firel
+    goto inl
+  }
+  if(main[N]>=600) goto firer
+  goto inr
+}
+
+rturn()
+{
+  if(R>499)
+  {
+    act left
+    if(main[N]>1)
+    {
+      if(main[N]>=600) call firelsh
+      call inl
+    }
+    goto m2
+  }
+  act right
+  if(main[N]>1)
+  {
+    if(main[N]>=600) call firersh
+    call inr
+  }
+  goto m1
+}
+
+n3()
+{
+  do
+  {
+    call zel
+    step
+    act front
+  }while(N==3)
+  if(main[N]>=600) call firefsh
+  if(main[N]<2) goto rturn
+  goto reaktor
+}
+
+inf()
+{
+  if(N==3) goto n3
+  if(E<13||M<1) call reaktor
+  if(D>2)
+  {
+    left;left
+    act back
+    left;left
+    step
+    goto rturn
+  }
+  left
+  act left
+  if(D>2)
+  {
+    left
+    step;step
+    act back
+    goto walk
+  }
+  step
+  goto rturn
+}
+
+inl()
+{
+  if(N==3)
+  {
+    left
+    goto n3
+  }
+  if(E<13||M<1)
+  {
+    left
+    call reaktor
+  }
+  if(D>2)
+  {
+    right
+    act back
+    left;left
+    step
+    goto m2
+  }
+  act right
+  if(D>2)
+  {
+    right
+    step;step
+    act back
+    goto walk
+  }
+  if(D>1) goto rt
+  goto nowayl
+}
+
+
+inr()
+{
+  if(N==3)
+  {
+    right
+    goto n3
+  }
+  if(E<13||M<1)
+  {
+    right
+    call reaktor
+  }
+  if(D>2)
+  {
+    left
+    act back
+    left;left
+    step
+    goto m1
+  }
+  act left
+  if(D>2)
+  {
+    left
+    step;step
+    act back
+    goto walk
+  }
+  if(D>1) goto lt
+  goto nowayr
+}
+
+reaktor()
+{
+  call zel1
+  left;left
+  do
+  {
+    main[8]=E
+    if(M<2&&E==13)
+    {
+      do
+      {
+        radar 3
+        say "To beer or not to beer..."
+        say "                 Shakesbeer"
+        say "***************************"
+        say "There can be only one ..."
+      }while(X==0&&Y==0&&E>9)
+    }
+mral:
+    act left
+    if(N==6||K==1)
+    {
+      right
+      call f5
+      left
+      goto mral
+    }
+mrar:
+    act right
+    if(N==6||K==1)
+    {
+      left
+      call f5
+      right
+      goto mrar
+    }
+mraf:
+    act front
+    if(N==6||K==1)
+    {
+      left;left
+      call f5
+      left;left
+      goto mraf
+    }
+  }while(main[8]!=E)
+  if(D>2)
+  {
+    call zel1
+    act back
+  }
+  goto walk
+}
+
+zel()
+{
+  if(D>3)
+  {
+    goto z4
+    goto walk
+  }
+  if(D>1)
+  {
+    step
+    goto walk
+  }
+}
+
+zel1()
+{
+  dist=D-1
+  while(dist>5)
+  {
+    call z6
+    dist=dist-5
+  }
+  goto zelm[dist]
+}
+
+z6:
+  step
+z5:
+  step
+z4:
+  step
+z3:
+  step
+z2:
+  step
+z1:
+ret
+
+//battle************************************
+
+firelsh()
+{
+  right
+  call f3
+  goto mfl2
+}
+
+firersh()
+{
+  left
+  call f3
+  goto mfr2
+}
+
+firel()
+{
+  if(E<3||M<3)
+  {
+    left;left
+    step
+    act front
+    call zel1
+    goto m1
+  }
+  right
+  call f6
+  goto mfl2
+mfl1:
+  right
+  call f5
+mfl2:
+  right
+  step
+  if((E<3||M<2)&&(D>3||M==0))
+  {
+    act front
+    call zel1
+    goto m1
+  }
+mfl3:
+  act right
+  if(main[N]>=600) goto mfr1
+  if(D<2&&N!=3) goto mfl5
+  else call m2l
+mfl5:
+  left;left
+  act front
+  if(main[N]>=600)
+  {
+    left;left
+    call f4
+    act left
+    if(D>1||N==3) goto mfr2
+    call f5
+    goto mfl5
+  }
+  step
+mfl4:
+  act left
+  if(main[N]>=600) goto mfl1
+  act front
+  if(main[N]>=600)
+  {
+    left
+    step
+    right
+    step
+    left
+    call f5
+    left
+    step
+    goto mfr3
+  }
+  act left
+  if(main[N]>=600) goto mfl1
+  act left
+  if(main[N]>=600) goto mfl1
+  left;left
+  step
+  act right
+  if(main[N]>=600) goto mfr1
+  goto walk
+}
+
+firer()
+{
+  if(E<3||M<3)
+  {
+    left;left;
+    step
+    act front
+    call zel1
+    goto m2
+  }
+  left
+  call f6
+  goto mfr2
+mfr1:
+  left
+  call f5
+mfr2:
+  left
+  step
+  if((E<3||M<2)&&(D>3||M==0))
+  {
+    act front
+    call zel1
+    goto m2
+  }
+mfr3:
+  act left
+  if(main[N]>=600) goto mfl1
+  if(D<2&&N!=3) goto mfr5
+  else call m2r
+mfr5:
+  left;left
+  act front
+  if(main[N]>=600)
+  {
+    left;left
+    call f4
+    act right
+    if(D>1||N==3) goto mfl2
+    call f5
+    goto mfr5
+  }
+  step
+mfr4:
+  act right
+  if(main[N]>=600) goto mfr1
+  act front
+  if(main[N]>=600)
+  {
+    right
+    step
+    left
+    step
+    right
+    call f5
+    right
+    step
+    goto mfl3
+  }
+  act right
+  if(main[N]>=600) goto mfr1
+  act right
+  if(main[N]>=600) goto mfr1
+  left;left
+  step
+  act left
+  if(main[N]>=600) goto mfl1
+  goto walk
+}
+
+m2l()
+{
+  act right
+  if(main[N]>=600) goto mfr1
+  right;step
+  act right
+  if(main[N]>=600) goto mfr1
+  act front
+  if(main[N]>=600)
+  {
+    left;left
+    call f5
+    goto mfr2
+  }
+  right;step
+  act left
+  if(main[N]>=600) goto mfl1
+  act right
+  if(main[N]>=600) goto mfr1
+  goto mfl4
+}
+
+m2r()
+{
+  act left
+  if(main[N]>=600) goto mfl1
+  left;step
+  act left
+  if(main[N]>=600) goto mfl1
+  act front
+  if(main[N]>=600)
+  {
+    left;left
+    call f5
+    goto mfl2
+  }
+  left;step
+  act right
+  if(main[N]>=600) goto mfr1
+  act left
+  if(main[N]>=600) goto mfl1
+  goto mfr4
+}
+
+firefsh()
+{
+  left;left
+mff1:
+  call f5
+  act right
+  if(D>1||N==3)
+  {
+    right
+    step
+    if(E<2||M<2)
+    {
+      act front
+      call zel1
+      goto m2
+    }
+    else goto mfl3
+  }
+  spy
+  if(main[N]>=6&&K>0) call f7
+  act left
+  if(D>1||N==3)
+  {
+    left
+    step
+    if(E<2||M<2)
+    {
+      act front
+      call zel1
+      goto m1
+    }
+    else goto mfr3
+  }
+  spy
+  step
+  if(main[N]>=6) goto mff1
+  left;left
+  goto walk
+}
+
+f7:
+  act back
+f6:
+  act back
+f5:
+  act back
+f4:
+  act back
+f3:
+  act back
+f2:
+  act back
+  act back
+ret

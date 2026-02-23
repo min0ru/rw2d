@@ -1,0 +1,198 @@
+
+
+ROBOT "RAINBOW"
+
+  COLOR 777777
+  FRONT EYE
+  BACK EYE
+  LEFT EYE
+  RIGHT GUN
+  image  4  4  4  4  4  4  4  4
+  image  6  6  6  6  6  6  6  6
+  image  e  e  e  e  e  e  e  e
+  image  2  2  2  2  2  2  2  2
+  image  2  2  2  2  2  2  2  2
+  image  9  9  9  9  9  9  9  9
+  image  1  1  1  1  1  1  1  1
+  image  5  5  5  5  5  5  5  5
+
+
+START:
+  see_wall=0
+  see_wall_front=0
+  see_wall_back=0
+  see_wall_left=0
+
+AFTER_INI:
+  energy=E
+  ACT LEFT
+  if N==5 :ALARM_LEFT
+  if N==6 :ALARM_LEFT
+  if E<energy :SCAN_BACK
+  if N==3 :RUN_AMMO_LEFT
+  if E==13 :NO_LEFT_REFUEL
+  if N!=4 :NO_LEFT_REFUEL
+  if D==1 :REFUEL
+NO_LEFT_REFUEL:
+  if N!=10 :SCAN_BACK
+  if D!=1 :SCAN_BACK
+  see_wall=1
+  see_wall_left=1
+SCAN_BACK:
+  ACT BACK
+  if N==5 :ALARM_BACK
+  if N==6 :ALARM_BACK
+  if E<energy :SCAN_FRONT
+  if N==3 :RUN_AMMO_BACK
+  if E==13 :NO_BACK_REFUEL
+  if N!=4 :NO_BACK_REFUEL
+  if D==1 :REFUEL
+NO_BACK_REFUEL:
+  if N!=10 :SCAN_FRONT
+  if D!=1 :SCAN_FRONT
+  see_wall=1
+  see_wall_back=1
+SCAN_FRONT:
+  ACT FRONT
+  if N==5 :ALARM_FRONT
+  if N==6 :ALARM_FRONT
+  if E<energy :ALARM_RIGHT
+  if N==3 :RUN_AMMO_FRONT
+  if E==13 :NO_FRONT_REFUEL
+  if N!=4 :NO_FRONT_REFUEL
+  if D==1 :REFUEL
+NO_FRONT_REFUEL:
+  if N!=10 :SCAN_END
+  if D!=1 :SCAN_END
+  see_wall=1
+  see_wall_front=1
+SCAN_END:
+
+  if D==1 :NEAR
+  STEP
+  GOTO START
+NEAR:
+  if see_wall==0 :NEXT_STEP
+  LEFT
+  if see_wall_front=1 :INI_WALL
+  LEFT
+  if see_wall_left=1  :INI_WALL
+  LEFT
+  GOTO INI_WALL
+NEXT_STEP:
+  LEFT
+  GOTO AFTER_INI
+
+
+INI_WALL:
+  see_wall=0
+  see_wall_left=0
+  see_wall_front=0
+  see_wall_back=0
+
+START_WALL:
+  ACT LEFT
+  if N==5 :ALARM_LEFT
+  if N==6 :ALARM_LEFT
+  if N==3 :RUN_AMMO_LEFT
+  ACT BACK
+  if N==5 :ALARM_BACK
+  if N==6 :ALARM_BACK
+  if N==3 :RUN_AMMO_BACK
+  ACT FRONT
+  if N==5 :ALARM_FRONT
+  if N==6 :ALARM_FRONT
+  if N==3 :RUN_AMMO_FRONT
+
+  RIGHT
+VIEW:
+  ACT FRONT
+  IF D==1 :NEED_ROTATE
+  STEP
+  GOTO START_WALL
+NEED_ROTATE:
+
+  LEFT
+  GOTO VIEW
+
+
+RUN_AMMO_BACK:
+ LEFT
+RUN_AMMO_LEFT:
+ LEFT
+RUN_AMMO_FRONT:
+ STEP
+ if D==1 :START
+RUN_FRONT:
+ STEP
+ if D==2 :START
+ STEP
+ if D==3 :START
+ STEP
+ if D==4 :START
+ STEP
+ if D==5 :START
+ STEP
+ if D==6 :START
+ STEP
+ if D==7 :START
+ STEP
+ if D==8 :START
+ STEP
+ if D==9 :START
+ STEP
+ if D==10 :START
+ STEP
+ if D==11 :START
+ STEP
+ if D==12 :START
+ STEP
+ if D==13 :START
+ STEP
+ if D==14 :START
+ STEP
+ if D==15 :START
+ STEP
+ if D==16 :START
+ STEP
+ if D==17 :START
+ STEP
+ if D==18 :START
+ STEP
+ if D==19 :START
+ STEP
+ GOTO START
+
+REFUEL:
+ IF E!=13 :REFUEL
+ GOTO START
+
+
+ALARM_BACK:
+ RIGHT
+ GOTO ALARM_RIGHT
+
+ALARM_LEFT:
+ LEFT
+ALARM_FRONT:
+ LEFT
+ALARM_RIGHT:
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ GOTO START
+
+END
+

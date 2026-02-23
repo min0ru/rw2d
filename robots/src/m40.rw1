@@ -1,0 +1,129 @@
+robot "M40"
+author "Alien"
+color 000048
+image 6 0 0 0 6 0 0 0
+image 6 6 0 6 6 0 0 0
+image 6 0 6 0 6 0 0 0
+image 6 0 0 0 6 0 0 0
+image 0 0 0 0 0 0 0 0
+image 0 1 0 1 0 1 1 1
+image 0 1 1 1 0 1 0 1
+image 0 0 0 1 0 1 1 1
+front eye
+back gun
+left eye
+right eye
++rw1_std.rwi
+start:
+ act front
+ if(n==6) call attack
+ if(n==3) call patronu
+ if(n==4) call reactor
+ if(d!=1)
+ {
+  w=r%2
+  if w==1 : w_step
+   q=r%2
+   if q==1 : l_left
+    right
+    goto w_step
+    l_left:
+    left
+    w_step:
+    step
+  }
+  else
+  {
+   call typik
+  }
+ act right
+ if(n==6) call attackr
+ if(n==3) call patronur
+ if(n==4) right; call reactor
+ act left
+ if(n==6) call attackl
+ if(n==4) left; call reactor
+ if(n==3) call patronul
+ goto start
+
+end
+attack()
+ {
+  right; right
+  act back; act back; act back; act back; act back
+  left; left
+ }
+
+attackr()
+ {
+  left
+  act back; act back; act back; act back; act back
+  right
+ }
+
+attackl()
+ {
+  right
+  act back; act back; act back; act back; act back
+  left
+ }
+
+patronu()
+ {
+  step
+ }
+
+patronur()
+ {
+  right
+  step
+ }
+
+patronul()
+ {
+  left
+  step
+ }
+
+reactor()
+ {
+  lab1:
+   if(e<12)
+    {
+     if(d!=1)
+      {
+       step
+      }
+     else
+      {
+       left
+       act front
+       if(n==6) call attack
+       goto lab1
+      }
+   }
+   else
+    {
+     v=r%2
+     if v==1 : v_left
+      right
+      goto v_end
+     v_left:
+      left
+     v_end:
+      step
+    }
+ }
+
+typik()
+ {
+  z=r%2
+  if z==1 : z_right
+  left
+  goto z_end
+ z_right:
+  right
+ z_end:
+  step
+ }
+ end

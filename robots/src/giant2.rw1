@@ -1,0 +1,88 @@
+ROBOT "GIANT2"
+COLOR C0C0C0 
+
+IMAGE 7 8 8 8 8 7 8 7
+IMAGE 7 7 8 8 7 8 8 8
+IMAGE 8 8 7 7 8 8 8 8
+IMAGE 8 8 7 7 7 7 8 8
+IMAGE 7 7 7 8 8 7 7 7
+IMAGE 8 8 7 8 8 8 7 7
+IMAGE 7 8 7 8 7 7 8 7
+IMAGE 7 8 8 8 7 8 8 8
+
+
+        FRONT EYE
+        LEFT  GUN
+        
+        
+
+START:
+
+        ACT FRONT
+        if E<3 : yxog
+        if N=6 : fire
+        if N=3 : PACT_N
+        if N=4 : PEAKTOP
+        GOTO PACT
+fire:
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        if E<3 : yxog
+        if M<2 : yxog
+        LEFT
+        ACT FRONT
+        if N=6 : fire
+        GOTO START
+
+PACT_N:
+
+        if D=1 : xog
+        STEP
+        STEP
+        GOTO START
+
+PEAKTOP:  
+          if D=1 : PEAKTOP1
+          GOTO xog2
+
+
+xog:
+        STEP
+        GOTO START
+xog2:
+        STEP
+        STEP
+        GOTO START
+
+PEAKTOP1:
+        if E=13 : noBopoT
+        GOTO PEAKTOP1
+
+
+noBopoT:
+        a=R%2
+        if a=1 : left
+        RIGHT
+        GOTO START
+
+left:
+        LEFT
+        GOTO START
+PACT: 
+        if D=1 : noBopoT
+        GOTO xog
+
+yxog:
+        RIGHT
+        ACT FRONT
+        if N>2 : xog2
+        RIGHT
+        RIGHT
+        ACT FRONT
+        if N>2 : xog2
+        LEFT
+        STEP
+        GOTO yxog
+END

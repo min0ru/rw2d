@@ -1,0 +1,231 @@
+Robot "Leopard"
+COLOR 000000
+image 66767767
+image 67776766
+image 67766677
+image 67667677
+image 77677666
+image 76677767
+image 67766776
+image 77667767
+front eye
+right gun
+left eye
+back gun
+Start:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+ACT1:
+  ACT FRONT
+  If obj[N]>5 : Fight_front
+  If obj[N]!=1 : Reactor1
+  StepForward:
+  Step
+GOTO ACT1
+Reactor1:
+  If E<13 : Reactor_front
+GOTO ACT2
+ACT2:
+  ACT LEFT
+  If obj[N]>5 : Fight_left
+  If obj[N]!=1 : Reactor2
+  StepLeft:
+  Left
+  Step
+GOTO ACT1
+Reactor2:
+  If E<13 : Reactor_left
+GOTO Before_choice
+Before_choice:
+  ACT FRONT
+  If R<175 : Choice
+
+  If D==1 : L9
+  Step
+GOTO ACT1
+L9:
+  If E>11 : Radar
+  If r<50 : Demolish
+
+Choice:
+  If R>400 : Ch1
+  Left
+GOTO ACT1
+Ch1:
+  Right
+GOTO ACT1
+Demolish:
+If m<2 : ACT1
+  Left
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  Right
+GOTO ACT1
+Fight_front:
+  If m<2 : Choice
+  Left
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  Right
+  ACT FRONT
+  If obj[N]>5 : Fight_front
+GOTO ACT1
+Fight_left:
+  If m<2 : Run
+  Right
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  Left
+  ACT LEFT
+  If obj[N]>5 : Fight_left
+GOTO ACT1
+Radar:
+  Radar 6
+  If x=y : Choice
+  If x=0 : Demolish
+  If y=0 : Evacuate
+GOTO Choice
+Evacuate:
+  If m<6 : ACT1
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  Right
+  ACT BACK
+  ACT BACK
+  ACT BACK
+GOTO RADAR
+Reactor_front:
+If obj[N]=2 : Reac1
+GOTO ACT2
+Reac1:
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+GOTO ACT1
+L10:
+Right
+Right
+ACT FRONT
+If D>4 : Destroy_reactor
+GOTO ACT1
+Destroy_reactor:
+If m<2 : Choice
+Step
+Step
+Step
+Step
+ACT BACK
+RIGHT
+RIGHT
+GOTO ACT1
+Reactor_left:
+If obj[N]=2 : Reac2
+Goto Before_choice
+Reac2:
+Left
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+STEP
+If E>12 : l10
+GOTO ACT1
+Run:
+ACT LEFT
+If obj[N]>5 : NOGO
+If obj[N]<5 : GO
+NOGO:
+ACT FRONT
+If obj[N]>5 : Act1
+If obj[N]<5 : GO_Front
+GO:
+  Left
+  Step
+GOTO ACT1
+GO_Front:
+  Step
+GOTO ACT1
+END
+
+
+

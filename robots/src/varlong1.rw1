@@ -1,0 +1,208 @@
+   % ================= VarLong1.RW1 ==================
+
+   ROBOT "VarLong1"
+
+     COLOR 000000
+
+     FRONT EYE
+     LEFT  GUN
+     right eye
+     back  eye
+  image  e  0  0  0  0  0  0  e   % Вот такая картинка
+  image  0  e  0  0  0  0  e  0
+  image  0  0  e  0  0  e  0  0
+  image  0  0  0  e  e  0  0  0
+  image  e  0  0  e  e  0  0  e
+  image  0  e  e  0  0  e  e  0
+  image  0  e  e  0  0  e  e  0
+  image  e  0  0  e  e  0  0  e
+
+   START:
+  DEF PRGRAD[11]
+
+  prgrad[0]=3
+  prgrad[1]=0
+  prgrad[2]=1
+  prgrad[3]=5
+  prgrad[4]=4
+  prgrad[10]=2
+  prgrad[5]=6
+  prgrad[6]=7
+
+START2:
+       ACT FRONT        % Смотрим вперед
+       if prgrad[N]>5 : L7
+      ACT BACK
+       if prgrad[N]>5 : L8
+      ACT RIGHT
+       if prgrad[N]>5 : L9
+
+if E<13  : L20    % Энергия
+if m>40  : L25
+Larmor:
+      ACT FRONT        % Смотрим вперед
+     if N=3 : L11     % Если впереди ящик со снарядами, то
+
+      ACT right        % Смотрим вправо
+     if N=3 : L12     % Если впереди ящик со снарядами, то
+
+      ACT back        % Смотрим вправо
+     if N=3 : L13     % Если впереди ящик со снарядами, то
+
+L21:
+     ACT FRONT
+     if D==1 : L4     % Если расстояние до нее больше 1, то
+        STEP          % шагаем вперед
+        GOTO start2
+L4:
+      LLL=R%2
+      IF LLL=0 : L5
+      RIGHT            % Если преграда в следующей клетке,
+      GOTO start2       % то поворачиваемся по rnd
+L5:
+       LEFT
+       GOTO start2
+
+L8:
+        LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        RIGHT
+       ACT BACK        % Смотрим назад
+     if prgrad[N]<5 : start2
+        LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+      if m = 0 : Lnull
+        LEFT
+        GOTO start2
+L9:
+        RIGHT
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        LEFT
+        ACT FRONT        % Смотрим вперед
+        if prgrad[N]<5 : start2
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        if m = 0 : Lnull
+        LEFT
+        GOTO start2
+
+L7:
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        LEFT
+        ACT FRONT        % Смотрим вперед
+        if prgrad[N]<5 : start2
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        if m = 0 : Lnull
+        LEFT
+        GOTO start2
+L11:
+        STEP          % идем вперед
+        GOTO start2
+L12:
+        right
+        GOTO start2
+L13:
+        right
+        right
+        GOTO start2
+L20:
+      ACT FRONT        % Смотрим вперед
+       if N=4 : Ls
+       if N=3 : Larmor
+      ACT BACK
+       if N=4 : Lb
+       if N=3 : Larmor
+      ACT RIGHT
+       if N=4 : Lr
+       if N=3 : Larmor
+       goto L21
+Ls:
+
+     step
+     if n=4 : Lstop
+     goto L21
+Lb:
+     left
+     left
+     goto L21
+Lr:
+     right
+     goto L21
+
+Lstop:
+       if e<13 : Ls
+       goto L21
+L25:
+      ACT FRONT        % Смотрим вперед
+     if N=3 : L11     % Если впереди ящик со снарядами, то
+     goto L21
+Lnull:
+      step
+      goto start2
+ END

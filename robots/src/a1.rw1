@@ -1,0 +1,169 @@
+ROBOT "A-01 Tormoz"
+
+%         0 - BLACK        8 - DARKGRAY
+%         1 - BLUE         9 - LIGHTBLUE
+%         2 - GREEN        A - LIGHTGREEN
+%         3 - CYAN         B - LIGHTCYAN
+%         4 - RED          C - LIGHTRED
+%         5 - MAGENTA      D - LIGHTMAGENTA
+%         6 - BROWN        E - YELLOW
+%         7 - LIGHTGRAY    F - WHITE
+
+COLOR FFFFFF
+
+IMAGE F F F F F F F F
+IMAGE F 4 4 4 F F F 4
+IMAGE 4 F F 4 F F 4 4
+IMAGE 4 F F 4 F 4 F 4
+IMAGE 4 F F 4 F F F 4
+IMAGE 4 4 4 4 F F F 4
+IMAGE 4 F F 4 F F F 4
+IMAGE F F F F F F F F
+
+FRONT  EYE
+LEFT   GUN
+%BACK   EYE
+RIGHT  GUN
+
+%        1 - яма
+%        2 - камень
+%        3 - ящик со снарядами
+%        4 - ядерный реактор
+%        5 - летящий снаряд
+%        6 - робот
+% X,Y - координаты объекта относительно робота,
+%   D - расстояние,
+%   N - тип объекта (см.3.1),
+%   K - вспомогательный регистр,
+%   R - случайное число 0..999
+%   T - значение счетчика тактов
+%   E - уровень энергии НАШЕГО робота,
+%   M - количество снарядов НАШЕГО робота,
+
+START:
+
+  DEF aDir[4]
+  DEF aDist[4]
+
+ MAIN:
+
+
+%  DUMP 70
+% *********** Осмотр вокруг ************
+  i=0
+ SEEN:
+  IF i>3 : END_SEEN
+  ACT FRONT
+  IF N==6 : FIND_ROBOT
+  aDir[i]=N
+  aDist[i]=D
+  i=i+1
+  RIGHT
+  GOTO SEEN
+ END_SEEN:
+
+% *********** Выбор цели ************
+  i=0
+ CHANGE_TARGET:
+  IF i>3 : END_CHANGE_TARGET
+  IF aDir[i]==3 : FIND_MISSILE_BOX
+  IF aDir[i]==4 : FIND_REACTOR
+ CHANGE_TARGET_DALEE1:
+  i=i+1
+  GOTO CHANGE_TARGET
+ END_CHANGE_TARGET:
+  IF aDist[0]==1 : MAKE_TURN
+  STEP
+  GOTO MAIN
+ MAKE_TURN:
+  i=1
+ MAKE_TURN1:
+  IF aDist[i]>1 : MAKE_STEP
+  IF i>3 : MAIN
+  i=i+1
+  GOTO MAKE_TURN1
+
+ MAKE_STEP:
+  turncount=i
+  CALL TURN_TURNCOUNT
+  STEP
+
+  GOTO MAIN
+
+ FIND_MISSILE_BOX:
+  turncount=i
+  CALL TURN_TURNCOUNT
+  dist=aDist[i]
+  CALL TOUR_DIST_STEP
+  GOTO MAIN
+
+ FIND_REACTOR:
+  IF E==13 : CHANGE_TARGET_DALEE1
+  turncount=i
+  CALL TURN_TURNCOUNT
+  dist=aDist[i]-1
+  CALL TOUR_DIST_STEP
+  GOTO MAIN
+
+ FIND_ROBOT:
+  IF E<5 : ESCAPE
+  RIGHT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  IF M<5 : ESCAPE2
+  LEFT
+  dist_to_enemy=D
+  ACT FRONT
+  IF N!=6 : OVERTAKE % догонять
+  GOTO FIND_ROBOT
+
+ OVERTAKE:
+  dist=dist_to_enemy
+  CALL TOUR_DIST_STEP
+  GOTO MAIN
+
+ ESCAPE:
+  RIGHT
+ ESCAPE2:
+  STEP
+  RIGHT
+  STEP
+  STEP
+  GOTO MAIN
+
+GOTO MAIN
+
+% *******************************
+PROC_FIND_ROBOT:
+
+  RET
+
+% *********** Ходить на dist шагов вперед ************
+TOUR_DIST_STEP:
+   i=dist
+  TOUR1:
+   IF i<=0 : END_TOUR
+%   PRINT i
+   STEP
+   ACT FRONT
+   IF N==6 : END_TOUR
+   i = i - 1
+   GOTO TOUR1
+
+  END_TOUR:
+   RET
+
+% *********** Повернуться turncount раз ************
+TURN_TURNCOUNT:
+   IF turncount=0 : END_TURN_TURNCOUNT
+   RIGHT
+   turncount=turncount-1
+   GOTO TURN_TURNCOUNT
+  END_TURN_TURNCOUNT:
+   RET
+END
+
+

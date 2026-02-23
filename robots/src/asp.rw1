@@ -1,0 +1,157 @@
+robot "ASP"
+author "bonus"
+color 000030
+image e 0 0 0 0 0 0 e
+image 0 0 0 0 0 0 0 0
+image 0 0 0 0 0 0 0 0
+image e e e e e e e e
+image 0 0 0 0 0 0 0 0
+image e e e e e e e e
+image 0 0 0 0 0 0 0 0
+image e e e e e e e e
+
+front eye
+left gun
+right gun
+back eye
+
++rw1_std.rwi
+
+main()
+{
+   act front
+   if(n==@t_robot) call shoot1
+   else
+   {
+    act back
+    if(n==@t_robot) call shoot3
+    else
+    {
+     if(n==@t_box) call sub1 ; call sub2
+     else
+     {
+      if(n==@t_missle) call shoot3
+      else
+      {
+       if(n==@t_reactor) call reactor2
+       else
+       {
+
+        act front
+        if(n==@t_hole) call hole1
+        else
+        {
+        if(n==@t_box||d>1) call sub2
+        else
+          {
+              if(n==@t_missle) call shoot2
+               else
+                {
+
+                 if(n==@t_reactor) call reactor1
+                 else
+                 {
+                   if(r>499) right
+                   else left
+                }
+             }
+          }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+
+
+shoot1()
+{
+ if(m==0) right ; step
+ else
+  {
+  right
+  a = @left
+  for(aa=0,aa<3,aa++)
+  {
+   call shoota
+  }
+   left
+ }
+}
+
+
+shoot2()
+{
+ if(k==1) left ; call shoota
+
+  else step
+}
+
+reactor1()
+{
+ if(e<13) step
+ else
+ {
+  if(r<499) left
+   else right
+   }
+  }
+
+shoot3()
+{
+ if(m==0) left ; step
+ else
+ {
+  right
+  b = @right
+  for(bb=0,bb<3,bb++)
+  {
+   call shoota2
+  }
+  right
+  }
+ }
+reactor2()
+{
+ if(e<=5) right ; right
+ else call shoot3
+}
+sub1()
+{
+ left
+ left
+}
+sub2()
+{
+ step
+ step
+ step
+ step
+}
+hole1()
+{
+ if(d>=1) step
+ else
+ {
+  if(r>499) right
+  else left
+  }
+ }
+shoota()
+{
+  act a
+  act a
+  act a
+  act a
+  act a
+}
+
+shoota2()
+{
+  act b
+  act b
+  act b
+  act b
+  act b
+}

@@ -1,0 +1,136 @@
+ROBOT "Speed MAN2 src"
+COLOR FF0000
+
+IMAGE E E C E 4 4 4 C
+IMAGE C E C 4 4 C 4 4
+IMAGE E C E 4 4 C C C
+IMAGE E E C C 4 4 4 C
+IMAGE E C E C E C 4 4
+IMAGE E E C E C C 4 4
+IMAGE C E E 4 E C 4 4
+IMAGE E E E 4 4 4 4 C
+
+FRONT EYE
+RIGHT EYE
+LEFT EYE
+BACK GUN
+
+START:
+DEF O[11]
+O[5]=1
+O[6]=1
+O[3]=2
+O[0]=2
+O[4]=3
+O[1]=4
+O[2]=4
+O[10]=4
+
+itswar:
+       ACT RIGHT
+       if O[N]=1 : battle_r
+       if O[N]=2 : step_r
+       DR=D
+       ACT LEFT
+       if O[N]=1 : battle_l
+       if O[N]=2 : step_l
+       DL=D
+       ACT FRONT
+       if O[N]=1 : battle
+       if O[N]=2 : step_f
+       DF=D
+       if O[N]=4 : S1
+       if D>1 :step_f
+       goto povorot
+
+S1:
+   if DF=1 : S2
+   goto step_f
+
+S2:
+   if DR=1 : S3
+   goto step_r
+
+S3:
+   if DL=1 : step_b
+   goto step_l
+
+
+povorot:
+        a=R%2
+        if a=1 : left
+        RIGHT
+        goto itswar
+
+left:
+     LEFT
+     goto itswar
+
+uhod:
+     right
+     step
+     right
+     step
+     left
+     step
+
+battle:
+       RIGHT
+       RIGHT
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       RIGHT
+       ACT RIGHT
+       if K=0 : itswar
+       goto battle_r
+
+battle_r:
+       LEFT
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       RIGHT
+       ACT RIGHT
+       if N!=1 : itswar
+       goto battle_r
+
+battle_l:
+       RIGHT
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       ACT BACK
+       RIGHT
+       ACT RIGHT
+       if K=0 : itswar
+       if K>E : uhod
+       goto battle_r
+
+
+step_f:
+       STEP
+       GOTO itswar
+
+step_b:
+       RIGHT
+       RIGHT
+       STEP
+       GOTO itswar
+
+step_r:
+       RIGHT
+       STEP
+       GOTO itswar
+
+step_l:
+       LEFT
+       STEP
+       GOTO itswar
+
+END

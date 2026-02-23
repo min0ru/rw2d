@@ -1,0 +1,90 @@
+   ROBOT "Newbie"
+
+     COLOR FFD0FF
+
+     FRONT EYE
+     LEFT  GUN
+
+   START:
+
+     DEF turnDirection[1]
+
+     turnDirection[0] = 1
+
+     IF R<900 : LOOP
+        SAY "Say your prayers..."
+
+     LOOP:
+
+       if M<1 : GATHER
+
+       if E<2 : GATHER
+
+       % Otherwise, look for enemies
+
+     ENEMY_HUNT:
+
+     ACT FRONT        % Look in front
+     if N!=6 : LOOK_FOR_MISSILE
+       RIGHT
+       ACT LEFT      % shoot
+       ACT LEFT
+       ACT LEFT
+       LEFT
+       GOTO LOOP
+
+     LOOK_FOR_MISSILE:
+       if N!=3 : L3     % If there is a box with missles then
+         STEP          % go ahead
+         GOTO LOOP
+
+     L3:              % If there is neither box nor robot then
+                      % it means that there is a barrier in the direction 
+       if D==1 : L4     % If the distance from it is greater then 1 then
+         STEP
+         if R>950 : L4
+         GOTO LOOP
+
+     L4:
+       if turnDirection[0]==1 : TURN_RIGHT
+
+     TURN_LEFT:
+       LEFT
+       if R>800 : SWITCH_DIRECTION
+       GOTO LOOP
+
+     TURN_RIGHT:
+       RIGHT
+       if R>800 : SWITCH_DIRECTION
+       GOTO LOOP
+
+     TURN_AROUND:
+       RIGHT
+       RIGHT
+       GOTO LOOP
+
+     SWITCH_DIRECTION:
+       turnDirection[0] = -turnDirection[0]
+       GOTO LOOP
+
+     GATHER:
+
+       ACT FRONT
+       if N==3 : FOUND_MISSILES
+       if N==4 : FOUND_REACTOR
+       if D==1 : M4     % If the distance from it is greater then 1 then
+         STEP
+         GOTO LOOP
+
+     FOUND_MISSILES:
+       STEP
+       GOTO LOOP
+
+     FOUND_REACTOR:
+       GOTO LOOP
+
+     M4:
+       if turnDirection[0]==1 : TURN_RIGHT
+       GOTO TURN_LEFT
+
+   END

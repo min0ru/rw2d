@@ -1,0 +1,475 @@
+robot "raith1m"
+
+color 000000
+
+image 1 0 0 0 0 0 0 1
+image 0 1 9 0 0 9 1 0
+image 0 0 0 0 0 0 0 0
+image 0 0 0 1 1 0 0 0
+image 0 1 1 0 0 1 1 0
+image 0 0 1 0 0 1 0 0
+image 0 0 9 0 0 9 0 0
+image 0 0 9 0 0 9 0 0
+
+
+
+front eye
+left gun
+right eye
+back eye
+
+start:
+
+  def obj[11]
+  def dist[11]
+  def ken[14]
+
+  % helping array for less comparisons
+  obj[6]=0
+  obj[5]=0
+  obj[4]=2
+  obj[3]=4
+  obj[2]=10
+  obj[1]=10
+  obj[10]=10
+  obj[0]=10
+
+  %distance array
+  dist[6]=0
+  dist[5]=0
+  dist[4]=1
+  dist[3]=0
+  dist[10]=1
+  dist[1]=1
+  dist[2]=1
+  dist[0]=1
+  energy=e
+
+  ken[1]=0
+  ken[2]=0
+  ken[3]=0
+  ken[4]=0
+  ken[5]=5
+  ken[6]=5
+  ken[7]=7
+  ken[8]=8
+  ken[9]=9
+  ken[10]=10
+  ken[11]=11
+  ken[12]=11
+  ken[13]=11
+
+mainmode:
+%  say "mainmode"
+
+  main:
+   act front
+   if m<20 :missilemode
+   if obj[N]!=0 :l1
+     right
+     call sub_shoot
+     goto main
+ l1:
+%   FN=N
+   FD=D
+   %since no enemy in the front, check your arse
+   act back
+   if obj[N]!=0 :l11
+     %enemy on your arse
+ enemy_on_arse:
+     left
+     call sub_shoot
+     goto main
+ l11:
+   %since no enemy in front or arse, check your right
+   act right
+   if obj[n]!=0 :l12
+ enemy_right:
+     right
+     right
+     call sub_shoot
+   goto main
+ l12:
+%   if obj[n]>4 :l32 % speed up main loop - if nothing interesting just loop
+                    % it takes 1 more tick to process interesting objects
+                    % but it speeds up typical case of having nothing
+                    % of interest on your right
+ right_interesting:
+   if obj[n]!=2 :l22   %reactor on your right
+     if e==13 :l222    % you dont need it, destroy?
+       right
+       dis=d-dist[n]
+       % check back, its important!
+       act back
+       if obj[n]!=0 :cont
+         right
+         right
+         call sub_shoot
+         right
+         right
+     cont:
+       call sub_movefast
+       call sub_rfill
+%       if m>24 :huntermode
+       goto check_front
+       goto main
+   l222:
+       %destroy reactor on right
+       if m<15 :l22
+       if d<3 :l22
+         left
+         left
+         act left
+         left
+         goto check_front
+         goto main
+ l22:
+   if obj[n]!=4 :l32
+     right
+     dis=d-dist[n]
+     call sub_movefast
+     if m<25 :mmain
+%     if e==13 :huntermode
+     mmain:
+     goto check_front
+     goto main
+ l32:
+   if fd==1 :turn
+     if r<100 :turn
+       step
+       % here i try to speed up main loop by checking front and back
+       % only every other tick
+       if fd==2 :main
+       act right
+       if obj[n]==0 :enemy_right
+       if obj[n]<=6 :right_interesting
+       if r<100 :turn
+       step
+       goto main
+ turn:
+   if R>300 :lturn
+   if d==dist[n] :lturn
+     right
+     % robot turns right, check your arse for objects (to be implemented)
+     act back
+     if obj[n]==0 :enemy_on_arse
+     if obj[n]>=6 :main
+      % check back
+      if obj[n]!=2 :back_reactor
+        %missile on back
+        right
+        right
+        dis=d-dist[n]
+        call sub_movefast
+        goto check_front
+        goto main
+     back_reactor:
+        right
+        right
+        goto reactor_front
+
+ lturn:
+   left
+   % robot turns left, check your front for interesting objects
+ check_front:
+   act front
+   if obj[n]!=0 :lturn1
+     %enemy in front!
+     right
+     call sub_shoot
+     goto main
+ lturn1:
+   if obj[n]!=2 :lturn2
+     %reactor in front
+     if e==13 :l2destroy
+ reactor_front:
+       dis=d-dist[n]
+       call sub_movefast
+       call sub_rfill
+%       if m>24 :huntermode
+       goto main
+   l2destroy:
+     if d<3 :lturn2
+     if M<13 :lturn2
+       right
+       act left
+       left
+       goto main
+  lturn2:
+    if obj[n]!=4 :main %lturn3 % return to main, nothing interesting in front now
+     dis=d-dist[n]
+     call sub_movefast
+     if m<25 :mmain
+%     if e==13 :huntermode
+     goto main
+%   lturn3:
+%    %since you' ve turned left, move to that direction, if eligible
+%    if d==dist[n] :turn
+%      step
+%      goto main
+missilemode:
+  % in this mode, robot is looking only for enemies or missile boxes, and
+  % not for reactors or anything else
+  % the point is to move very fast and try to collect as many missiles as
+  % possible
+
+%  say "missile mode"
+
+  missilemode_start:
+    act front
+    doturn=d-dist[N]
+    if obj[N]!=0 :mis1
+      % enemy in front
+      right
+      call sub_shoot
+      goto missilemode_start
+  mis1:
+  mis2:
+    act back
+    if obj[N]!=0 :mis3
+      % enemy on arse
+      left
+      call sub_shoot
+      goto missilemode_start
+  mis3:
+    act right
+    if obj[N]!=0 :mis5
+      % enemy on right
+      right
+      right
+      call sub_shoot
+      goto missilemode_start
+  mis5:
+    if obj[N]!=4 :mis6
+      % missile on right
+      right
+      dis=d-dist[n]
+      call sub_movefast
+      goto missilemode_checkexit
+  mis6:
+    if doturn=00 :misturn
+    if R<100 :misturn
+    % move forward - robot moves, checks to the right and then moves again
+
+      step
+      if doturn==1 :missilemode_start
+      if r<100 :misturn
+      act right
+      if obj[N]!=0 :missilemode_start
+        %enemy on right
+        right
+        right
+        call sub_shoot
+        goto missilemode_start
+      if obj[N]==4 :missilemode_start
+      step
+      goto missilemode_start
+  misturn:
+    leftturn=doturn+d              % if front and right are blocked, turn left
+    if leftturn==dist[n] :misleft
+    if R>550 :misleft
+      right
+      % check back for missile - enemy is checked in main loop of missile mode
+      act back
+      if obj[N]!=4 :missilemode_start
+        right
+        right
+        dis=d-dist[n]
+        call sub_movefast
+        goto missilemode_start
+  misleft:
+      left
+      % here i don't have to check for missile, since checking on the right
+      % has already done that, before turning
+      % but i have to check if in front I have a missile
+      act front
+      if obj[n]!=4 :missilemode_start
+        % missile in front
+        dis=d-dist[n]
+        call sub_movefast
+        goto missilemode_checkexit
+
+  missilemode_checkexit:
+      if m<35 :missilemode_start
+      goto mainmode
+
+
+% ----------- end missile mode --------------
+
+
+sub_shoot:
+  dis=D
+  start_shooting:
+    act left
+    act left
+    act left
+    act left
+    act left
+    if M>4 :go_on1 %check should be with >4
+
+      flee_nomissiles:
+%      say "outta ammo"
+      %flee
+      act front
+      if D==dist[N] :cannot_flee_front
+%        say "fleeing"
+        %flee to the front
+        %must flee as far as passible, because robot has no missile to
+        %fight, so robot tries to flee front and right
+        step
+        dis1=d-dist[n]
+        flee_loop:
+          act right
+          if d==dist[N] :flee_loop_redo %can't flee much....
+            right
+            step
+%            say "fled well..."
+            GOTO OUTTA % fled succesfully, goto main loop
+        flee_loop_redo:
+          if dis1==1 :exit_flee_loop
+            step
+            dis1=dis1-1
+            goto flee_loop
+        exit_flee_loop:
+        ret
+    cannot_flee_front:
+      act back
+      if d==dist[N] :last_stand
+        right
+        right
+        step
+        goto flee_loop
+    last_stand:
+       act left
+       act left
+       act left
+       act left
+       ret
+
+  go_on1:
+    if e<ken[k] :flee_nomissiles
+  go_on2:
+    spy
+    if obj[N]==0 :start_shooting
+    %hunt enemy
+    if m<=k :outta
+%    if e<=k :outta
+%    say "pursuing enemy..."
+    left
+    call sub_movefast
+    %look right
+    act right
+    if obj[n]!=0 :huntleft
+      right
+      right
+      goto start_shooting
+  huntleft:
+    left
+    act front
+    if obj[n]!=0 :outta
+      right
+      goto start_shooting
+  outta:
+  ret
+
+sub_movefast:
+    start_moving:
+     act back
+     if obj[n]!=0 : mcheck_front
+      right
+      right
+      call sub_shoot
+      right
+      right
+    mcheck_front:
+     act front
+     if obj[n]!=0 : mcheck_done
+      call sub_shoot
+    mcheck_done:
+    if dis<3 :step2
+     step
+     step
+     step
+     dis=dis-3
+     goto start_moving
+    step2:
+    if dis<2 :step1
+      step
+      step
+      ret
+    step1:
+     if dis<1 :end_move
+      step
+    end_move:
+   ret
+
+
+sub_rfill:
+  %stay close to the reactor, and look around for enemy
+  act right
+  ld=d
+  if obj[N]!=0 :rfill1
+   right
+   right
+   call sub_shoot
+  rfill1:
+   right
+   right
+
+   % ok, now i'm looking in the way I came from
+   %start patroling
+   %either you stay put and look front and right (if ld=1)
+   %or you turn left - right -left..... loooking front and right (ld>1)
+
+  watch_turn:
+   act front
+   if obj[N]!=0 :look_right
+     right
+     call sub_shoot
+   look_right:
+     act right
+     if obj[N]!=0 :rfill2
+       right
+       right
+       call sub_shoot
+   rfill2:
+     if ld==1 :watch_loop
+       left
+       act front
+       if obj[N]!=0 :look_right1
+         right
+         call sub_shoot
+       look_right1:
+         act right
+         if obj[N]!=0 :rfill21
+           right
+           right
+           call sub_shoot
+       rfill21:
+       right
+   watch_loop:
+     if E==13 :exit_loop
+     goto watch_turn
+   exit_loop:
+     call sub_rdest
+     ret
+
+sub_rdest:
+  %destroy a reactor
+  %robot should be in front of the reactor, and looking away from it
+  if m<13 :destret
+  act front
+  if obj[N]!=0 :dest1
+    call sub_shoot
+  dest1:
+    if d<4 :destret
+      step
+      step
+      step
+      left
+      act left
+      right
+  destret:
+    ret
+
+end

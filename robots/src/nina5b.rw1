@@ -1,0 +1,724 @@
+ROBOT "NINA5b"
+  COLOR AAAAAA
+
+  FRONT EYE
+  LEFT  GUN
+  RIGHT EYE
+  BACK  EYE
+
+  image  7 7 0 0 0 0 7 7
+  image  7 0 0 0 0 0 0 7
+  image  F 0 0 0 0 0 0 0
+  image  F 0 0 0 0 0 0 0
+  image  F F 0 0 F F 0 0
+  image  F F F F F F F 0
+  image  7 F F F F F 0 7
+  image  7 7 F F F F 7 7
+
+START:
+  DEF OBJ_TYPE[11]
+  obj_type[3]=5
+  obj_type[4]=5
+  obj_type[5]=4
+  obj_type[6]=4
+  NEXT_RADAR=0
+SIMPLE_ROTATEf:
+  act 2
+  IF obj_type[N]>3 : interesting_back
+ufl:
+  LEFT
+SIMPLE_TEST_BACKf:
+  act 2
+  IF obj_type[N]>3 : interesting_back
+SIMPLEf:
+  ACT 0
+  IF obj_type[N]>3 : interesting_forward
+%  IF R<250 :SIMPLE_ROTATEf
+  IF D=1 :SIMPLE_ROT2f
+  IF D<4 :SIMPLE_STEPf
+  STEP
+  ACT 1
+  IF obj_type[N]=5 :TARG_RIGHT
+  if r<300 : simple_rot2f0
+  STEP
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  if r<300 : simple_rotatef
+SIMPLE_STEPf:
+  ACT 1
+  IF obj_type[N]=5 :TARG_RIGHT
+  STEP
+  if obj_type[n]=4 : SIMPLE_FIRE
+  IF R<700 :SIMPLE_ROTATEf
+simple_test_rightf:
+  ACT 1
+  IF obj_type[N]<=3 : SIMPLE_TEST_BACKf
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  goto TARG_RIGHT
+interesting_forward:
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  goto targ_forward
+SIMPLE_ROT2f0:
+  if T>318 : simple_test_radar
+  if d>5 : simple_rot2fc
+SIMPLE_ROT2f:
+  IF R>900 :simple_rotatef
+simple_rot2fc:
+  act 2
+  IF obj_type[N]>3 : interesting_back
+uf:
+  RIGHT
+  goto SIMPLE_TEST_backf
+SIMPLE_ROTATE:
+  act 2
+  IF obj_type[N]>=4 : interesting_back
+  LEFT
+SIMPLE_TEST_BACK:
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+SIMPLE:
+  ACT 0
+  IF obj_type[N]>=4 : interesting_FORWARD
+  IF D=1 :SIMPLE_ROT2
+  IF D<4 :SIMPLE_STEP
+  STEP
+  ACT 1
+  IF obj_type[N]=5 :TARG_RIGHT
+  if r<350 : simple_rot20
+  obj_type[4]=5
+simple_test_radar:
+  IF E<5 : simple_step_cont
+  IF T<NEXT_RADAR :SIMPLE_STEP_cont
+  IF E<10 : USE_ENERGY_RADAR
+  IF M<50 : USE_ARM_RADAR
+simple_step_cont:
+  STEP
+  if obj_type[n]=4 : SIMPLE_FIRE
+  IF R<300 :SIMPLE_ROTATE
+SIMPLE_STEP:
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  ACT 1
+  IF obj_type[N]=5 :TARG_RIGHT
+  STEP
+  ACT 0
+  if obj_type[n]=4 : SIMPLE_FIRE
+  IF R<800 :SIMPLE_ROTATE
+simple_test_right:
+  ACT 1
+  IF obj_type[N]<4 : SIMPLE_TEST_BACK
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  goto TARG_RIGHT
+SIMPLE_ROT20:
+  if d>5 : simple_rot2c
+%  goto simple_rotate
+SIMPLE_ROT2:
+  IF R>50 :simple_rot2c
+simple_rot21:
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  right
+simple_rot2c:
+  act 2
+  IF obj_type[N]>=4 :interesting_back
+  RIGHT
+  goto SIMPLE_TEST_back
+SIMPLE_FIRE_BACK_check:
+  if M<5 : uhod
+SIMPLE_FIRE_BACK:
+  RIGHT
+SIMPLE_FIRE:
+  RIGHT
+  ACT 3
+follow_pli:
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+reptest3:
+  if M<6 : uhod
+reptest4:
+  spy
+  if obj_type[N]=4 : pli3
+  spy
+  if obj_type[N]=4 : pli3
+reptcont:
+  LEFT
+  act 0
+  if obj_type[N]=4 : simple_fire
+  if E>10 : test_follow
+  obj_type[4]=5
+  goto ufl
+pred_arm_radar:
+  obj_type[4]=5
+  goto use_arm_radar
+follow_small:
+  if y=0 : follow_this
+follow_small1:
+  step
+  if y=1 : follow_this0
+  step
+  if y=2 : follow_this0
+  step
+follow_this0:
+  if n<>0 :simple_fire
+follow_this:
+  if x<0 : follow_pli
+  goto test_all
+test_follow:
+  if m<30 :pred_arm_radar
+test_follow2:
+  vx=d
+  radar 6
+  if x=0 : simple_fire
+  if y>=vx : test_all
+  if y<4 : follow_small
+  vy=y
+follow4:
+  step
+  step
+  step
+  step
+  if n<>0 :simple_fire
+  vy=vy-4
+  if vy>=4 : follow4
+  if vy=0 : follow_this
+  step
+  if vy=1 : follow_this0
+  step
+  if vy=2 : follow_this0
+  step
+  if n<>0 :simple_fire
+  if x>0 : test_all
+  left
+  act 0
+  if obj_type[N]<>4 : test_follow2
+  goto simple_fire  
+pli3:
+%  say "pli3"
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  if M<3 : uhod
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  if M<6 : uhod
+  spy
+  if obj_type[N]=4 : pli3
+  LEFT
+  act 0
+  if obj_type[N]=4 : simple_fire
+  if E>10 : test_follow
+  obj_type[4]=5
+  goto ufl
+%
+%  fast target
+%
+interesting_back:
+  IF obj_type[N]=4 : SIMPLE_FIRE_left
+TARG_back:
+  right
+TARG_RIGHT:
+  right
+TARG_FORWARD:
+%  say "NEW TARGET"
+  if N=3 : fTO_TARG3
+  if E<13 : fTO_TARG4
+%  if t>next_radar : fTO_TARG4
+  if D<4 : skip_target_4
+  right
+  act 3
+  goto simple_test_right
+skip_target_4:
+  obj_type[4]=0
+  goto simple_test_right
+fTO_TARG3s:
+%  say "short distance"
+  step
+  if d=1 :fto_targ3s_found
+  step
+  if d=2 :fto_targ3s_found
+targ3s_last:
+  step
+fto_targ3s_found:
+  if n<>0 : simple_fire
+targ3_found:
+%  say "targ 3 found"
+  if T>400 : simple_test_back
+  if E<6 : simple_test_backf
+  if M>20 : simple_test_back
+  goto simple_test_backf
+fTO_TARG3:
+  if d<4 :fto_targ3s
+  VY=D
+fto_targ3_step:
+  step
+  vy=vy-4
+  step
+  step
+  step
+  if n<>0 : simple_fire
+  if VY>3 : fto_targ3_step
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  if vy=0 : targ3_found
+  step
+  if vy=1 : fto_targ3s_found
+  step
+  if vy=2 : fto_targ3s_found
+  goto targ3s_last
+fTO_TARG4s:
+  if d=1 :near4
+  step
+  if d=2 :fto_targ4s_found
+  step
+  if d=3 :fto_targ4s_found
+  step
+fto_targ4s_found:
+  if n<>0 : simple_fire
+  goto near4
+fTO_TARG4:
+  if d<5 :fto_targ4s
+  VY=D-1
+fto_targ4_step:
+  step
+  vy=vy-4
+  step
+  step
+  step
+  if n<>0 : simple_fire
+  if VY>3 : fto_targ4_step
+  act 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  if vy=0 : near
+  step
+  if vy=1 : fto_targ4s_found
+  step
+  if vy=2 : fto_targ4s_found
+  step
+  if n<>0 : simple_fire
+  goto near4
+%
+%  target Y
+%
+USE_ENERGY_RADAR:
+  TARGET_TYPE=4
+%  SAY "ENERGY_RADAR"
+USE_RADAR:
+  RADAR TARGET_TYPE
+  if y<>0 : URCont
+  if x<>0 : start_rotate
+  next_radar=t+1000
+  goto simple_test_right
+URCont:
+  VX=X
+  VY=Y
+  IF VY>0 : to_targy0
+  vx=-vx
+  vy=-vy
+  right
+  right
+  goto to_targy0
+ROTATE:
+  IF obj_type[N]<>5 : rotatey_cont
+  IF N=TARGET_TYPE : near
+  IF N=3 : small_step
+rotatey_cont:
+  IF VX<0 : ROTATE_LEFT
+  if vx>0 : rotate_right
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+othervyright:
+  right
+%  say "othervy"
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : SMALL_STEPvyright
+  if N<>3 : otherback
+small_stepvyright:
+  step
+  left
+  vx=-1
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : simple_step
+  left
+  step
+  act 2
+  IF obj_type[N]<>4 : othervyleft
+  goto  simple_fire_left
+start_rotate:
+  VX=X
+  VY=0
+ROTATE_2:
+  IF VX<0 : ROTATE_LEFT0
+  if VX=0 : simple_test_right
+  RIGHT
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+toothervy:
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx
+toothervy1:
+  vy=vx
+  goto othervyright
+ROTATE_LEFT0:
+  LEFT
+  VX=-VX
+  act 2
+  if obj_type[N]<>4 : toothervy
+SIMPLE_FIRE_LEFT:
+  LEFT
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  ACT 3
+  if M>=6 : reptest4
+uhod:
+  step
+  if N=0 : uf
+  right
+  right
+  step
+  goto ufl
+otherback:
+  right
+  right
+othervyleft:
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : SMALL_STEPvyleft
+  if N<>3 : removewally
+small_stepvyleft:
+  step
+  right
+  vx=1
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targy_cont
+  if N=3 : small_step
+  right
+  step
+  left
+  goto removewally0
+removewally:
+  right
+removewally0:
+  vx=0
+removewallyn:
+  act 0
+  if n<>2 :TARGET_FAILED
+remove_wally1:
+  if k<>5 :target_failed
+  if target_type=3 : test_TARGET_FAILED23y
+  if M>=30 : remove_wall
+TARGET_FAILED:
+  NEXT_RADAR=T+500
+%  SAY "FAILED"
+  goto simple_test_back
+test_TARGET_FAILED23y:
+  if m<10 : target_failed
+remove_wall:
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  right
+  act 3
+  act 3
+  act 3
+  act 3
+  act 3
+  left
+SMALL_STEP:
+  STEP
+  VY=VY-1
+  if VY=0 : rotate_2
+TO_TARGy0:
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D=1 : ROTATE
+to_targy_cont:
+  IF VY<4 : SMALL_STEP
+  IF D<4 : SMALL_STEP
+  STEP
+  VY=VY-3
+  STEP
+  step
+  IF obj_type[N]<>4 : to_targy0
+  goto simple_fire
+rotate_right:
+  RIGHT
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx
+  if n=2 : remove_wallx1
+  left
+  goto removewallyn
+ROTATE_LEFT:
+  LEFT
+  VY=-VY
+  VX=-VX
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx
+  if n=2 : remove_wallx1
+  right
+  VY=-VY
+  VX=-VX
+  goto removewallyn
+%
+%  target X
+%
+ROTATE_2x:
+  IF VY>0 : ROTATE_LEFT0X
+  if VY=0 : simple_test_right
+  RIGHT
+  VY=-VY
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+toothervyx:
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : small_step
+  goto othervyright
+ROTATE_LEFT0X:
+  LEFT
+  act 2
+  if obj_type[N]<>4 : toothervyx
+  goto simple_fire_left
+ROTATEX:
+  IF obj_type[N]<>5 : rotatex_cont
+INTERESTING_OBJECTx:
+  IF N=TARGET_TYPE : near
+  IF N<>3 : rotatex_cont
+SMALL_STEPX:
+  STEP
+  VX=VX-1
+  if VX=0 : rotate_2X
+TO_TARGX0:
+  act 2
+  IF obj_type[N]=4 : simple_fire_left
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D=1 : ROTATEX
+TO_TARGXcont:
+  IF VX<4 : SMALL_STEPX
+  IF D<4 : SMALL_STEPX
+  STEP
+  VX=VX-3
+  STEP
+  step
+  if obj_type[N]<>4 : to_targx0
+  goto SIMPLE_FIRE
+ROTATEx_cont:
+  IF VY>0 : ROTATE_LEFTX
+  if vY<0 : rotate_rightX
+  if Vx<>0 : toothervy1
+  goto simple_test_right
+rotate_rightx:
+  RIGHT
+  VY=-VY
+  VX=-VX
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : small_step
+  if n=2 : remove_wally1
+  left
+  VY=-VY
+  VX=-VX
+removewallxn:
+  act 0
+  if n<>2 :TARGET_FAILED
+remove_wallx1:
+  if k<>5 :target_failed
+  if target_type=3 : test_TARGET_FAILED23x
+  if M>=30 : remove_wallx
+  NEXT_RADAR=T+500
+  goto simple_test_back
+test_TARGET_FAILED23x:
+  if m<10 : target_failed
+remove_wallx:
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  right
+  act 3
+  act 3
+  act 3
+  act 3
+  act 3
+  left
+  goto small_stepx
+ROTATE_LEFTx:
+  LEFT
+  act 2
+  if obj_type[N]=4 : simple_fire_left
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : small_step
+  if n=2 : remove_wally1
+  right
+  goto removewallxn
+%
+%  near
+%
+arm_found:
+%  say "arm_found"
+  step
+  if T>400 : simple_test_back
+  if E<6 : simple_test_backf
+  if M>20 : simple_test_back
+  goto simple_test_backf
+NEAR:
+  IF TARGET_TYPE<>4 : arm_found
+near4:
+  right
+near2:
+%  SAY "NEAR"
+  ACT 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  ACT 1
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  if E<13 : near2
+TEST_ENEMY:
+  obj_type[4]=5
+TEST_ENEMY1:
+  ACT 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  IF obj_type[N]=5 : TARG_BACK
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  IF obj_type[N]=5 :TARG_FORWARD
+  ACT 1
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  IF obj_type[N]=5 :TARG_RIGHT
+  if m>=30 : test_follow1
+pred_use_arm0:
+%  if next_radar>=10000 : simple
+USE_ARM_RADAR:
+  TARGET_TYPE=3
+%  SAY "ARM_RADAR"
+  goto use_radar
+test_follow1:
+  vy=0
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  if d>4 : test_follow3a
+  right
+  vy=1
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  if d>4 : test_follow3
+  right
+  vy=2
+  act 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  if d>4 : test_follow3
+  left
+  left
+pred_use_arm1:
+  ACT 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  ACT 1
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  if d=1 : pred_use_arm0
+  step
+  left
+  ACT 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE
+  if d=1 : cannot_round
+  step
+  goto test_enemy1
+cannot_round:
+  right
+  right
+  step
+  goto pred_use_arm0  
+pred_use_arm:
+  if vy=0 : pred_use_arm1
+  left
+  vy=vy-1
+  goto pred_use_arm
+test_follow3:
+  vx=d
+%  SAY "RADAR 6"
+  radar 6
+  if y<0 : pred_use_arm
+  if x=0 : simple_fire
+  if y>0 : test_follow4
+  if x<0 : follow_pli
+test_all:
+  ACT 1
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK
+  RIGHT
+  ACT 2
+  IF obj_type[N]=4 : SIMPLE_FIRE_LEFT
+  ACT 1
+  IF obj_type[N]=4 : SIMPLE_FIRE_BACK_check
+  LEFT
+  ACT 0
+  IF obj_type[N]=4 : SIMPLE_FIRE  
+  obj_type[4]=5
+  if t>318 : simple
+  if e<6 : simplef
+  if m>20 : simple
+  if e>10 : use_arm_radar
+  goto simplef
+test_follow3a:
+  vx=d
+%  SAY "RADAR 6"
+  radar 6
+  if x=0 : simple_fire
+  if y<=0 : pred_use_arm
+test_follow4:
+  if y>=vx : pred_use_arm
+  if y<4 : follow_small1
+  vy=y
+  goto follow4
+END

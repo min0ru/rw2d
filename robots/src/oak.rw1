@@ -1,0 +1,274 @@
+ROBOT "Oak"
+
+  COLOR 00FF00
+
+  FRONT EYE
+  LEFT  GUN
+  RIGHT EYE
+  BACK  EYE
+  image  2  2  2  6  6  2  2  2   % OAK
+  image  2  2  6  6  6  6  2  2
+  image  2  6  6  6  6  6  6  2
+  image  2  2  E  E  E  E  2  2
+  image  2  2  E  E  E  E  2  2
+  image  2  2  E  E  E  E  2  2
+  image  2  2  E  E  E  E  2  2
+  image  2  2  2  E  E  2  2  2
+
+START:
+FLAG=1
+DEF AIM[14]
+AIM[0]=0      % BOT CAN GO THERE
+AIM[1]=10     % NO WAY THERE
+AIM[2]=10     % NO WAY THERE
+AIM[3]=1      % BOT CAN GO THERE AND PICK UP
+AIM[4]=2      % JUST RULES
+AIM[5]=3      % BAD THING
+AIM[6]=3      % BAD THING
+AIM[7]=20
+AIM[8]=20
+AIM[9]=20
+AIM[10]=10    % NO WAY THERE
+0:
+  ACT 0                          %   Looking for enemy and remembering surrounding
+  IF AIM[N]=3:ATTACK    %   Looking for enemy and remembering surrounding
+  D_FORWARD=D          %   Looking for enemy and remembering surrounding
+  N_FORWARD=N          %   Looking for enemy and remembering surrounding
+  LEFT                            %   Looking for enemy and remembering surrounding
+  ACT 0                           %   Looking for enemy and remembering surrounding
+  IF AIM[N]=3:ATTACK     %   Looking for enemy and remembering surrounding
+  D_LEFT=D                    %   Looking for enemy and remembering surrounding
+  N_LEFT=N                    %   Looking for enemy and remembering surrounding
+  LEFT                            %   Looking for enemy and remembering surrounding
+  ACT 0                           %   Looking for enemy and remembering surrounding
+  IF AIM[N]=3:ATTACK     %   Looking for enemy and remembering surrounding
+  D_BACK=D                   %   Looking for enemy and remembering surrounding
+  N_BACK=N                   %   Looking for enemy and remembering surrounding
+  LEFT                            %   Looking for enemy and remembering surrounding
+  ACT 0                           %   Looking for enemy and remembering surrounding
+  IF AIM[N]=3:ATTACK     %   Looking for enemy and remembering surrounding
+  D_RIGHT=D                  %   Looking for enemy and remembering surrounding
+  N_RIGHT=N                  %   Looking for enemy and remembering surrounding
+
+choice:                                          % LOOK FOR POWER
+  LEFT
+  if E>12:LOOK_FOR_MISSILE
+
+%&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  IF AIM[N_FORWARD]!=2:CH0
+  L=D_FORWARD
+  GOTO PICK_UP
+CH0:
+  IF AIM[N_LEFT]!=2:CH1
+  LEFT
+  L=D_LEFT
+  GOTO PICK_UP
+CH1:
+  IF AIM[N_BACK]!=2:CH2
+  LEFT
+  LEFT
+  L=D_BACK
+  GOTO PICK_UP
+CH2:
+  IF AIM[N_RIGHT]!=2:LOOK_FOR_MISSILE
+  RIGHT
+  L=D_RIGHT
+  GOTO PICK_UP
+
+%!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+LOOK_FOR_MISSILE:
+
+ IF AIM[N_FORWARD]!=1:M0
+  L=D_FORWARD
+  GOTO PICK_UP1
+M0:
+  IF AIM[N_LEFT]!=1:M1
+  LEFT
+  L=D_LEFT
+  GOTO PICK_UP1
+M1:
+  IF AIM[N_BACK]!=1:M2
+  LEFT
+  LEFT
+  L=D_BACK
+  GOTO PICK_UP1
+M2:
+  IF AIM[N_RIGHT]!=1:NOTHING
+  RIGHT
+  L=D_RIGHT
+  GOTO PICK_UP1
+
+%#################################################################
+NOTHING:
+     IF FLAG=0:DEADLOCK
+     IF D_FORWARD=1:OBSTACLE
+     STEP
+     GOTO 0
+OBSTACLE:
+     IF E<12:DEADLOCK
+     IF M<24:DEADLOCK
+     HUNTER=1
+     TIMER=T+200
+     GOTO DEADLOCK1       % IF BOT IS ENOUGH STRONG - FIGHT
+
+DEADLOCK:
+     HUNTER=0
+DEADLOCK1:                % IF BOT IS INSIDE DEADLOCK OR TOO WEAK TO FIGHT
+     IF D_LEFT=1:D1
+     FLAG=1
+     IF D_RIGHT=1:D2
+     IF HUNTER!=1:DEADLOCK2
+     RADAR 6
+     IF X>0:DEADLOCK3
+     LEFT
+     L=X
+     ACT 0
+     IF L>D:DEADLOCK1A
+     LEFT
+     GOTO BASE
+DEADLOCK1A:
+     L=D-1
+     GOTO BASE
+DEADLOCK3:
+     RIGHT
+     ACT 0
+     IF X>D:DEADLOCK3A
+     L=X
+     GOTO BASE
+DEADLOCK3A:
+     L=D-1
+     GOTO BASE
+DEADLOCK2:
+     IF R>500:D3
+     LEFT
+     GOTO 0
+D3:
+     RIGHT
+     STEP
+     GOTO 0
+D2:
+     LEFT
+     STEP
+     GOTO 0
+D1:
+    IF D_RIGHT=1:D4
+    RIGHT
+    FLAG=1
+    GOTO 0
+D4:
+    IF FLAG=1:D5
+    STEP
+    GOTO 0
+D5:
+    RIGHT
+    RIGHT
+    FLAG=0
+    GOTO 0
+
+
+%  ???????????????????????????
+%  Start "IS IT ENEMY?"
+%  ???????????????????????????
+
+ATTACK:
+OBJ:
+OBJ01:
+  IF M<1:AWAY
+  RIGHT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  LEFT
+  ACT 0
+  IF AIM[N]!=3:0
+  IF K=0:0
+  GOTO OBJ01
+
+
+AWAY:
+  ACT RIGHT
+  IF D=1:AWAY1
+  RIGHT
+  GOTO AWAYEND
+AWAY1:
+  ACT BACK
+  IF D=1:AWAY2
+  RIGHT
+  RIGHT
+  GOTO AWAYEND
+AWAY2:
+  LEFT
+  ACT 0
+  IF D<>1:AWAYEND
+  RIGHT
+  STEP
+  GOTO 0
+AWAYEND:
+  STEP
+  GOTO 0
+%  ???????????????????????????
+%  End "IS IT ENEMY?"
+%  ???????????????????????????
+
+
+%¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤
+PICK_UP:
+OBJ3A:
+  L=L-1                   %  GO THERE AND PICK UP USEFUL STUFF
+  STEP
+  IF L>0:OBJ3A
+  GOTO 0
+%¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤
+
+%¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤
+PICK_UP1:
+OBJ3A1:
+  L=L-1                   %  GO THERE AND PICK UP USEFUL STUFF
+  STEP
+  IF L>0:OBJ3A1
+  IF E<12:1
+  TIMER=T+100
+  RADAR 6
+  S1=X*X
+  S2=Y*Y
+  S=S1+S2
+  IF S=0:1
+  IF S<12:ALERT
+1:
+  GOTO 0
+%¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤
+
+BASE:
+TIMER=T+200
+BASE1:
+  L=L-1
+  STEP
+  IF L>0:BASE1
+
+ALERT:
+   ACT 0
+   IF AIM[N]=3:ATTACK
+   LEFT
+   ACT 0
+   IF AIM[N]=3:ATTACK
+   LEFT
+   ACT 0
+   IF AIM[N]=3:ATTACK
+   LEFT
+   ACT 0
+   IF AIM[N]=3:ATTACK
+   LEFT
+   IF TIMER>T:ALERT
+   GOTO 0
+
+END

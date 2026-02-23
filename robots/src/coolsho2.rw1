@@ -1,0 +1,375 @@
+robot "COOL-SHOT pro"
+front eye
+left eye
+right eye
+back gun
+start:
+def obj[11]
+obj[5]=7
+obj[6]=8
+obj[10]=1
+obj[1]=1
+obj[2]=1
+obj[3]=3
+obj[4]=4
+start1:
+act right
+if obj[n]>2 : seer
+goto l11
+L11:
+if d>1 : mover
+goto l1
+l1:
+act left
+if obj[n]>2 : seel
+goto l22
+L22:
+if d>1 : Movel
+goto l2
+l2:
+act front
+if obj[n]>2 : seef
+goto l33
+L33:
+if d=1 : povorot
+step
+goto start111
+%*********next xod
+start111:
+act right
+if obj[n]>2 : seer
+goto l1112
+L1112:
+if d>1 : mover1
+goto l111
+l111:
+act left
+if obj[n]>2 : seel
+goto l1122
+L1122:
+if d>1 : Movel1
+goto l112
+l112:
+act front
+if obj[n]>2 : seef
+goto l1133
+L1133:
+if d=1 : povorot2
+step
+goto start221
+%****************xod 3
+start221:
+act right
+if obj[n]>2 : seer
+goto l2211
+L2211:
+if d>1 : mover3
+goto l221
+L221:
+if r>500 : l222
+act left
+if obj[n]>2 : seel
+goto l2222
+L2222:
+if d>1 : Movel3
+goto l222
+l222:
+act front
+if obj[n]>2 : seef
+goto l2233
+L2233:
+if d=1 : povorot3
+if d>4 : walk
+step
+goto start1
+%******************************
+walk:
+step
+step
+step
+goto start1
+movef:
+step
+goto start111
+mover:
+right
+step
+act right
+if obj[n]>2 : seer
+goto l1
+movel:
+left
+step
+act left
+if obj[n]>2 : seel
+goto start111
+%***********nexrt
+mover1:
+right
+step
+act right
+if obj[n]>2 : seer
+goto l111
+movel1:
+left
+step
+act left
+if obj[n]>2 : seel
+goto start221
+%*******************next
+mover3:
+right
+step
+act right
+if obj[n]>2 : seer
+goto l221
+movel3:
+left
+step
+act left
+if obj[n]>2 : seel
+goto start1
+%**********************************
+seer:
+if obj[n]>6 : vragr
+if n=3 : takeammor
+if m=0 : l11
+if e=13 : blowr
+goto zaradkar
+seel:
+if obj[n]>6 : vragl
+if n=3 : takeammol
+if m=0 : l22
+if e=13 : blowl
+goto zaradkal
+seef:
+if obj[n]>6 : vragf
+if n=3 : takeammo
+if m=0 : l33
+if e=13 : blowf
+goto zaradka
+%********************************
+vragr:
+left
+call vrag
+act right
+if d>1 : vr1 
+act left
+if d>1 : vl1
+right
+if m=0 : uxodr
+act right
+if n=6 : vragr
+goto start1
+vr1:
+right
+step
+act right
+if n=6 : vragr
+right
+if m=0 : start1
+act front
+if n=6 : vragf
+if d=1 : VVV3
+step
+goto vvv3
+VVV3:
+right
+step
+act left
+if obj[n]>6 : vragl
+goto start1
+vragl:
+right
+call vrag
+act right
+if d>1 : vr1
+act left
+if d>1 : vl1
+left
+if m=0 : uxodl
+act left
+if n=6 : vragl
+goto l1
+vl1:
+left
+step
+act left
+if n=6 : vragl
+left
+if m=0 : start1
+act front
+if n=6 : vragf
+if d=1 : vvl3
+step
+goto vvl3
+vvl3:
+left
+step
+act right
+if obj[n]>6 : vragr
+goto start1
+vragf:
+right
+right
+call vrag
+act left
+if d>1 : vl1
+act right
+if d>1 : vr1
+left
+if m=0 : uxodf
+act left
+if n=6 : vragl
+goto start1
+vrag:
+act back
+act back
+act back
+act back
+act back
+ret
+%******************************TAKE AMMO*******************
+takeammor:
+right
+goto takeammo
+takeammol:
+left
+goto takeammo
+takeammo:
+dist=d
+amm1:
+if dist<3 : amm2
+step
+step
+step
+dist=dist-3
+act front
+if obj[n]>6 : vragf
+goto amm1
+amm2:
+if dist=1 : amm3
+step
+goto amm3
+amm3:
+step
+act front
+if obj[n]>2 : seef
+goto start1
+%************************zaradka*******************************
+zaradkal:
+left
+goto zaradka
+zaradkar:
+right
+goto zaradka
+zaradka:
+dist=d
+zar1:
+if dist<3 : zar2
+step
+step
+dist=dist-2
+goto zar1
+zar2:
+if dist=1 : zar3
+step
+goto zar3
+zar3:
+right
+right
+zar4:
+if e>12 : blow2
+act front
+if obj[n]>6 : vragf
+act right
+if obj[n]>6 : vragr
+act left
+if obj[n]>6 : vragl
+left
+act left
+if n<>4 : start1
+right
+goto zar4
+%************************povorot
+povorot:
+left
+left
+step
+goto start111
+povorot2:
+left
+left
+step
+goto start221
+povorot3:
+right
+right
+step
+goto start1
+%**************************************************
+blowr:
+if d<3 : l1
+left
+act back
+right
+goto start1
+blowl:
+if d<3 : l2
+right
+act back
+left
+goto start1
+blowf:
+if d<3 : start1
+right
+right
+act back
+left
+left
+goto start1
+%********************************VRAG TUPOI
+%********************************* UXOD ???*************
+uxodr:
+act front
+if d>1 : MOVEF
+right
+act right
+if d>1 : mover
+act front
+if d>1 : movef
+right
+right
+step
+goto start1
+uxodl:
+act front
+if d>1 : movef
+right
+act right
+if d>1 : mover
+act front
+if d>1 : movef
+right
+right
+step
+goto start1
+uxodf:
+act left
+if d>1 : movel
+act right
+if d>1 : mover
+left
+act left
+if d>1 : movel
+right
+step
+goto start1
+blow2:
+act front
+if d<3 : start1
+step
+step
+act back
+goto start1
+end

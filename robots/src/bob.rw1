@@ -1,0 +1,218 @@
+% My 2nd attempt...
+
+ROBOT "Bob the Robot"
+        COLOR 804040
+        IMAGE 6 6 6 E E 6 6 6
+        IMAGE 6 E E E E E E 6
+        IMAGE 6 E E F F E E 6
+        IMAGE E E F F F F E E
+        IMAGE E E F F F F E E
+        IMAGE 6 E E F F E E 6
+        IMAGE 6 E E E E E E 6
+        IMAGE 6 6 6 E E 6 6 6
+        FRONT EYE
+        LEFT  EYE
+        RIGHT EYE
+        BACK GUN
+
+START:
+DEF ITEM_TYPES[11]
+ITEM_TYPES[0]=0 % nothing
+ITEM_TYPES[1]=0 % hole
+ITEM_TYPES[2]=0 % stone
+ITEM_TYPES[3]=1 % box
+ITEM_TYPES[4]=1 % reactor
+ITEM_TYPES[5]=2 % missile
+ITEM_TYPES[6]=3 % robot
+ITEM_TYPES[10]=1 % outer wall
+
+DEF ITEM_WANTED[11]
+  % 1=want  0=don't care  -1=destroy
+ITEM_WANTED[0]=0 % nothing
+ITEM_WANTED[1]=0 % hole
+ITEM_WANTED[2]=0 % stone
+ITEM_WANTED[3]=1 % box
+ITEM_WANTED[4]=1 % reactor
+ITEM_WANTED[5]=-1 % missile
+ITEM_WANTED[6]=-1 % robot
+ITEM_WANTED[0]=0 % outer wall
+
+MAIN_LOOP:
+
+  if E>12 : LOOK_AROUND
+    ITEM_WANTED[4]=1
+
+  LOOK_AROUND:
+         % Look in each direction.  If a robot or missile is seen in any direction,
+         % attack it.  Otherwise is anything that is required is seen, go fetch.
+         % Otherwise, step forward.
+  ACT LEFT
+  if ITEM_TYPES[N]<2 : L001
+    RIGHT % Robot or missile to the left: turn and shoot
+    GOTO shoot
+  L001:
+  LEFT_N=N
+  LEFT_D=D
+  ACT RIGHT
+  if ITEM_TYPES[N]<2 : L002
+    LEFT % Robot or missile to right: turn and shoot
+    GOTO SHOOT
+  L002:
+  RIGHT_N=N
+  RIGHT_D=D
+        ACT FRONT
+        if ITEM_TYPES[N]<2 : L003
+                RIGHT % Robot or missile ahead: turn and shoot
+                RIGHT
+                GOTO SHOOT
+  L003:
+        FRONT_N=N
+        FRONT_D=D
+  %END LOOK_AROUND
+
+  FIND_USEFUL:
+  F100: % No immediate danger, so look for anythind useful
+  if ITEM_WANTED[FRONT_N]!=1 : F101
+    F100_1:
+    STEP
+    FRONT_D=FRONT_D-1
+    if FRONT_D>1 : F100_1
+    ITEM=FRONT_N
+    GOTO PICKUP
+  F101:
+  if ITEM_WANTED[LEFT_N]!=1 : F102
+    LEFT
+    F101_1:
+    STEP
+    LEFT_D=LEFT_D-1
+    if LEFT_D>1 : F101_1
+    ITEM=LEFT_N
+    GOTO PICKUP
+  F102:
+  if ITEM_WANTED[RIGHT_N]!=1 : F103
+    RIGHT
+    F102_1:
+    STEP
+    RIGHT_D=RIGHT_D-1
+    if RIGHT_D>1 : F102_1
+    ITEM=RIGHT_N
+    GOTO PICKUP
+  F103:
+  %END FIND_USEFUL
+
+  CHOOSE_DIRECTION: % Nothing dangerous or useful found so move on...
+  if FRONT_D>1 : STEP_AHEAD % ready to go
+  if LEFT_D>1 : C200
+    if RIGHT_D>1 : C100
+      RIGHT % left and right directions both blocked
+      RIGHT % so turn around
+      GOTO STEP_AHEAD
+    C100: % left is blocked, but right isn't, so go right
+      RIGHT
+      GOTO STEP_AHEAD
+  C200:
+    if RIGHT_D>1 : C300
+      LEFT % right is blocked, but left isn't, so go left
+      GOTO STEP_AHEAD
+    C300: % left and right both free, so choose randomly
+      if R>500 : C400
+        RIGHT
+        GOTO STEP_AHEAD
+      C400:
+        LEFT
+        GOTO STEP_AHEAD
+  %END CHOOSE_DIRECTION
+
+  STEP_AHEAD:
+  STEP
+  GOTO MAIN_LOOP
+  %END STEP_AHEAD
+
+
+PICKUP:
+  P100:
+        if ITEM!=3 : P200       % If there is a box with missiles then pick it up
+          STEP
+    if m>55 : P101
+      ITEM_WANTED[3]=1
+      GOTO MAIN_LOOP
+    P101:
+      ITEM_WANTED[3]=0
+      GOTO MAIN_LOOP
+        P200:
+        if ITEM!=4 : P300       % If there is a reactor then spin around and recharge until
+    RIGHT           % energy is full or enemy is seen
+    RIGHT
+  P201:
+          if E>12 : P299
+    ACT LEFT
+          if ITEM_TYPES[N]<2 : P202
+            RIGHT
+            GOTO SHOOT
+    P202:
+    ACT RIGHT
+          if ITEM_TYPES[N]<2 : P203
+            LEFT
+            GOTO SHOOT
+  P203:
+    ACT FRONT
+    if ITEM_TYPES[N]<2 : P204
+      LEFT
+      LEFT
+      GOTO SHOOT
+    P204:
+    goto P201
+        P299:
+  ITEM_WANTED[4]=0
+P300:
+GOTO MAIN_LOOP
+%END PICKUP
+
+RANDOM_ACT_OF_VIOLENCE:
+  IF M<10 : MAIN_LOOP %only go mad if have enough missiles
+  say "bambambam"
+  LEFT
+  LEFT  % spin around
+  ACT BACK  % fire!
+  ACT BACK  % fire!
+  ACT BACK  % fire!
+  ACT BACK  % fire!
+  ACT BACK  % fire!
+  RIGHT
+  RIGHT % spin around, pretend it wasn't me, and run away
+GOTO MAIN_LOOP
+%END RANDOM_ACT_OF_VIOLENCE
+
+SHOOT:
+  SHOOT1:
+        if m>4 : SHOOT2
+    ITEM_WANTED[3]=1
+    GOTO MAIN_LOOP % if ammo is low, go find some
+        SHOOT2:
+  ACT BACK              % shoot
+        ACT BACK                % shoot
+        ACT BACK                % shoot
+        ACT BACK                % shoot
+        ACT BACK                % shoot
+        if m>5 : SHOOT3
+    ITEM_WANTED[3]=1
+    GOTO MAIN_LOOP % if ammo is low, go find some
+        SHOOT3: % Track him down, and go for the kill
+        SPY
+        if ITEM_TYPES[n]>1 : SHOOT2
+        RIGHT
+        RIGHT
+        if X==0 : SHOOT4
+          COUNT=X
+          GOTO SHOOT5
+        SHOOT4:
+          COUNT=Y
+        SHOOT5:
+    SHOOT5_1:
+    STEP
+    COUNT=COUNT-1
+    if COUNT>1 : SHOOT5_1
+    GOTO MAIN_LOOP
+%END SHOOT
+
+END

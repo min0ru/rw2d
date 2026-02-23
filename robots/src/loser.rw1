@@ -1,0 +1,169 @@
+ROBOT "Loser"
+
+  COLOR 0000FF
+
+  IMAGE 0 0 0 f f 0 0 0
+  IMAGE 0 0 0 f e 0 0 0
+  IMAGE 0 0 0 e f 0 0 0
+  IMAGE 4 5 7 1 1 0 0 0
+  IMAGE 4 7 5 1 1 0 0 0
+  IMAGE 0 0 0 0 0 0 0 0
+  IMAGE 0 0 0 0 0 0 0 0
+  IMAGE 0 0 0 0 0 0 0 1
+
+  FRONT EYE
+  LEFT GUN
+
+START:
+
+  DEF turnDirection[1]
+  DEF tempVar[1]
+  DEF turnStrategy[1]
+  DEF turnCounter[1]
+
+  turnDirection[0] = 1
+  turnStrategy[0] = 0
+  turnCounter[0] = 2
+
+LOOK_STATE:
+
+  act front
+  
+  if N==6 : FIGHT_STATE
+  if N==3 : MISSILE_STATE
+  if N==4 : REACTOR_STATE
+
+  if D>1 : MOVE_STATE
+
+  goto TURN_STATE
+
+MOVE_STATE:
+
+  % Space is clear ahead, move the number of spaces permitted, capped by
+  % a random value.
+  tempVar[0] = R/100
+  tempVar[0] = tempVar[0]+2
+
+  if tempVar[0]>d : ONLY_MOVE_D
+  goto MOVE_SPACES
+
+  ONLY_MOVE_D:
+    tempVar[0] = d
+
+  if R<950 : MOVE_SPACES
+  turnDirection[0] = -turnDirection[0]
+
+  MOVE_SPACES:
+    if tempVar[0]==1 : TURN_STATE
+    STEP
+    if tempVar[0]==2 : TURN_STATE
+    STEP
+    if tempVar[0]==3 : TURN_STATE
+    STEP
+    if tempVar[0]==4 : TURN_STATE
+    STEP
+    if tempVar[0]==5 : TURN_STATE
+    STEP
+    if tempVar[0]==6 : TURN_STATE
+    STEP
+
+    GOTO LOOK_STATE
+
+
+MISSILE_STATE:
+  tempVar[0] = d+1
+  goto MOVE_SPACES
+
+
+REACTOR_STATE:
+  if E>4 : MOVE_STATE
+  goto ONLY_MOVE_D
+
+
+FIGHT_STATE:
+  if E<3 : FLIGHT_STATE
+  if M==0 : FLIGHT_STATE
+  tempVar[0] = D+1
+  RIGHT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  LEFT
+  if M==0 : LOOK_STATE
+  ACT FRONT
+  if N==6 : FIGHT_STATE
+  goto FOLLOW_LAST_POSITION
+
+
+FOLLOW_LAST_POSITION:
+  if tempVar[0]==1 : TURN_STATE
+  STEP
+  tempVar[0] = tempVar[0] - 1
+  goto FOLLOW_LAST_POSITION
+
+
+FLIGHT_STATE:
+  % This state exists to get the robot out of bad situations
+  SAY "Flight State..."
+  RIGHT
+  ACT FRONT
+  if d>1 : MOVE_STATE
+  RIGHT
+  RIGHT
+  ACT FRONT
+  if d>1 : MOVE_STATE
+  RIGHT
+  goto MOVE_STATE
+
+TURN_STATE:
+
+  if R<900 : MAKE_A_TURN
+  turnStrategy[0] = R/500
+
+  MAKE_A_TURN:
+
+  if turnStrategy[0]==0 : INITIAL_TURN
+  if turnStrategy[0]==1 : THREE_TURNS
+
+  KEEP_TURNING:
+
+    ACT FRONT
+
+    if N==3 : MISSILE_STATE
+    if N==4 : REACTOR_STATE
+
+    if R<950 : LOOK_STATE
+
+    INITIAL_TURN:
+      if turnDirection[0]==1 : TURN_RIGHT
+
+      TURN_LEFT:
+        LEFT
+        goto KEEP_TURNING
+
+      TURN_RIGHT:
+        RIGHT
+        goto KEEP_TURNING
+
+  ALTERNATE_TURNS:
+    turnDirection[0] = -turnDirection[0]
+    goto INITIAL_TURN
+
+
+  THREE_TURNS:
+    turnCounter[0] = turnCounter[0]-1
+    if turnCounter[0]<1 : CHANGE_TURN
+    goto INITIAL_TURN
+
+    CHANGE_TURN:
+      turnDirection[0] = -turnDirection[0]
+      turnCounter[0] = 3
+      goto INITIAL_TURN
+
+END
+

@@ -1,0 +1,72 @@
+Robot "Unit Destroer2"
+color ffffff
+
+image ffffffff
+image ffffffff
+image 11111111
+image 11111111
+image 11111111
+image 44444444
+image 44444444
+image 44444444
+
+Front eye
+left gun
+right gun
+
+start:
+
+step
+step
+step
+
+start2:
+
+act front
+if n=6 :cool1
+if n=1 :cool2
+if n=2 :cool3
+if n=3 :cool4
+if n=4 :cool5
+if n=10 :cool7
+
+goto start
+
+cool1:
+right
+act left
+act left
+act left
+left
+goto start
+cool2:
+left
+goto start
+cool3:
+left
+goto start
+cool4:
+step
+goto start2
+cool5:
+act front
+if d=1 :cool8
+step
+goto cool5
+cool8:
+if e=13 :start
+left
+goto cool8
+cool7:
+left
+goto start
+end
+
+
+
+
+
+
+
+
+

@@ -45,8 +45,19 @@ set_tests_properties(rw1_comp_no_args PROPERTIES
 )
 
 # Compiler output tests: compile each .rw1 source and compare to reference .rw0.
-# Only robots that don't require RW1_STD.RWI can be tested this way.
-foreach(robot follower wsimple)
+# Robots requiring RW1_STD.RWI are included now that the file is in robots/src/.
+# Robots with no source (killer) or compiler crashes (pac, myxomop3) are excluded.
+foreach(robot
+    ammofag1 ammofag2 bersek_1 beta blooder bob btr crystalp
+    demon denni denni2 denni3 devil1 drakon3 drtron04
+    egor egor2 egor3 eye follower f_spider ghost0a giant2
+    harveste ht ht2 htk htkv2 htkv21 igor ik1-001 ironma10
+    kenny2 konstant leopard light2 lighting loser mam monst2 most
+    mover2 myrobot newbie old_n_03 old_n_05 old_n_06 old_n_07
+    proto1 random rbot saratoga slipp05 slug sman2s speeder spider
+    srider surkov2 surkov3 t21 t22 ter thinker tormoz_c
+    varlong1 virus virus1 wsimple yeobot4 yeoda1 zorch
+)
     add_test(NAME compile_${robot}
         COMMAND ${CMAKE_COMMAND}
             -DCOMPILER=$<TARGET_FILE:rw1_comp>

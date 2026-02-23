@@ -1,0 +1,161 @@
+ROBOT "Telo"
+  COLOR 023450
+  FRONT EYE
+  LEFT  EYE
+  RIGHT GUN
+  BACK  EYE
+  image  2  0  0  2  2  0  0  2   % Вот такая картинка
+  image  2  2  2  0  0  2  2  2
+  image  2  2  2  0  0  2  2  2
+  image  2  2  0  2  2  0  2  2
+  image  2  0  0  2  2  0  0  2
+  image  2  0  0  2  2  0  0  2
+  image  2  2  2  2  2  2  2  2
+  image  2  2  2  2  2  2  2  2
+START:
+  def ob[11]
+  def len[4]
+  def telo[4]
+  def canM[11]
+  eneg=E  % Запоминаем уровень нашей энергии
+  Box= 0  %       - ящик    3(надоть забрать)
+  Space=1 %        - пусто   0(проход)
+  Wall= 2 %        - стена   10(Глухо)
+  Power=3 %        - реактор 4(Глухо и взрывоопасно)
+  Stone=4 %        - камень  2(Глухо,но проходимо)
+  Pit=  5 %        - яма     1(Опасно)
+  Animy=6 %и более - враг    6(Враг)
+  Ammo= 7 %        - снаряд  5(Враг)
+  ob[1]=Pit
+  ob[2]=Stone
+  ob[3]=Box
+  ob[4]=Power
+  ob[5]=Ammo
+  ob[6]=Animy
+  ob[10]=Wall
+
+start1:   % Начало Основного цикла
+  ACT 0
+  if ob[N]>=Animy :Is0Animy  %Враг есть top!
+   len[0]=D
+  if eneg>E :WeAreHit        %Нас бьют?
+  if ob[N]=Box :Move0B        %продвигаемся на 1 до ящика
+   telo[0]=ob[N]
+  ACT 3
+  if ob[N]>=Animy :Is3Animy  % Враг слева!
+   len[3]=D
+  if eneg>E :WeAreHit        %Нас бьют?
+  if ob[N]=Box :Box3         %Может двинуться за ним?
+  if telo[0]!=Power :CntNoPower0
+   if E<13 :CntNoPower0
+   if len[0]<4  :CntNoPower0
+    LEFT
+    ACT 1
+    RIGHT
+    RIGHT
+  GOTO START1
+  CntNoPower0:
+  if ob[N]!=Power :CntNoPower3
+   if E<13 :Box3
+   if D<4  :CntNoPower3
+    LEFT
+    LEFT
+    ACT 1
+    RIGHT
+    RIGHT
+  CntNoPower3:
+  if len[0]>1 :Move0_1
+  if R>300 :M1
+   RIGHT
+   GOTO START1
+   M1:
+  if eneg>E :WeAreHit        %Нас бьют?
+  if Len[3]==1 :NoCanMove3
+   LEFT
+   STEP
+   GOTO START1
+  Is2Animy:
+   RIGHT
+   GOTO M2
+  Is3Animy:
+   LEFT
+  Is0Animy:
+   LEFT
+  M2:
+   ACT 1
+   ACT 1
+   ACT 1
+   ACT 1
+   ACT 1
+   If Eneg<=E :M3
+    Eneg=E 
+    GOTO M2
+   M3:
+%   LEFT 
+%   ACT 0
+%   RIGHT
+   Eneg=E
+   SPY
+   if ob[N]>=6 :M2
+   LEFT
+   ACT 0 
+   if D>1 :Move0
+    LEFT
+   GOTO START1
+  Box3:
+   LEFT
+   STEP
+   Eneg=E
+   GOTO START1
+  Move0B:
+   if d<=5 :Move0
+    STEP
+    STEP
+    STEP
+    STEP
+  Move0:
+   STEP
+  GOTO Start1
+  Move0_1:
+  if R>10 :Move0
+   LEFT
+  GOTO Start1
+
+  WeAreHit:
+  ACT 2
+  RIGHT
+  if ob[N]>=Animy :M2 %:Is2Animy
+  ACT 0
+  if ob[N]>=Animy :Is0Animy
+  RIGHT
+  STEP
+  RIGHT
+  RIGHT
+  Eneg=E
+  GOTO Start1
+
+  NoCanMove3:
+  if R>800 :RND_Shoot
+  if R>500 :Turn1
+   RIGHT               %Двойной поворот вправо
+  Turn1:
+   RIGHT               %Поворот вправо
+  GOTO Start1
+
+  RND_Shoot:
+  LEFT
+  IF telo[0]<=Power :Start1
+  j=R/30
+  j=j+10
+  if Eneg>E :WeAreHit
+  if j>M :Start1
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  ACT 1
+  RIGHT 
+  GOTO Start1
+END
+
+

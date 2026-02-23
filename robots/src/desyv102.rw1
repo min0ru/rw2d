@@ -1,0 +1,308 @@
+robot "DesYv1.0Beta2"
+author "Warlock"
+color 000000
+image 0 0 0 F F 0 0 0
+image 0 0 F 0 F F 0 0
+image 0 0 0 0 F F 0 0
+image 0 0 0 F F 0 0 0
+image 0 0 0 F F 0 0 0
+image 0 0 0 0 0 0 0 0
+image 0 0 0 F F 0 0 0
+image 0 0 0 F F 0 0 0
+
+front eye
+left eye
+right eye
+back gun
+
++rw1_std.rwi
+
+main()
+{
+ def obj[11]={0,1,1,500,400,600,700,0,0,1,1}
+ call walk1
+}
+walk1()
+{
+ act front
+ if(obj[N]<D)
+ {
+  step
+  call walk2
+ }
+ else
+ {
+  if(obj[N]>=600) call fire1
+  if(E<13&&obj[N]==400) call reactor
+  if(obj[N]==500) call pat
+ }
+randt:
+ if(R>499) call walk3
+ call walk2
+}
+walk2()
+{
+ act right
+ if(obj[N]<D)
+ {
+w21:
+  right
+  step
+  call walk3
+ }
+ else
+ {
+  if(obj[N]>=600) call fire2
+  if(E<13&&obj[N]==400)
+  {
+   right
+   call reactor
+  }
+  if(obj[N]==500)
+  {
+   right
+   call pat
+  }
+  if(D<2) call nwr
+  goto w21
+ }
+}
+walk3()
+{
+ act left
+ if(obj[N]<D)
+ {
+w31:
+  left
+  step
+  call walk2
+ }
+ else
+ {
+  if(obj[N]>=600) call fire3
+  if(E<13&&obj[N]==400)
+  {
+   left
+   call reactor
+  }
+  if(obj[N]==500)
+  {
+   left
+   call pat
+  }
+ if(D<2) call nwl
+ goto w31
+ }
+}
+
+nwr()
+{
+ act front
+ if(obj[N]>=600) call fire1
+ if(D==1)
+ {
+  act left
+  if(obj[N]<D)
+  {
+   left
+   step
+   call walk2
+  }
+  if(obj[N]>=600) call fire3
+  if(E<13&&obj[N]==400)
+  {
+   left
+   call reactor
+  }
+  if(obj[N]==500)
+  {
+   left
+   call pat
+  }
+  left
+  left
+  step
+  goto randt
+ }
+ step
+ act left
+ if(obj[N]<D)
+ {
+  left
+  step
+  call walk2
+ }
+ call nwl
+}
+
+nwl()
+{
+ act front
+ if(obj[N]>=600) call fire1
+ if(D==1)
+ {
+  act right
+  if(obj[N]<D)
+  {
+   right
+   step
+   call walk3
+  }
+  if(obj[N]>=600) call fire2
+  if(E<13&&obj[N]==400)
+  {
+   right
+   call reactor
+  }
+  if(obj[N]==500)
+  {
+   right
+   call pat
+  }
+  left
+  left
+  step
+  goto randt
+ }
+ step
+ act right
+ if(obj[N]<D)
+ {
+  right
+  step
+  call walk3
+ }
+ call nwr
+}
+
+reactor()
+{
+ if(obj[N]==400&&D==1) call reactoru
+ if(obj[N]>=600) call fire1
+ step
+ act front
+ call reactor
+}
+
+reactord()
+{
+ step
+ step
+ step
+ act back
+ call walk1
+}
+
+reactoru()
+{
+ right
+ right
+ call reactoru1
+}
+
+reactoru1()
+{
+ act right
+ if(obj[N]>=600) call fire2
+ act left
+ if(obj[N]>=600) call fire3
+ act front
+ if(obj[N]>=600) call fire1
+ if(E<13) call reactoru1
+ if(E>12&&D>=3) call reactord
+ call walk1
+}
+
+pat()
+{
+ step
+ act front
+ if(obj[N]>=600) call fire1
+ if(obj[N]==500) call pat
+}
+
+fire1()
+{
+ right
+ right
+ act back
+ act back
+ act back
+ act back
+ call fight1
+}
+
+fire2()
+{
+ left
+ act back
+ act back
+ act back
+ act back
+ call fight1
+}
+fire3()
+{
+ right
+ act back
+ act back
+ act back
+ act back
+ call fight1
+}
+file://fight()
+file://{
+// spy
+// act back
+// act back
+// act back
+// act back
+// call fight1
+file://}
+pobeg_left()
+{
+ act front
+ if(obj[N]<D) call nogy
+ left
+}
+pobeg_right()
+{
+ act front
+ if(obj[N]<D) call nogy
+ call walk1
+}
+nogy()
+{
+ step
+ call walk1
+}
+fight1()
+{
+ act right
+ if(obj[N]<D)
+ {
+  right
+  step
+  if(E<3||M<4) call pobeg_left
+  left
+  act front
+  if(obj[N]>=600) call fire1
+  call walk1
+ }
+ act left
+ if(obj[N]<D)
+ {
+  left
+  step
+  if(E<3||M<4) call pobeg_right
+  right
+  act front
+  if(obj[N]>=600) call fire1
+  call walk1
+ }
+ act back
+ act back
+ act back
+ act back
+ goto fight1
+}

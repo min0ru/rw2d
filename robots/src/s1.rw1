@@ -1,0 +1,193 @@
+robot "Stupid 1"
+
+front eye
+back eye
+left gun
+right eye
+
+
+start:
+def obj[11]
+obj[2]=2
+obj[3]=4
+obj[4]=4
+obj[5]=5
+obj[6]=5
+obj[10]=3
+
+begin:
+	act front
+	if obj[n]=5 : fdanger
+	if n=3 : frun
+	if e=13 : a1
+	if n=4 : frun
+a1:
+	if n<>1 : fgo
+a4:
+	act right
+	if obj[n]=5 : rdanger
+	if n=3 : rrun
+	if e=13 : a2
+	if n=4 : rrun
+a2:
+	if n<>1 : rgo
+a5:
+	act back
+	if obj[n]=5 : bdanger
+	if n=3 : brun
+	if e=13 : a3
+	if n=4 : brun
+a3:
+	if n<>1 : bgo	
+a6:
+	left
+	goto begin
+bgo:
+	if d=1 : a6
+	right
+rgo:
+	if d=1 : a5
+	right
+fgo:
+	if r>700 : randomleft
+	if d=1 : a4
+	aa=n
+	act back
+	if obj[n]>3 : intb
+	act right
+	if obj[n]>3 : look_right
+no:
+	step
+	if aa=0 : fgo
+	goto begin
+look_right:
+	if obj[n]=5 : rdanger
+	if n=3 : rrun
+	if e=13 : no
+	goto rrun
+randomleft:
+	left
+	act front
+	goto fgo
+brun:
+	right
+rrun:
+	right
+frun:
+	i=d
+	call fastmove
+
+	if n=3 : onemore
+
+	if n<>4 : begin
+wait:
+	right
+wait2:
+	act front
+	if obj[n]=5 : fdanger
+	act right
+	if obj[n]=5 : rdanger
+	act back
+	if obj[n]=5 : bdanger
+	if e<13 : wait2
+	goto begin	
+onemore:
+	step
+	goto begin
+intb:
+	if obj[n]=5 : bdanger
+	if n=3 : brun
+	if e=13 : no
+	goto brun
+rdanger:
+	left
+bdanger:
+	left
+fire:
+	act left
+	act left
+	act left
+	act left
+	act left
+	if m=0 : aaaa
+	spy
+	if obj[n]=5 : fire
+	goto begin
+fdanger:
+	right
+	act left
+	act left
+	act left
+	act left
+	act left
+	if m=0 : aaaa
+	spy
+	if obj[n]=5 : fire
+	goto begin
+aaaa:
+	step
+	if n=0 : aaaa
+	goto begin
+
+fastmove:
+% в i содержится расстояние до препятствия
+	if i>8 : a8
+be8:
+	if i>4 : a4be8
+be4:
+	if i>2 : a2be4
+be2:
+	if i>1 : move2
+move1:
+	ret
+
+a8:
+	step
+	step
+	step
+	step
+	step
+	step
+	step
+	step
+	i=i-8
+	goto fastmove
+a4be8:
+	if i>6 : a6be8
+a4be6:
+	if i>5 : move6
+move5:
+	step
+	step
+	step
+	step
+	step
+	ret
+a6be8:
+	if i=7 : move7
+move8:
+	step
+move7:
+	step
+move6:
+	step
+	step
+	step
+move3:
+	step
+move2:
+	step
+	step	
+	ret
+a2be4:
+	if i=3 : move3
+move4:
+	step
+	step
+	step
+	step
+	ret
+	
+	end
+	
+		

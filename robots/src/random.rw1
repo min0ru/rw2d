@@ -1,0 +1,424 @@
+robot "Yeobot mkIV random"               % Hey, nobody's perfect
+
+
+
+color 0000ff
+
+
+
+image f f f 4 4 f f f
+
+image f f f 4 4 f f f
+
+image f f f 4 4 f f f
+
+image 4 4 4 4 4 4 4 4
+
+image 4 4 4 4 4 4 4 4
+
+image f f f 4 4 f f f
+
+image f f f 4 4 f f f
+
+image f f f 4 4 f f f
+
+
+
+front eye
+
+left eye
+
+right gun
+
+back gun
+
+start:
+
+def object[11]
+object[0]=3   % Nothing
+object[3]=5   % Missiles
+object[4]=6   % Reactor
+object[5]=10  % Flying missile
+object[6]=11  % Robot
+dan=0         % Counter for movement
+energy=e
+
+%----------------------------------------------------------------------------------------%
+% Main loop
+
+
+look:
+% Quick check for enemy
+act front
+if object[n]>9: attack
+act left
+if object[n]>9: attackleft
+if energy>e : retaliate              % If we're being shot from behind, shoot back
+                                     % Possibility of being shot from side - address?
+
+act front                            % Check ahead
+if object[n]>9 : attack              % If robot or missile, kill it
+f=n                                  % Register object ahead
+df=d                                 % Register distance to object ahead
+
+act left                             % Check left
+if object[n]>9 : attackleft          % If robot or missile, kill it
+l=n                                  % Register object to left
+dl=d                                 % Register distance to objct to left
+
+if object[l]>object[f]: assessleft % If object to left is more interesting assess it
+
+%----------------------------------------------------------------------------------------%
+% Assess object ahead
+
+assessfront:                         % Else, assess object to front
+
+if object[f]>4 : goody               % If object is a goody, get it
+if object[f]<3 : obstacleahead       % Otherwise, if it's something, it's potentially blocking
+                                     % the way, deal with it.
+steptowards:
+step                                 % Else, it's nothing, move towards it
+
+goto look                            % Re-assess the whole situation
+
+obstacleahead:                       % If there's something in the way
+if df<2 : leftorright                % If it's in the next square, it's in the way
+goto steptowards
+
+leftorright:                         % Choose left or right
+if r<500 : left
+right
+act front
+if object[f]>9 : attack
+f=n
+df=d
+goto assessfront
+
+left:
+left
+act front
+if object[f]>9 : attack
+f=n
+df=d
+goto assessfront
+
+turnleft:                            % First 2 moves around obstacles are to the left
+if dan>1 : turnright                 % Check if still under three left turns
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+act front
+if object[f]>9 : attack
+f=n
+df=d
+goto assessfront                     % Re-assess the situation ahead only
+
+
+turnright:                           % Next 3 moves around obstacles are to the right
+if dan=5 : resetdan                  % Check if between two and five turns
+right                                % Turn right
+dan=dan+1                            % Count another right turn
+act front
+if object[f]>9: attack
+f=n
+df=d
+goto assessfront                     % Re-assess the situation ahead only
+
+
+resetdan:                            % Starts counting turns around obstacles again
+dan=0
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+act front
+f=n
+df=d
+goto assessfront                     % Re-assess situation ahead only
+
+
+attack:                              % Kill the bugger
+
+left                                 % Bring the gun to bear
+
+fireright:                            % Fire right gun
+if m<1 : runawayright                 % If no missiles, leg it
+%if e<5: legit
+act right                             % Fire five rockets
+
+act right
+
+act right
+
+retaliateright:
+
+act right
+
+act right
+
+spy                                  % Check status of last missile
+
+if object[n]>9 : fireright            % If it hit a missile or a robot, fire again
+if object[n]<0 : runawayright        % If no missile was fired, then out of missiles
+energy=e                             % Reset energy levels
+right                                % Sort of give chase
+step
+goto look                            % Else re-assess the situation
+
+fireback:                            % Fire rear gun
+if m<1 : runaway                 % If no missiles, leg it
+%if e<5: legit
+act back                             % Fire five rockets
+
+act back
+
+act back
+
+retaliate:
+
+act back
+
+act back
+
+spy                                  % Check status of last missile
+
+if object[n]>9 : fireback            % If it hit a missile or a robot, fire again
+if object[n]<0 : runaway        % If no missile was fired, then out of missiles
+energy=e                             % Reset energy levels
+left
+left                                 % Sort of give chase
+step
+goto look                            % Else re-assess the situation
+
+runaway:                 % Tactical retreat - leg it
+left
+runawayright:
+step                                 % Hope and pray that there isn't a hole here!!
+step
+left
+step
+say "Missile Hunting"
+energy=e                             % Reset energy levels
+goto getmissilesasap                 % No missiles, get a box as quickly as possible
+
+legit:                               % Same again
+right
+step
+step
+right
+step
+say "Energy Hunting"
+energy=e                             % Reset energy levels
+goto getenergyasap
+
+goody:                               % Picks up goodies
+
+if f=3 : missiles                    % If object to front is a missile, run to it
+
+reactor:                             % Else it must be a reactor...
+Rdist=df                             % ...set distance to it...
+if e=13 : destroyreactor             % ...check if we need energy, if not, kill it...
+
+runtoreactor:                        % ... if we do, run to it...
+
+reactorahead:                        % Run to it
+if Rdist<4 : stepslowertoreactor     % If it's over four steps away, take three steps
+step
+step
+step
+Rdist=Rdist-3
+goto reactorahead                    % Re-assess distance to reactor
+
+stepslowertoreactor:                 % If it's too close, step to it either
+if Rdist<3 : onemoresteptoreactor    % once...
+step                                 % ...or twice
+
+onemoresteptoreactor:
+step
+
+Rdist=1
+
+reachedit:
+if e=13 : destroyreactor             % Once we're there, wait until energy is up to max,
+goto reachedit                       % then destroy it
+
+destroyreactor:                      % Kill reactor, in case bab 'bots in vicinity
+energy=e                             % Set new energy level
+right                                % Turn around
+right
+act front                            % See what's ahead
+if n=1 : hole                        % If it's a hole, see how far away it is
+
+reactorbehind:                       % Now reactor is behind us
+
+if Rdist>2 : blowit                  % If far enough away, shoot
+
+step                                 % Else move further away
+
+Rdist=Rdist+1                        % Now further away
+if n=0 : reactorbehind               % If step succeeded, try again
+goto obstacleahead                   % Else we have an obstacle
+
+blowit:                              % Shoot
+
+act back
+
+goto look                            % Re-assess situation
+
+hole:
+if d<3 : leftorright                 % If hole is too close, treat it as an obstacle
+goto reactorbehind                   % Else, continue
+
+missiles:                            % If missiles ahead, get 'em
+Mdist=df                             % Similar set up to reactor, but needs to actually
+                                     % reach square
+missilesahead:
+if MDist=0 : look
+if Mdist<3 : stepslower
+step
+step
+step
+Mdist=Mdist-3
+goto missilesahead
+
+stepslower:
+if Mdist<2 : onemorestep
+step
+
+onemorestep:
+step
+
+goto look
+
+
+%----------------------------------------------------------------------------------------%
+% Assess object to left
+
+assessleft:                          % Same setup as assessfront, but turns robot to front after
+                                     % assessing, then loops to assessfront siutations
+if object[l]>4 : goodyleft
+goto assessfront
+
+attackleft:
+
+right
+
+goto fireback
+
+goodyleft:
+
+if l=3 : missilesleft
+
+reactorleft:
+left
+df=dl
+goto reactor
+
+missilesleft:
+left
+df=dl
+goto missiles
+
+
+
+%----------------------------------------------------------------------------------------%
+% Missile Hunt loop
+getmissilesasap:
+% Quick look for missiles
+act left
+if n=3 : foundmissilesleft
+
+act front
+if n=3: foundmissiles
+df=d
+
+MHunt_assessfront:                   % Else, assess object to front
+if df<2 : MHunt_leftorright
+MHunt_steptowards:
+step                                 % Else, it's nothing, move towards it
+goto getmissilesasap                 % Re-assess the whole situation
+
+MHunt_leftorright:                   % Choose left or right
+
+MHunt_turnleft:                      % First 2 moves around obstacles are to the left
+if dan>1 : MHunt_turnright           % Check if still under three left turns
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+goto getmissilesasap                 % Re-assess the situation ahead only
+
+
+MHunt_turnright:                     % Next 3 moves around obstacles are to the right
+if dan=5 : MHunt_resetdan            % Check if between two and five turns
+right                                % Turn right
+dan=dan+1                            % Count another right turn
+goto getmissilesasap                 % Re-assess the situation ahead only
+
+
+MHunt_resetdan:                      % Starts counting turns around obstacles again
+dan=0
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+goto getmissilesasap                 % Re-assess situation ahead only
+
+foundmissiles:                       % If missiles found, get them, then return to normal loop
+say "Found missiles"
+df=d
+goto missiles
+
+foundmissilesleft:
+say "Found missiles"
+left
+df=d
+goto missiles
+
+
+%----------------------------------------------------------------------------------------%
+% Reactor Hunt loop
+getenergyasap:
+% Quick look for reactor
+act left
+if n=4 : foundreactorleft
+
+act front
+if n=4: foundreactor
+df=d
+
+RHunt_assessfront:                   % Else, assess object to front
+if df<2 : RHunt_leftorright
+RHunt_steptowards:
+step                                 % Else, it's nothing, move towards it
+goto getenergyasap                   % Re-assess the whole situation
+
+RHunt_leftorright:                   % Choose left or right
+
+RHunt_turnleft:                      % First 2 moves around obstacles are to the left
+if dan>1 : RHunt_turnright           % Check if still under three left turns
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+goto getenergyasap                   % Re-assess the situation ahead only
+
+
+RHunt_turnright:                     % Next 3 moves around obstacles are to the right
+if dan=5 : RHunt_resetdan            % Check if between two and five turns
+right                                % Turn right
+dan=dan+1                            % Count another right turn
+goto getenergyasap                   % Re-assess the situation ahead only
+
+
+RHunt_resetdan:                      % Starts counting turns around obstacles again
+dan=0
+left                                 % Turn left
+dan=dan+1                            % Count another left turn
+goto getenergyasap                   % Re-assess situation ahead only
+
+foundreactor:                        % If reactor found, get them, then return to normal loop
+say "Found reactor"
+df=d
+goto reactor
+
+foundreactorleft:
+say "Found reactor"
+left
+df=d
+goto reactor
+
+
+end
+

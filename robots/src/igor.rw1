@@ -1,0 +1,55 @@
+Robot "IGOR"
+Color 00ff00
+front eye
+back eye
+left gun
+right gun
+start:
+% переменные
+u=0
+at=0
+     sstart:
+      u=u+1
+       act front
+       if n<>6:l1
+       call attac
+       goto sstart
+        l1:
+         if n<>3:l2
+          step
+         goto sstart
+        l2:
+         if d=1:usl
+         goto eend
+         usl:
+          if u>=3:lleft
+          right
+          goto sstart
+          lleft:
+          left
+          goto start
+
+Eend:
+step
+      goto sstart
+% поиск патронов и энергии
+
+% конец поиска
+attac:
+fire:
+right
+if at>=2:endfire
+act left
+act left
+act left
+act left
+act left
+left
+act front
+goto fire
+endfire:
+left
+act front
+if n=6:attac
+ret
+        end

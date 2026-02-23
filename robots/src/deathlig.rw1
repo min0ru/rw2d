@@ -1,0 +1,338 @@
+ROBOT "DEATH LIGHT"
+
+COLOR 000000
+
+image AAA00AAA
+image A000000A
+image AA0000AA
+image 00A00A00
+image AA0000AA
+image A00AA00A
+image A0A00A0A
+image 0AA00AA0
+
+FRONT EYE
+BACK GUN
+RIGHT EYE
+LEFT EYE
+
+START:
+act front
+If n!=6 : k1
+right
+right
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+left
+left
+goto k4
+k1:
+act right
+if n!=6 : k2
+left
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+right
+right
+goto k4
+k2:
+act left
+if n!=6 : k4
+RIGHT
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+left
+left
+GOTO k4
+k4:
+def obj[11]
+obj[3]=14
+obj[4]=12
+obj[5]=4
+obj[6]=4
+GOTO START1
+ST_L:
+left
+GOTO st
+ST_R:
+right
+ST:
+step
+GOTO VIRAZ2
+St_r1:
+right
+GOTO st1
+St_l1:
+left
+St1:
+step
+START1:
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+Ri=D
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+If R>500 : t2
+Li=D
+ACT FRONT
+If D>3 : FAST_S
+If D!=1 : ST1
+If Li>1 : st_l1
+If Ri>1 : st_r1
+ROTATE:
+If R<45 : Dem
+t1:
+right
+right
+GOTO START1
+ST_R2:
+right
+step
+GOTO VIRAZ
+ST_L2:
+left
+step
+VIRAZ:
+If R>800 : START1
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+Ri=D
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+t2:
+If D>1 : ST_L
+If Ri>1 : ST_R
+ACT FRONT
+If D>3 : FAST_S
+If D!=1 : St1
+GOTO ROTATE
+VIRAZ2:
+If R>800 : START1
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+Ri=D
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+If Ri>1 : ST_R2
+If D>1 : ST_L2
+ACT FRONT
+If D>3 : FAST_S
+If D!=1 : st1
+GOTO ROTATE
+FAST_S:
+If R>700 : st
+step
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT LEFT
+If obj[N]>=E : OBJ_L
+ACT RIGHT
+If obj[N]>=E : OBJ_R
+step
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT LEFT
+If obj[N]>=E : OBJ_L
+ACT RIGHT
+If obj[N]>=E : OBJ_R
+step
+GOTO START1
+OBJ_L:
+left
+GOTO OBJ_F
+OBJ_R:
+right
+OBJ_F:
+Dist=D
+If obj[N]=12 : REAC_F
+AMMO:
+Dist=D
+a4:
+If Dist<3 : SLOW
+step
+step
+step
+Dist=Dist-3
+ACT FRONT
+If obj[N]=4 : FIRE
+GOTO a4
+SLOW:
+If Dist=0 : START1
+step
+Dist=Dist-1
+GOTO SLOW
+Reac_F:
+Dist=D
+i3:
+If Dist<=3 : i4
+Step
+Step
+Step
+ACT FRONT
+If obj[N]=4 : Fire
+Dist=Dist-3
+GOTO i3
+i4:
+If Dist=1 : i6
+step
+Dist=Dist-1
+GOTO i4
+i6:
+Right
+Right
+i5:
+If E=13 : SPECIAL
+ACT FRONT
+If obj[N]=4 : Fire
+ACT LEFT
+If obj[N]=4 : Fire_l
+ACT RIGHT
+If obj[N]=4 : Fire_r
+GOTO i5
+SPECIAL:
+If R>500 : PRILIPALO
+GOTO TRY_TO_DESTROY
+PRILIPALO:
+If M<35 : TRY_TO_DESTROY
+PR:
+If E<13 : START1
+If T>5000 : START1
+ACT LEFT
+If obj[N]=4 : FIRE_L
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+ACT FRONT
+If obj[N]=4 : FIRE
+GOTO PR
+TRY_TO_DESTROY:
+If M<10 : START1
+ACT FRONT
+If D>3 : DESTROY
+GOTO START1
+DESTROY:
+step
+step
+step
+ACT BACK
+left
+left
+GOTO START1
+R_B:
+right
+right
+step
+GOTO START1
+R_L:
+left
+step
+GOTO START1
+R_R:
+right
+step
+GOTO START1
+FIRE_R:
+If M=0 : R_B
+left
+a1:
+act back
+act back
+act back
+act back
+act back
+left
+step
+If M=0 : START1
+right
+right
+right
+right
+right
+right
+ACT FRONT
+ACT FRONT
+step
+ACT RIGHT
+left
+If obj[N]=4 : a1
+right
+right
+GOTO START1
+FIRE_L:
+If m=0 : R_B
+right
+a2:
+act back
+act back
+act back
+act back
+act back
+right
+step
+If M=0 : START1
+right
+right
+right
+right
+right
+right
+ACT FRONT
+ACT FRONT
+step
+ACT LEFT
+right
+If obj[N]=4 : a2
+right
+right
+GOTO START1
+FIRE:
+If m=0 : R_R
+right
+right
+a3:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+If m=0 : R_R
+spy
+If obj[N]=4 : a3
+right
+right
+GOTO START1
+Dem:
+If M<10 : T1
+ACT FRONT
+If obj[N]=12 : t1
+If N=1 : t1
+right
+right
+act back
+act back
+act back
+act back
+act back
+right
+right
+GOTO START1
+END
+

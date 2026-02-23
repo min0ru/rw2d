@@ -1,0 +1,156 @@
+ROBOT "Proto1"
+
+ COLOR 000000
+
+ image 0 0 0 0 0 0 0 0
+ image 0 0 7 0 0 0 0 0
+ image 0 7 7 7 4 0 0 0
+ image 7 7 7 7 7 7 7 0
+ image 7 7 7 7 7 7 7 0
+ image 7 7 7 7 0 0 0 0
+ image 7 7 7 0 0 0 0 0
+ image 0 0 0 0 0 0 0 0
+
+
+ FRONT EYE
+ LEFT GUN
+ RIGHT EYE
+ BACK GUN
+
+ START:
+   ACT FRONT
+   if N!=6 :L0 %if enemy in front shoot
+    RIGHT
+    call SHOOT
+    goto START
+   L0:
+   if N<3 :L2
+   if N!=3 :L1 %if missile box get it
+    DIS=D
+    call MOVE_FAST
+    goto START
+   L1:
+   if N!=4 :L2 % if reactor
+     if E=13 :L3 % if energy<13 refill
+       DIS=D-1
+       call MOVE_FAST
+       call REACTOR_FILL
+       goto START
+     L3: %destroy
+      if D<3 :L2
+        RIGHT
+        ACT LEFT
+        LEFT
+        goto START
+   L2:
+
+   %check to the right
+   F=D
+   ACT RIGHT
+   if N!=6 :R0 % enemy, back shoot
+     LEFT
+     call BACK_SHOOT
+     RIGHT
+     RIGHT
+     goto START
+   R0:
+   if N<3 :R2
+   if N!=3 :R1   % missiles, get them
+     RIGHT
+     DIS=D
+     call MOVE_FAST
+     goto START
+   R1:
+   if N!=4 :R2   %reactor, if E<13 refill
+     if E=13 :R2 % no shooting this time
+       RIGHT
+       DIS=D-1
+       call MOVE_FAST
+       call REACTOR_FILL
+       goto START
+   R2:
+   DD=D+F
+   if DD>2 :R3
+     LEFT
+     goto START
+   R3:
+     if F>1 :R4
+       if R>700 :R44
+        LEFT
+        goto START
+       R44:
+       RIGHT
+       STEP
+       goto START
+   R4:
+     if R>820 :R5
+       STEP
+       goto START
+   R5:
+     RIGHT
+     goto START
+
+
+SHOOT:
+ SHOOT_START:
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  SPYY:
+  SPY
+  if N==6 :SHOOT_START
+  if N==0 :SPYY
+  RET
+
+BACK_SHOOT:
+ say "back shoot"
+ BS_START:
+  ACT BACK
+  print m
+  ACT BACK
+  print m
+  ACT BACK
+  print m
+  ACT BACK
+  print m
+  ACT BACK
+  print m
+  ACT BACK
+  BS_S:
+  SPY
+  if N==6 :BS_START
+  if N==0 :BS_S
+  BS0:
+  RET
+
+MOVE_FAST:
+ %in register DIS is the distance to be covered
+ %doesn't look for obstacles, just for enemies
+ MFSTART:
+   ACT FRONT
+   if N!=6 :MF0
+    call SHOOT
+   MF0:
+     STEP
+     DIS=DIS-1
+     if DIS>0 :MFSTART
+  RET
+
+REACTOR_FILL:
+  RIGHT
+  RIGHT
+  RFS:
+  if E=13 :RFRET
+  ACT FRONT
+  if N!=6 :RF0
+    RIGHT
+    call SHOOT
+  RF0:
+  RIGHT
+  GOTO RFS
+  RFRET:
+  RET
+
+
+END

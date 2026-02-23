@@ -1,0 +1,187 @@
+% VIRuS by Professor A. VIRuS
+
+  ROBOT "VIRuS"
+
+  COLOR FFFFFF
+
+  FRONT EYE
+  LEFT  EYE
+  RIGHT GUN
+  BACK EYE
+
+START:
+
+
+	def object[11]
+	object[0]=1
+	object[3]=1
+	object[1]=2
+	object[2]=2
+	object[4]=2
+	object[10]=2
+	object[5]=3
+	object[6]=3
+
+
+		begin:
+
+
+	seefront:
+ACT FRONT
+IF object[N]!=3 : seeleft
+LEFT
+goto attak
+
+	seeleft:
+ACT LEFT
+IF object[N]!=3 : seeback
+LEFT
+LEFT
+goto attak
+
+	seeback:
+ACT BACK
+IF object[N]!=3 : lookatright
+RIGHT
+goto attak
+
+	lookatright:
+RIGHT
+ACT FRONT
+IF object[N]!=3 : findsome
+LEFT
+goto attak
+
+	
+	findsome:
+
+ACT FRONT
+IF N=3 : getammo
+ACT LEFT
+IF N=3 : getammoL
+ACT BACK
+IF N=3 : getammoB
+
+goto findsomenrg
+
+getammoB:
+LEFT
+getammoL:
+LEFT
+getammo:
+STEP
+ACT FRONT
+IF N=3 : getammo
+goto begin
+
+findsomenrg:
+IF E=13 : nothing_good
+
+ACT FRONT
+IF N=4 : getnrg
+ACT LEFT
+IF N=4 : getnrgL
+ACT BACK
+IF N=4 : getnrgB
+
+goto nothing_good
+
+getnrgB:
+LEFT
+getnrgL:
+LEFT
+getnrg:
+STEP
+ACT FRONT
+IF D=1 : charge
+goto getnrg
+
+charge:
+LEFT
+goto seefront
+
+
+	nothing_good:
+
+IF R<500 : lookforsomegood
+RIGHT
+
+lookforsomegood:
+ACT FRONT
+IF object[N]=3 : prepare_attakF
+IF D>1 : aheadF
+
+ACT LEFT
+IF object[N]=3 : prepare_attakL
+IF D>1 : aheadL
+
+ACT BACK
+IF object[N]=3 : prepare_attakB
+IF D>1 : aheadB
+
+	goto begin
+
+
+	%subprograms:
+
+
+	attak:
+if M<K : try_to_run
+
+call fire
+call fire
+
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+SPY
+IF N<5 : begin
+
+goto attak
+
+
+	try_to_run:
+ACT FRONT
+IF object[N]>1 : twiceturn
+STEP
+goto begin
+twiceturn:
+RIGHT
+RIGHT
+ACT FRONT
+IF object[N]>1 : begin
+STEP
+goto begin
+
+
+	fire:
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+SPY
+IF N<5 : begin
+ret
+
+
+prepare_attakL:
+LEFT
+prepare_attakF:
+LEFT
+goto attak
+prepare_attakB:
+RIGHT
+goto attak
+
+
+aheadB:
+LEFT
+aheadL:
+LEFT
+aheadF:
+step
+goto begin
+
+
+END

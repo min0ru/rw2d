@@ -1,0 +1,145 @@
+% improvements over Oberon#1
+% faster movement
+% higher fire rate
+% faster turning routine
+robot "Oberon#3"
+
+color 292929
+image 00000000
+image 80808080
+image 88888888
+image 78787878
+image 77777777
+image 7f7f7f7f
+image f00ff00f
+image f00ff00f
+
+FRONT EYE
+LEFT GUN
+right eye
+back eye
+
+START:
+       DEF S[11]
+     S[3]=2
+     S[4]=2
+     S[5]=3
+     S[6]=3
+     eng=e
+turn:
+     act right
+     if s[n]>=2:turnright
+     if d!=1:turnright
+
+turnl:
+        left
+        goto s2
+ENGY:
+	IF E<13:RESET
+      if e==13:Deset
+DESET:
+	S[4]=0
+	GOTO S2
+RESET:
+	S[4]=2
+	GOTO S2
+run:
+	step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    if e<13:recharge
+    if r<250:turnl
+    right
+    right
+    step
+    goto s1
+
+recharge:
+         eng=e
+         if e>12:s1
+           left
+         act front
+         if s[n]==3:tl
+         goto recharge
+retreat:
+        right
+	eng=e
+        act front
+        if s[n]==3:tl
+        right
+        act front
+        if s[n]==3:tl
+        goto s2
+trot:
+     step
+     step
+     step 
+     goto s2
+turnright:
+          right
+          goto s2
+walk2:
+	if n==4:run
+     if d>=3:trot
+     step
+     goto s2
+tl2:
+    right
+tl:
+   right
+shoot:
+      act left
+      act left
+      act left
+      act left
+      act left
+      if m<=3:retreat
+tenshot:
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        if m<=30:lookleft
+        goto shoot
+lookleft:
+        left
+        act front
+        if s[n]>=2:tl
+	goto s1
+tral:
+	left
+	goto shoot
+walk:
+	act back
+	if s[n]==3:tral
+     	step
+s1:
+	act right
+     	if s[n]>=2:turnright
+	left
+	act front
+	if s[n]>=2:s2
+	right
+s2:
+	ACT FRONT
+	if s[n]==3:tl
+	if r<=350:ENGY
+      if s[n]==2:walk2
+	if e<eng:retreat
+	if d==1:turn
+      if r<100:turn
+      if d!=1:walk
+END
+

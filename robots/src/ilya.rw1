@@ -1,0 +1,99 @@
+  robot "Robokiller 1.0"
+  color  ff0000
+  image  40044004
+  image  40004004
+  image  40004004
+  image  40040004
+  image  40040004
+  image  40004004
+  image  40004004
+  image  40044004
+   front eye
+   back eye
+   left gun
+   right eye
+
+  Start:
+  L1:
+  act front
+  If N!=6 : L2
+  right
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  left
+  goto start
+  L2:
+  act right
+  If N!=6 : L3
+  right
+  right
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  left
+  goto start
+  L3:
+  act back
+  if N!=6: L4
+  left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  left
+  goto start
+  L4:
+  act front
+  If N!=3 : L5
+  step
+  goto start
+  L5:
+  act right
+  If N!=3 : L6
+  right
+  step
+  goto start
+  L6:
+  act back
+  if N!=3: L8
+  left
+  left
+  step
+  goto start
+  L8:
+  act front
+  If D==1: L9
+  step
+  goto start
+  L9:
+  i=R%2 %
+  IF i==1 : L_LEFT
+  RIGHT %
+  GOTO L_END
+  L_LEFT:
+  LEFT  %
+  L_END:
+  goto start
+  end
+

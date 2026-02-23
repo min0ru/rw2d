@@ -1,0 +1,125 @@
+ROBOT "TERRORIST"
+
+COLOR 000000
+
+FRONT EYE
+RIGHT GUN
+
+image 0 0 0 0 0 0 0 0
+image 0 9 0 0 0 0 9 0
+image 0 9 8 0 0 8 9 0
+image 0 0 0 9 9 0 0 0
+image 0 0 0 9 9 0 0 0
+image 0 9 8 0 0 8 9 0
+image 0 9 0 0 0 0 9 0
+image 0 0 0 0 0 0 0 0
+
+START:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+START1:
+ ACT 0
+ If obj[N]>5 : Fight
+L1:
+ If obj[N]!=1 : l2
+StepForward:
+ STEP
+ If E<ENG : Danger
+ GOTO START1
+L2:
+ If obj[N]!=2 : l3
+ STEP
+ If E>12 : ReoCh
+ GOTO START1
+L3:
+ If E<ENG : Danger
+ If R<150 : Choice
+
+ If D==1 : l4
+ STEP
+ GOTO START1
+L4:
+ If R<35 : Demolish
+
+Choice:
+ If R>400 : Ch1
+ Left
+GOTO START1
+Ch1:
+ Right
+ GOTO START1
+ReoCh:
+ If R>400 : Ch1
+ Right
+ GOTO START1
+Demolish:
+ If M<15 : Choice
+  Ks=K
+  RIGHT
+  ACT LEFT
+  If Ks<2 : DestDone
+  ACT LEFT
+  If Ks<3 : DestDone
+  ACT LEFT
+  If Ks<4 : DestDone
+  ACT LEFT
+  If Ks<5 : DestDone
+  ACT LEFT
+  DestDone:
+  Left
+  GOTO START1
+Fight:
+  If M<1 : Run
+  LEFT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  ACT RIGHT
+  RIGHT
+  SPY
+  If obj[N]>5 : Fight
+  GOTO START1
+Run:
+  LEFT
+  ACT 0
+  If obj[N]<5 : YesGo
+  If obj[N]>5 : NoGo
+YesGo:
+  If obj[N]!=4 : L8
+
+L8:
+  If D==1 : StepForward
+  GOTO START1
+NoGo:
+  Right
+  Right
+  ACT 0
+  If obj[N]<5 : YesGo
+  If obj[N]>5 : NoGo
+GOTO START1
+Danger:
+  Right
+  If obj[N]>5 : Fight
+  Goto D1
+D1:
+  Right
+  If obj[N]>5 : Fight
+  Goto D2
+D2:
+  Right
+  If obj[N]>5 : Fight
+  Right
+  GOTO START1
+END
+

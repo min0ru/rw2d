@@ -1,0 +1,121 @@
+robot "?"
+
+color 00ff00
+
+image 0 0 f f 0 0 f f
+image 0 0 f f 0 0 f f
+image f f 0 0 f f 0 0
+image f f 0 0 f f 0 0
+image 0 0 f f 0 0 f f
+image 0 0 f f 0 0 f f
+image f f 0 0 f f 0 0
+image f f 0 0 f f 0 0
+
+front eye
+left gun
+right eye
+back eye
+
+start:
+
+def object[11]
+object[0]=2                    % Nothing
+object[1]=0                    % Hole
+object[2]=1                    % Stone
+object[3]=7                    % Missiles
+object[4]=6                    % Reactor
+object[5]=10                   % Flying missile
+object[6]=11                   % Robot
+object[10]=1                   % Outer Wall
+
+def mindist[11]
+mindist[0]=0                    % Nothing
+mindist[1]=1                    % Hole
+mindist[2]=1                    % Stone
+mindist[3]=0                    % Missiles
+mindist[4]=1                    % Reactor
+mindist[5]=1                    % Flying missile
+mindist[6]=1                    % Robot
+mindist[10]=1                   % Outer Wall
+
+goto main
+
+% Quick check for enemy
+
+quickcheck:
+act front
+if object[n]>9 : attackfront
+
+act right
+if object[n]>9 : attackright
+
+act back
+if object[n]>9 : attackback
+ret
+
+% Attack %
+attackback:
+right                              % Bring gun to bear
+
+attackright:
+right
+
+attackfront:
+right
+
+fire:
+if m==0 : runaway
+act left                           % Fire 8 rockets
+act left
+act left
+act left
+act left
+act left
+act left
+act left
+
+check:
+spy                                % Check status of last missile
+if object[n]>9 : fire              % If it hit something, fire back
+if n==0 : check                    % If it still hasn't hit anything, check again
+left                               % Chase
+step
+ret
+
+runaway:
+% Check ahead and move if OK to
+step
+ret
+
+%----Main Loop----%
+main:
+call quickcheck
+
+look:
+say "Looking right"
+act right
+if n==3 : turnright
+
+lookfront:
+
+say "Looking forward"
+act front
+if d>mindist[n] : stepforward
+if r<500 : turnleft
+
+turnright:
+say "Turning right"
+right
+goto main
+
+turnleft:
+say "Turning left"
+left
+goto main
+
+stepforward:
+say "N<D stepping forward"
+step
+goto main
+
+end

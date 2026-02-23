@@ -1,0 +1,100 @@
+    ROBOT "Doctor Evil"
+      COLOR 0000FF
+ IMAGE F F F F F F F F
+ IMAGE F F F 4 4 F F F
+ IMAGE F F F 4 4 F F F
+ IMAGE F 4 4 4 4 4 4 F
+ IMAGE F 4 4 4 4 4 4 F
+ IMAGE F F F 4 4 F F F
+ IMAGE F F F 4 4 F F F
+ IMAGE F F F F F F F F
+     FRONT EYE
+     LEFT  GUN
+START:
+ DEF obj[7]
+ obj[5]=5
+ obj[6]=5
+BEGIN:
+     ACT FRONT             % Смотрим
+     if obj[N]!=5 : POINT1     % если робот или снаряд, то
+        RIGHT
+        ACT LEFT           % стреляем
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        LEFT
+     GOTO BEGIN
+POINT1:
+      energy=E
+      if N!=4 : POINT2     % Если реактор, то
+        if E<13 : VAR2
+        GOTO VAR1
+   VAR1:
+      if D<=4 : VAR2
+        if M<15 : POINT3
+        RIGHT
+        ACT LEFT          % разрушаем реактор,
+        LEFT
+        GOTO BEGIN
+   VAR2:
+      if D==1 : POINT4
+        STEP              % или идем заражаться
+        if energy>E : ENERG
+        GOTO BEGIN
+POINT2:
+      if N!=3 : POINT3    % Если потроны, то
+        STEP              % шагаем
+        GOTO BEGIN
+POINT3:                   % Если препятствие, то
+      if D==1 : POINT4    % измеряем растаяние,
+        STEP              % шагаем
+        if energy>E : ENERG
+        GOTO BEGIN
+POINT4:
+        energy=E
+        i=R%2           % Поворачиваем по рандом, 0 или 1?
+      if i==1 : VAR3
+        RIGHT           % если 0, то направо
+        GOTO BEGIN
+      VAR3:
+        LEFT            % если 1, то налево
+        GOTO BEGIN
+      ENERG:
+        RIGHT
+        RIGHT
+        ACT FRONT             % Снова смотрим
+        if obj[N]!=5 : BEGIN  % Если робот или снаряд, то
+        RIGHT
+        ACT LEFT              % стреляем
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT         % очень много стреляем :)
+        LEFT
+    if M>3 : BEGIN
+        RIGHT
+        ACT LEFT         % опять стреляем
+        ACT LEFT
+        STEP             % и уходим с линии огня
+        RIGHT
+        STEP
+        LEFT
+    GOTO BEGIN
+ GOTO BEGIN
+ END
+
+

@@ -1,0 +1,189 @@
+ROBOT "Drakon 3"
+
+  COLOR 00FF00
+
+  FRONT EYE
+  RIGHT EYE
+  BACK  EYE
+  LEFT  GUN
+
+START:
+
+  wrag=-6
+
+  def obj[11]
+  obj[1]=-1
+  obj[2]=-2
+  obj[3]=14
+  obj[4]=11
+  obj[5]=wrag
+  obj[6]=wrag
+  obj[10]=-10
+
+
+Poisk_1:
+
+   act 1
+   if obj[N]==wrag : BD1_1
+   if obj[N]>=E : Pod_Sn_Re1_1
+   act 2
+   if obj[N]==wrag : BD1_2
+   if obj[N]>=E : Pod_Sn_Re1_2
+   act 0
+   if obj[N]==wrag : BD1_0
+   if obj[N]>=E : Pod_Sn_Re1_0
+   if D==1 : povorot
+%   if R<100 : povorot    % Проба !!!!!!!!!!!!!
+   step
+   goto Poisk_1
+
+
+BD1_1:
+   right
+BD1_0:
+   right
+   Dist=D
+BD1_00:
+   if M==0 : L_BD1_1
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   spy
+   if obj[N]==wrag : BD1_00
+   goto Pres
+
+
+BD1_2:
+   left
+   Dist=D
+   if M==0 : L_BD1_1
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   act 3
+   spy
+   if obj[N]==wrag : BD1_00
+   goto Pres
+
+
+L_BD1_1:
+   act 0
+   if D==1 : L_BD1
+   step
+   goto Poisk_1
+L_BD1:
+   right
+   right
+   step
+   goto Poisk_1
+
+Pres:
+   left
+   if Dist==1 : st1
+   if Dist==2 : st2
+   if Dist==3 : st3
+   if Dist==4 : st4
+
+   if Dist>8 : M4
+   if Dist>6 : M5
+   if Dist>5 : st6
+   goto st5
+M5:
+   if Dist>7 : st8
+   goto st7
+M4:
+   if Dist>10 : M8
+   if Dist>9 : st10
+   goto st9
+M8:
+   if Dist>11 : Poisk_1
+
+
+   step
+st10:
+   step
+st9:
+   step
+st8:
+   step
+st7:
+   step
+st6:
+   step
+st5:
+   step
+st4:
+   step
+st3:
+   step
+st2:
+   step
+st1:
+   step
+
+   act 1
+   if obj[N]==wrag : BD1_1
+   act 3
+   spy
+   if obj[N]==wrag : BD1_00
+   goto Poisk_1
+
+
+
+
+Pod_Sn_Re1_2:
+   right
+Pod_Sn_Re1_1:
+   right
+Pod_Sn_Re1_0:
+   if N==4 : Zar1_0
+
+Pod_Sn1_0:
+   act 1
+   if obj[N]==wrag : BD1_1
+   act 2
+   if obj[N]==wrag : BD1_2
+   act 0
+   if obj[N]==wrag : BD1_0
+   step
+   if D==1 : Poisk_1
+   goto Pod_Sn1_0
+
+Zar1_0:
+   act 1
+   if obj[N]==wrag : BD1_1
+   act 2
+   if obj[N]==wrag : BD1_2
+   act 0
+   if obj[N]==wrag : BD1_0
+   if D==1 : Zar
+   step
+   goto Zar1_0
+Zar:
+   right
+Zar2:
+   act 1
+   if obj[N]==wrag : BD1_1
+   act 2
+   if obj[N]==wrag : BD1_2
+   act 0
+   if obj[N]==wrag : BD1_0
+   if E<13 : Zar2
+   goto Poisk_1
+
+Povorot:
+   if R>500 : L_left
+   right
+   goto Poisk_1
+L_left:
+   left
+   goto Poisk_1
+
+END

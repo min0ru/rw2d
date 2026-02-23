@@ -1,0 +1,168 @@
+ROBOT "Tormoz v2.2"
+
+  COLOR 000000
+  image e444444e
+  image 444ff444
+  image 44f44f44
+  image 444f4444
+  image 4444f444
+  image 44f44f44
+  image 444ff444
+  image 44444444
+  FRONT EYE
+  BACK  eye
+  RIGHT gun
+  LEFT  eye
+START:
+      ACT back
+      if n!=6 : norobotback
+      call robotback
+      goto stepgo
+norobotback:
+      if n==3 : ammoback
+      if m>39: newstart
+      ACT left
+      if n!=6 : norobotleft
+      call robotleft
+      goto stepgo
+norobotleft:
+      if n==3 : ammoleft
+      if n==4 : reaktorleft
+stepgo:
+       act front
+       if n!=6 : norobotfront
+       call robotfront
+norobotfront:
+       if n==3 : ammofront
+       if n==4 : reaktorfront
+full:
+       if D==1 : newway
+       STEP
+       goto start
+
+ammofront:
+       step
+       goto stepgo
+
+ammoleft:
+       left
+       goto stepgo
+
+ammoback:
+        left
+        left
+        goto stepgo
+
+reaktorfront:
+       if e<=11 : ammofront
+       goto full
+
+reaktorleft:
+       left
+       goto reaktorfront
+
+newway:
+      if r>495 : turnright
+      LEFT
+      goto start
+
+turnright:
+       right
+       goto stepgo
+
+fourstepgo:
+           call fourstep
+           goto start
+toostepgo:
+          call toostep
+          goto start
+threestepgo:
+          call threestep
+          goto start
+
+robotback:
+           right
+           call killrobot
+           right
+           ret
+robotfront:
+           left
+           call killrobot
+           right
+           ret
+robotleft:
+           left
+           left
+           call killrobot
+           right
+           ret
+toostep:
+        STEP
+        STEP
+        ret
+
+threestep:
+        STEP
+        STEP
+        STEP
+        ret
+
+fourstep:
+        STEP
+        STEP
+        STEP
+        STEP
+        ret
+
+onestep:
+        STEP
+        ret
+
+killrobot:
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ACT right
+        ret
+newstart:
+      ACT back
+      if n!=6 : norobotbacknew
+      call robotback
+      goto stepgonew
+norobotbacknew:
+      ACT left
+      if n!=6 : norobotleftnew
+      call robotleft
+      goto stepgonew
+norobotleftnew:
+stepgonew:
+       act front
+       if n!=6 : norobotfrontnew
+       call robotfront
+norobotfrontnew:
+       if n==3 : ammofrontnew
+       if D==1 : newwaynew
+       STEP
+       goto newstart
+newwaynew:
+      if r>495 : turnrightnew
+      LEFT
+      goto newstart
+ammofrontnew:
+       step
+       act front
+       goto norobotfrontnew
+turnrightnew:
+       right
+       goto stepgonew
+END

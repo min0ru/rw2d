@@ -1,0 +1,222 @@
+ROBOT "MJ 3E a 02"
+  COLOR 000000
+  FRONT EYE
+  RIGHT EYE
+  LEFT  GUN
+  BACK EYE
+  image  0  0  B  B  B  B  0  0
+  image  0  B  0  0  0  0  B  0
+  image  B  0  0  B  B  0  0  B
+  image  B  0  B  0  0  B  0  B
+  image  B  0  B  0  B  0  0  B
+  image  B  0  0  B  0  0  B  0
+  image  0  B  0  0  B  B  0  0
+  image  0  0  B  0  0  0  0  0  
+START:
+  def object[11]
+  def R_O[11]
+  eneg=E
+  object[0]=3
+  object[1]=0
+  object[2]=1
+  object[3]=5
+  object[4]=4
+  object[10]=2
+  object[5]=6
+  object[6]=7
+  R_O[0]=0
+  R_O[1]=1
+  R_O[2]=1
+  R_O[3]=0
+  R_O[4]=1
+  R_O[5]=1
+  R_O[6]=1
+  R_O[10]=1
+  povorot=80
+start1:
+  ACT FRONT   
+  if object[N]<6 : L1 
+L0:
+  RIGHT
+L00:
+  dist=D
+shoot:
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  IF M<2 : uhod
+  if eneg>E : last_stand
+  SPY
+  if object[N]>=6 : shoot
+  LEFT
+  if m<5 : start1
+  act front
+  if object[N]>=6 : L0
+  if dist<3 : pr2
+pr1:
+  STEP
+  STEP
+  STEP
+  dist=dist-3
+  if dist>=3 : pr1
+pr2:
+  if dist==0 : pr3
+  STEP
+  if dist==1 : pr3
+  step
+pr3:
+  ACT RIGHT
+  LEFT
+  if object[N]<6 : start1  
+  LEFT
+  goto L00
+L1:
+  if eneg>E : what
+  eneg=E
+  if N!=3 : L3
+L5:
+  STEP
+  goto start1
+L3:
+   if N!=4 : walk
+   if E<13 : reactor
+   if D<4 : walk
+   if M<35 : walk
+blow:
+   RIGHT
+   ACT LEFT
+   LEFT
+   GOTO start1
+L6:
+  LEFT
+  eneg=E
+  goto start1
+reactor:
+  if D!=1 : L5
+L7:
+  eneg=E
+  RIGHT
+  ACT FRONT
+  if object[N]>=6 : start1
+  if E == 13 : start1
+  if eneg<=E : L7
+  goto what
+walk:
+  if D==1 : L4
+  STEP
+  if r<povorot : L41
+  ACT RIGHT
+  if object[N]<6 : wl01
+  right
+  goto L0
+wl01:
+  if N!=3 : wl02
+  right
+  step
+  goto start1
+wl02:
+  if N!=4 : start1
+  if e>=13 : wl03
+  right
+  goto reactor
+wl03:
+  if d<4 : start1
+  if m<35 : start1
+  right
+  if eneg>E : what1
+  goto blow
+L41:
+  povorot=80
+L4:
+  if r>500 : L11
+  RIGHT
+  goto walk1
+what1:
+  ACT FRONT
+  if object[N]>=6 : L0
+what:
+  act back
+  if object[N]>=6 : LST2
+  ACT RIGHT
+  IF object[N]<6 : uhod
+  ACT FRONT
+  IF D>R_O[N] : L9
+  ACT BACK
+  left
+  IF D<=R_O[N] : uh01
+  left
+  step
+  eneg=E
+  goto start1
+uhod:  
+  ACT FRONT
+  if D>R_O[N] : L9
+  ACT BACK
+  RIGHT
+  if D<=R_O[N] : uh01
+L09:
+  RIGHT
+L9:
+  STEP
+  eneg=E
+  povorot=400
+  goto start1
+uh01:
+  ACT FRONT
+  if D>R_O[N] : L8
+  LEFT
+  LEFT
+uh02:
+  STEP
+  ACT RIGHT
+  IF D>R_O[N] : L09
+  LEFT
+  ACT FRONT
+  IF D>R_O[N] : L9
+  RIGHT
+  goto uh02
+L8:
+  STEP
+  ACT RIGHT
+  IF D>R_O[N] : L09
+  LEFT
+  ACT FRONT
+  IF D>R_O[N] : L9
+  RIGHT
+  goto uh01
+LST2:  
+  LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+LAST_STAND:
+  if E<K : othod
+LST1:
+  SPY
+  if object[N]<6 : L6
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m<3 : uhod
+  goto LST1
+othod:
+  act front
+  if D<=R_O[N] : LST1
+  step
+  eneg=E
+  povorot=400
+  goto start1
+L11:
+  LEFT
+walk1:
+  act front
+  if object[N]>2 : start1
+  if d>1 : start1
+  left
+  left
+  if eneg<=E : start1
+  goto what1
+END
+

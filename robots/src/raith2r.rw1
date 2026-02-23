@@ -1,0 +1,437 @@
+robot "raith2r"
+
+color 000000
+
+image 1 0 0 0 0 0 0 1
+image 0 1 9 0 0 9 1 0
+%image 0 0 0 1 1 0 0 0
+image 0 0 0 0 0 0 0 0
+image 0 0 0 1 1 0 0 0
+image 0 1 1 0 0 1 1 0
+image 0 0 1 0 0 1 0 0
+image 0 0 9 0 0 9 0 0
+image 0 0 9 0 0 9 0 0
+
+
+
+front eye
+left gun
+right eye
+back eye
+
+start:
+
+  def obj[11]
+  def dist[11]
+%  def ken[14]
+
+  % helping array for less comparisons
+  obj[6]=0
+  obj[5]=0
+  obj[4]=2  %reactor
+  obj[3]=4
+  obj[2]=10
+  obj[1]=10
+  obj[10]=10
+  obj[0]=10
+
+  %distance array
+  dist[6]=0
+  dist[5]=0
+  dist[4]=1
+  dist[3]=0
+  dist[10]=1
+  dist[1]=1
+  dist[2]=1
+  dist[0]=1
+
+
+ goto use_en_radar
+
+main:
+
+  act front
+  if obj[n]==0 :shoot
+  fn=n
+  fd=d
+  act right
+  rd=d
+  if obj[n]==0 :shootright
+  if obj[n]>4 :right_not_interesting
+            %sth interesting in right
+            if obj[n]!=4 :reactor_right
+              %missile right
+              right
+              dis=d-dist[n]
+              goto movefast
+      reactor_right:
+            if e<13 :right_reactor
+            if d=1 :next_to_reactor
+            if m<20 :right_not_interesting
+            if d<3 :right_not_interesting
+               right
+               right
+               act left
+               goto main
+      right_reactor:
+            right
+            goto reactorfill
+right_not_interesting:
+  act back
+  if obj[n]==0 :shootback
+  left
+  act front
+  if obj[n]==0 :shoot
+  if obj[n]>4 :left_not_interesting
+    if obj[n]!=4 :reactor_left
+      dis=d-dist[n]
+      goto movefast
+  reactor_left:
+      if e<13 :get_reactor
+      if d=1 :next_to_reactor
+       if m<20 :left_not_interesting
+       if d<3 :left_not_interesting
+       right
+       act left
+       left
+       goto main
+  get_reactor:
+      dis=d
+      goto reactorfill
+
+left_not_interesting:
+  right
+  if fd==dist[fn] :turn
+  if r<100 :turn
+    step
+    goto main
+turn:
+  if rd=1 :leftturn
+  if d=1 :rightturn
+  if r<500 :leftturn
+rightturn:
+    right
+    goto main
+leftturn:
+    if d=1 :backturn
+    left
+    goto main
+backturn:
+    say "turn back"
+    left
+    left
+    step
+    goto main
+
+check_front:
+      act front
+      if obj[n]==0 :shoot
+      if obj[n]!=4 :maybe_reactor_front
+        %missile front
+        dis=d
+        goto movefast
+   maybe_reactor_front:
+      if obj[n]!=2 :main
+        %reactor front
+        if e=13 :reactordestroy
+        dis=d-1
+        goto reactorfill
+ goto main
+
+shootback:
+ left
+ dis=d
+ goto start_shooting
+
+shootright:
+ right
+shoot:
+ right
+ dis=d
+start_shooting:
+    act left
+    act left
+    act left
+    act left
+    act left
+    act left
+    act left
+    if m<6 :flee %was 4
+    if e<5 :flee %was 4
+    spy
+    if obj[n]==0 :start_shooting
+    if m>8 :pursue
+    goto main
+
+flee:
+ % robot tries to flee
+        act front
+        if d=dist[n] :cant_flee_front
+        step
+        goto fleesmart
+     cant_flee_front:
+        %robot cant flee front
+        act back
+        if d=dist[n] :shoot
+        right
+        right
+        step
+     fleesmart:
+        say "fleesmart"
+      smartloop:
+        act right
+        if d=dist[n] :go_on
+          right
+          step
+          goto main
+      go_on:
+        act front
+        if d=dist[n] :lurk
+        step
+        act back
+        if obj[n]=0 :shootback
+        goto smartloop
+lurk:
+ %robot lurks and waits for enemy to come!
+    ticks=t+60
+    right
+    right
+  lurk_loop:
+    act front
+    if obj[n]==0 :shoot
+    if ticks>t :lurk_loop
+    goto main
+
+pursue:
+  say "hunting.."
+  print dis
+  left
+pursues:
+  if dis==0 :hunt
+  if dis>1 :hstep2
+   step
+   goto hunt
+ hstep2:
+  if dis>2 :hstep3
+   step
+   step
+   goto hunt
+ hstep3:
+  step
+  step
+  step
+  act front
+  dis=dis-3
+  if obj[n]==0 :start_shooting
+  goto pursues
+hunt:
+  act right
+  if obj[n]==0 :shootright
+ huntleft:
+  left
+  act front
+  if obj[n]==0 :shoot
+  goto main
+
+movefast:
+ if dis==0 :check_front
+ if dis>1 :step2
+  step
+  goto check_front
+step2:
+ if dis>2 :step3
+  step
+  step
+  goto check_front
+step3:
+  step
+  step
+  step
+  dis=dis-3
+  act front
+  if obj[n]==0 :shoot
+  act back
+  if obj[n]==0 :shootback
+  goto movefast
+
+reactorDestroy:
+  %destroy reactor in front
+  %d must hold current distance
+  if m<=20 :main
+  if d<=2 :main
+  right
+reactorDestroymid:
+  act left
+  left
+  goto main
+
+reactorFill:
+  %move to reactor and wait until e=13
+  %reactor in front, d has the distance
+  dis=d
+  rmove:
+    if dis==1 :rfill
+    if dis>2 :rstep2
+      step
+      goto rfill
+  rstep2:
+    if dis>3 :rstep3
+      step
+      step
+      goto rfill
+  rstep3:
+    step
+    step
+    step
+    dis=dis-3
+    goto rmove
+  rfill:
+    %next to the reactor
+    right
+    if e=13 :exitrfill
+    act front
+    if obj[n]==0 :shoot
+    act right
+    if obj[n]==0 :shootright
+    act back
+    if obj[n]==0 :shootback
+    goto rfill
+
+exitrfill:
+
+use_mis_radar:
+    say "misrad"
+    ticker=t+200
+    radar 3
+    ress=0
+    xx=x
+    yy=y
+    if xx!=0 :moveloop
+    if yy!=0 :moveloop
+    goto main
+
+use_en_radar:
+    say "enrad"
+    ticker=t+200
+    radar 4
+    ress=1
+    xx=x
+    yy=y
+    if xx!=0 :moveloop
+    if yy!=0 :moveloop
+    goto main
+
+
+moveloop:
+    res=xx+yy
+    if ticker<t :main
+    if res=ress :outa
+    if yy!=0 :movey
+    if xx!=0 :movex
+    outa:
+    if res==1 :main
+    if e<4 :use_en_radar
+    if e<10 :main
+    if m<50 :use_mis_radar
+    goto main
+%    say "found?"
+    goto use_mis_radar
+
+movey:
+    if yy=0 :moveloop
+    if yy>0 :domovey
+      right
+      right
+      yy=-yy
+      xx=-xx
+  domovey:
+%    say "movey"
+    act front
+    if obj[n]==0 :shoot
+    if d=dist[n] :movex
+    act back
+    if obj[n]==0 :shootback
+    act right
+    if obj[n]==0 :shootright
+    step
+    yy=yy-1
+    if yy=0 :movex
+    goto domovey
+
+movex:
+%    say "turn"
+%    print xx
+    if xx!=0 :turnm
+    if yy==0 :moveloop
+     %if stone in the middle, maybe shoot it
+     goto movearound %temporary
+     act front
+     if n!=2 :movearound
+     right
+     act left
+     act left
+     act left
+     act left
+     act left
+     left
+     goto moveloop
+  turnm:
+    if xx>0 :xturnright
+      left
+      xxx=yy
+      yy=-xx
+      xx=xxx
+      goto moveloop
+    xturnright:
+      right
+      xxx=yy
+      yy=xx
+      xx=-xxx
+      goto moveloop
+
+   movearound:
+     say "movearound"
+
+     %try to avoid obstacle in front
+     %obviously, yy=0, xx>0
+     %try to go left
+     left
+    avoiding:
+     act front
+     if obj[n]==0 :shoot
+     if d=dist[n] :cantavoid %can't avoid
+     act back
+     if obj[n]==0 :shootback
+     step
+     xx=xx+1
+     act right
+     if obj[n]==0 :shootright
+     if d=dist[n] :avoiding
+     %avoided obstacle
+     right
+     step
+     yy=yy-1
+     goto moveloop
+
+  cantavoid:
+     right
+     act front
+     if n!=2 :main
+     right
+     act left
+     act left
+     act left
+     act left
+     act left
+     left
+     goto moveloop
+
+next_to_reactor:
+ %used when adjascent to a reactor, either on the right or the left
+ if r>400 :use_mis_radar
+ goto left_not_interesting
+
+end
+
+
+

@@ -1,0 +1,84 @@
+ROBOT "Devil 1"
+  COLOR 000000
+  Front Eye
+  Right Eye
+  Left Gun
+  Back Eye
+  Image f f 0 0 0 0 f f
+  Image f 0 0 0 0 0 0 f
+  Image 0 0 4 0 0 4 0 0
+  Image 0 0 4 4 4 4 0 0
+  Image f 0 0 0 0 0 0 f
+  Image f f 0 0 0 0 f f
+  Image f f 0 4 4 0 f f
+  Image f f f 0 0 f f f
+
+START:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+GOTO START1
+START1:
+ ACT FRONT
+ If obj[N]>=6 :Fight_front
+ If obj[N]=1 : Ammo_front
+ ACT RIGHT
+ If obj[N]>=6 : Fight_right
+ If obj[N]=1 : Ammo_right
+ ACT BACK
+ If obj[N]>=6 : Fight_back
+ If obj[N]=1 : Ammo_back
+ ACT FRONT
+ If D=1 : L2
+ If R<900 : StepF
+L2:
+ If R>500 : TurnL
+ Right
+GOTO START1
+TurnL:
+ Left
+GOTO START1
+Fight_back:
+Left
+GOTO FIRE
+Fight_right:
+Right
+Fight_front:
+Right
+Fire:
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m=0 : Start1
+s1:
+  spy
+  If obj[N]>=6 : Fire
+  Left
+GOTO START1
+Ammo_back:
+Right
+Ammo_right:
+Right
+Ammo_front:
+ Step
+GOTO START1
+StepF:
+ Step
+GOTO START1
+END
+

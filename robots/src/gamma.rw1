@@ -1,0 +1,280 @@
+ROBOT "Sleeping Manta" %"CyberFox gamma"
+% Third issue
+% Robot super-idiot (full brake)
+% If you can make better, mail to me :
+% either lis@seti.belpak.grodno.by
+% or    2:451/16.42
+% or    ICQ:31679286
+
+   COLOR 000000
+
+   IMAGE  E E 0 0 0 0 E E
+   IMAGE  7 7 0 0 0 0 7 7
+   IMAGE  0 0 0 0 0 0 0 0
+   IMAGE  7 7 0 0 0 0 7 7
+   IMAGE  0 0 0 0 0 0 0 0
+   IMAGE  7 7 0 0 0 0 7 7
+   IMAGE  0 0 0 0 0 0 0 0
+   IMAGE  7 7 C 0 0 C 7 7
+
+FRONT EYE
+RIGHT EYE
+LEFT  EYE
+BACK  GUN
+
+START:
+
+  DEF Obj[11]
+
+% Unuseful things
+%  Obj[0]=0    nothing
+%  Obj[1]=0    well
+%  Obj[2]=0    stone
+%  Obj[10]=0   wall
+% Useful things
+  Obj[3]=2    % ammo box
+  Obj[4]=1    % reactor
+% Dangerous things
+  Obj[5]=-1   % shell
+  Obj[6]=-1   % robot
+
+  Energy=E    % energy counter
+  Range=0
+  GOTO SeeAround
+
+MAINLOOP:
+  ACT FRONT
+  if Obj[N]<0  : proc_DangerFront
+  if E<Energy  : proc_EnergyLeak
+  if Obj[N]>0  : proc_UsefulFront
+
+  if R>50      : proc_FreeMove
+  if M<10      : proc_FreeMove
+  if N<>2      : proc_FreeMove
+  LEFT
+  LEFT
+  Range=K
+ShotStone:
+  ACT BACK
+  Range=Range-1
+  if Range>0   : ShotStone
+  LEFT
+  LEFT
+  GOTO proc_FreeMove
+
+GOTO MAINLOOP
+
+%==============================================================================
+
+%------------------------%
+%  Procedures of moving  %
+%------------------------%
+proc_FreeMove:
+  Range=R%D
+StepByStep:
+  if Range<=0  : proc_RandomTurn
+  STEP
+SeeAround:
+  ACT FRONT
+  if Obj[N]<0  : proc_DangerFront
+  if E<Energy  : proc_EnergyLeak
+%  if Obj[N]>0  : proc_UsefulFront
+  ACT LEFT
+  if Obj[N]<0  : proc_DangerLeft
+  if Obj[N]>0  : proc_UsefulLeft
+  ACT RIGHT
+  if Obj[N]<0  : proc_DangerRight
+  if Obj[N]>0  : proc_UsefulRight
+  Range=Range-1
+GOTO StepByStep
+
+proc_RandomTurn:
+  if R>500 : TryTurnLeft
+TryTurnRight:
+    ACT RIGHT
+    if D>1   : TurnRight
+TryTurnLeft:
+    ACT LEFT
+    if D>1   : TurnLeft
+    ACT FRONT
+    if D<2   : TurnRight
+    STEP
+    GOTO proc_RandomTurn
+TurnRight:
+    RIGHT
+GOTO MAINLOOP
+TurnLeft:
+    LEFT
+GOTO MAINLOOP
+
+%------------------------%
+%  Procedures of danger  %
+%------------------------%
+proc_EnergyLeak:
+  ACT LEFT
+  if Obj[N]<0  : proc_DangerLeft
+  ACT RIGHT
+  if Obj[N]<0  : proc_DangerRight
+  if M<5       : proc_Escape
+  GOTO proc_HeavyFire
+
+proc_DangerFront:
+  if K==0 : MAINLOOP
+  if M<K  : proc_Escape
+  LEFT
+  LEFT
+  GOTO proc_HeavyFire
+
+proc_DangerLeft:
+  if K==0 : MAINLOOP
+  if M<K  : proc_EscapeRight
+  RIGHT
+  GOTO proc_HeavyFire
+
+proc_DangerRight:
+  if K==0 : MAINLOOP
+  if M<K  : proc_EscapeLeft
+  LEFT
+  GOTO proc_HeavyFire
+
+proc_LookEnemy:
+  Range=D
+StepToEnemy:
+  if Range<4  : SafeStep
+  STEP
+  STEP
+  STEP
+  Range=Range-3
+SafeStep:
+  STEP
+  ACT FRONT
+  if Obj[N]<0 : proc_DangerFront
+  Range=Range-1
+  if Range>0  : StepToEnemy
+  ACT LEFT
+  if Obj[N]<0  : proc_DangerLeft
+  ACT RIGHT
+  if Obj[N]<0  : proc_DangerRight
+  Energy=E
+GOTO MAINLOOP
+%------------------------%
+%  Procedures of useful  %
+%------------------------%
+proc_UsefulFront:
+  if N==4    : proc_Reactor
+  Range=D
+StepToBox:
+  STEP
+  Range=Range-1
+  if Range>0 : StepToBox
+  ACT LEFT
+  if Obj[N]<0  : proc_DangerLeft
+  if Obj[N]>0  : proc_UsefulLeft
+  ACT RIGHT
+  if Obj[N]<0  : proc_DangerRight
+  if Obj[N]>0  : proc_UsefulRight
+  ACT FRONT
+  if Obj[N]<0  : proc_DangerFront
+  if E<Energy  : proc_EnergyLeak
+  if Obj[N]>0  : proc_UsefulFront
+GOTO proc_FreeMove
+
+proc_UsefulLeft:
+  LEFT
+GOTO proc_UsefulFront
+
+proc_UsefulRight:
+  RIGHT
+GOTO proc_UsefulFront
+
+proc_Reactor:
+  if E<13   : NeedCharge
+  if M<29   : proc_FreeMove
+  if D<3    : proc_FreeMove
+  LEFT
+  LEFT
+  ACT BACK
+  GOTO MAINLOOP
+NeedCharge:
+  Range=D-1
+StepToReactor:
+  if Range==0 : PrepareCharge
+  STEP
+  Range=Range-1
+  GOTO StepToReactor
+PrepareCharge:
+  LEFT
+  LEFT
+ChargeProcess:
+  Energy=E
+  ACT FRONT
+  if Obj[N]<0  : proc_DangerFront
+  ACT LEFT
+  if Obj[N]<0  : proc_DangerLeft
+  ACT RIGHT
+  if Obj[N]<0  : proc_DangerRight
+  if Energy<E  : ChargeProcess
+GOTO SeeAround
+
+%------------------------%
+%  Procedures of escape  %
+%------------------------%
+
+proc_EscapeLeft:
+  ACT LEFT
+  if D>1  : EscapeLeft
+  if N==3 : EscapeLeft
+  STEP
+  Energy=E
+GOTO MAINLOOP
+EscapeLeft:
+  LEFT
+  STEP
+  Energy=E
+GOTO MAINLOOP
+
+proc_EscapeRight:
+  ACT RIGHT
+  if D>1  : EscapeRight
+  if N==3 : EscapeRight
+  STEP
+  Energy=E
+GOTO MAINLOOP
+EscapeRight:
+  RIGHT
+  STEP
+  Energy=E
+GOTO MAINLOOP
+
+proc_Escape:
+  ACT LEFT
+  if D>1  : EscapeLeft
+  if N==3 : EscapeLeft
+  ACT RIGHT
+  if D>1  : EscapeRight
+  if N==3 : EscapeRight
+  STEP
+  Energy=E
+GOTO MAINLOOP
+
+%------------------------%
+%  Procedures of firing  %
+%------------------------%
+
+proc_HeavyFire:
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  if M==0      : proc_Escape
+LookResult:
+  SPY
+  if Obj[N]<0  : proc_HeavyFire
+  if N==0      : LookResult
+  RIGHT
+  RIGHT
+GOTO proc_LookEnemy
+END

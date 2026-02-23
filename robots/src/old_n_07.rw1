@@ -1,0 +1,352 @@
+ROBOT "Old Nick 07"
+  COLOR A0A0A0
+  FRONT EYE
+  RIGHT EYE
+  LEFT  GUN
+  BACK EYE
+  IMAGE 7 7 4 C C 4 7 7
+  IMAGE 7 7 4 C C 4 7 7
+  IMAGE 7 7 7 4 4 7 1 1
+  IMAGE 0 0 8 7 F 1 9 9
+  IMAGE 0 0 8 7 F 1 9 9
+  IMAGE 7 7 7 2 2 7 1 1
+  IMAGE 7 7 2 A A 2 7 7
+  IMAGE 7 7 2 A A 2 7 7
+START:
+  def object[10]
+  def R_O[11]
+  object[3]=14
+  object[4]=12
+  object[5]=6
+  object[6]=6
+  R_O[1]=1
+  R_O[2]=1
+  R_O[4]=1
+  R_O[5]=1
+  R_O[6]=1
+  R_O[10]=1
+  goto start1
+interes_back:
+  right
+interes_right:
+  right
+interes_front:
+  dist=D-R_O[N]
+  act back
+  if object[N]==6:enemy_back
+  if dist<3:m_infr2
+m_infr1:
+  step
+  step
+  step
+  dist=dist-3
+  act front
+  if object[N]==6:enemy_front
+  if dist>2:m_infr1
+m_infr2:
+  if dist==0:start1
+  step
+  if dist==1:start1
+  step
+start1:
+  act right
+  if object[N]==6:enemy_right
+  if object[N]>=E:interes_right
+  act back
+  if object[N]==6:enemy_back
+  if object[N]>=E:interes_back
+m1:
+  ACT FRONT   
+  if object[N]==6:enemy_front
+  if object[N]>=E:interes_front
+m00:
+  if D==1:povorot
+m01:
+  step
+  act right
+  if object[N]==6:enemy_right
+  if object[N]>=E:interes_right
+  act back
+  if object[N]==6:enemy_back
+m07:
+  ACT FRONT   
+  if object[N]==6:enemy_front
+  if D==1:povorot
+  step
+  act right
+  if object[N]==6:enemy_right
+  if object[N]>=E:interes_right
+  act back
+  if object[N]==6:enemy_back
+  ACT FRONT   
+  if object[N]==6:enemy_front
+  if D!=1:walk
+povorot:
+  if R>500:go_left
+  right
+  act back
+  if object[N]==6:enemy_back
+  if object[N]>=E:interes_back
+  if D>1:m02
+  act front
+  if object[N]==6:enemy_front
+  if D>1:m01
+  right
+  act front
+  if object[N]==6:enemy_front
+  if D!=1:w3
+  goto zamurovali
+m02:
+  act front
+  if object[N]==6:enemy_front
+  if D>1:m01
+m05:
+  right
+  right
+  goto m01
+go_left:
+  left
+  ACT FRONT   
+  if object[N]==6:enemy_front
+  if object[N]>=E:interes_front
+  if D>1:m04
+  act back
+  if object[N]==6:enemy_back
+  if D>1:m05
+  left
+  act front
+  if object[n]==6:enemy_front
+  if D!=1:w3
+  goto zamurovali
+m04:
+  act back
+  if object[N]!=6:m01
+enemy_back:
+  left
+last_stand_b:
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:uhod
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act front
+  if R_O[n]<D:good_battle
+  if m==0:u7
+  spy
+  if object[N]==6:bad_battle
+  left
+  goto m1
+enemy_right:
+  right
+enemy_front:
+  right
+last_stand_f:
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:uhod
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act front
+  if R_O[n]<D:good_battle
+  if m==0:u7
+  spy
+  if object[N]==6:bad_battle
+  left
+  goto m1
+bad_battle:
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:u7
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:u7
+f4:
+  spy
+  if object[N]==6:bad_battle
+  if N==0:f4
+  left
+  goto m1
+good_battle:
+  step
+gb2:
+  if m==0:u2
+  if E<3:u2
+  left
+  act front
+  if object[N]==6:enemy_front
+  spy
+  if object[N]!=6:m00
+  left
+  act front
+  if N==6:enemy_front
+  if D>2:nice_battle
+  step
+  left
+  left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  step
+  goto gb2
+nice_battle:
+  step
+  step
+  left
+  left
+  step
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  step
+  goto gb2
+uhod:
+  act front
+  if R_O[n]<D:u1
+u7:
+  right
+u4:
+  act right
+  if R_O[N]<D:u0
+u6:
+  act front
+  if R_O[N]>=D:u5
+  step
+  goto u4
+u5:
+  left
+  act front
+  if R_O[N]<D:u1
+  left
+  goto u6
+u0:
+  right
+u1:
+  step
+u2:
+  act right
+  if R_O[N]<D:u3
+  act front
+  if R_O[N]<D:u1 
+  left
+  left
+  goto u2 
+u3:
+  right
+  step
+  goto start1
+
+zamurovali:
+  right
+  act front
+  if N!=2:zamurovali
+  right
+  act left
+  act left
+  act left
+  act left
+  act left
+  left
+  goto m1
+
+walk:
+  if R<850:m01 
+w3:
+  step
+  act right
+  if object[n]==6:enemy_right
+  if object[n]>=E:interes_right
+  if D>1:w1
+  act back
+  if object[n]==6:enemy_back
+w4:
+  act front
+  if object[n]==6:enemy_front
+  if D>1:w3
+  left
+  act front
+  if object[n]==6:enemy_front
+  if object[n]>=E:interes_front
+  if D>1:w3
+  left
+  goto w4
+w1:
+  act back
+  if object[n]==6:enemy_back
+  act front
+  if object[n]==6:enemy_front
+  if D>1:w5
+  right
+  act back
+  if object[n]==6:enemy_back
+  if object[n]>=E:interes_back
+  step
+  act right
+  if object[n]==6:enemy_right
+  if object[n]>=E:interes_right
+  left
+  act front
+  if object[n]==6:enemy_front
+  if object[n]>=E:interes_front
+  if D>1:w3
+w6:
+  right
+  act front
+  if object[n]==6:enemy_front
+  if R_O[N]<D:w3
+  goto w6  
+w5:
+  right
+  act back
+  if object[n]==6:enemy_back
+  if object[n]>=E:interes_back
+  step
+  if R<850:m07
+  goto w4
+END

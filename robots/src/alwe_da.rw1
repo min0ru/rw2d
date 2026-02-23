@@ -1,0 +1,91 @@
+ROBOT "Alwe Da Nada"
+  COLOR 00000F
+  FRONT EYE
+  RIGHT GUN
+  image  0  0  F  F  F  F  0  0
+  image  0  F  0  F  F  0  F  0
+  image  0  F  0  F  F  0  F  0
+  image  0  0  F  F  F  F  0  0
+  image  0  0  F  0  0  F  0  0
+  image  0  0  0  F  F  F  0  0
+  image  0  0  0  0  0  0  0  0
+  image  0  0  F  F  F  F  F  0
+START:
+  lastview=0
+  i=0
+MAIN:
+  ACT FRONT
+  Obj=N
+  IF Obj==6 : ATTACK
+  cTo=D
+  IF Obj==3 : MOVE_LOOP
+  cTo=cTo-1
+  If Obj==4 : IS_REAKTOR
+
+NEXT:
+%  IF cTo<=0 : TURN
+  cTo=cTo*2
+  cTo=cTo+1
+  CTo=cTo/3
+MOVE_LOOP:
+  IF cTo<=0 : TURN
+  STEP
+  cTo=cTo-1
+  GOTO MOVE_LOOP
+TURN:
+  IF Obj==3 : MAIN
+  IF Obj!=4 : NEXT2
+  IF cTo>0 : NEXT2
+  i=13-E
+  i=i*2
+  GOTO WAIT
+NEXT2:
+  turn_to=R%3
+  IF turn_to==1 : TRN_RIGHT
+    LEFT
+    GOTO MAIN
+TRN_RIGHT:
+  IF turn_to==3 : MAIN
+    RIGHT
+    GOTO MAIN
+RUN_OUT:
+  IF K==0 : MAIN
+  LEFT
+  STEP
+  RIGHT
+  GOTO MAIN
+ATTACK:
+  cTo=D
+  lastview=T
+  LEFT
+  ACT RIGHT
+  ACT RIGHT
+  RIGHT
+  SPY
+  IF N!=6 : MOVE_LOOP
+  IF M<=1 : MAIN
+  GOTO ATTACK
+IS_REAKTOR:
+  IF E<=12 : MOVE_LOOP
+  IF cTo<3 : TURN
+  LEFT
+  ACT RIGHT
+  RIGHT
+  GOTO MAIN
+GOTO MAIN
+
+WAIT:
+  PRINT i
+  i=i-1
+  IF i==0 : EX_W
+  LEFT
+  ACT FRONT
+  Obj=N
+  IF Obj==6 : ATTACK
+  GOTO WAIT
+EX_W:
+  GOTO MAIN
+END
+
+
+
