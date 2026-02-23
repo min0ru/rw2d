@@ -1,0 +1,158 @@
+ROBOT "Iron Maiden v1.0"
+ 
+     AUTHOR "ae2k"
+
+     COLOR A0A0A0
+
+     IMAGE DDDDDDDD
+     IMAGE 755DD555
+     IMAGE 999DD999
+     IMAGE 99999999
+     IMAGE 99199599
+     IMAGE 991DD599
+     IMAGE DDDDDDDD
+     IMAGE 75555555
+
+     FRONT EYE
+     BACK  EYE        
+     LEFT  EYE
+     RIGHT GUN
+
+
+ START:
+
+    MYEN=E
+    STRATEGY=1
+IF  STRATEGY==1 : STR1
+
+% первая стратегия - исследование лабиринта
+
+STR1:
+DEF ARR[10] = {0,0,0,0,0,0,0,0,0,0}
+
+      IF N!=6 : NOFREN   % впереди нет врага
+      IF M==0 : NOBULLETS
+        LEFT          % вражина - убить!
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        RIGHT
+     GOTO START
+
+   NOFREN:
+      ACT LEFT        % гляжу влево
+      IF N!=6 : NOLEEN   % нет врага
+      IF M==0 : NOBULLETS
+%      SAY "Враг впереди!"
+        LEFT          % вражина - убить!
+        LEFT
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        RIGHT
+        RIGHT
+     GOTO START
+
+   NOLEEN:
+      ACT BACK        % гляжу назад
+      IF N!=6 : NOBAEN  % нет врага
+      IF M==0 : NOBULLETS
+        RIGHT         % вражина - убить!
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        LEFT
+     GOTO START
+
+     NOBAEN:
+      GOTO NOEN
+      RIGHT
+      ACT FRONT
+      IF N!=6 : NOEN
+      LEFT
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+        ACT RIGHT     %
+      RIGHT
+     GOTO START
+
+   NOBULLETS:
+%      SAY "Кончились патроны!"
+      CALL RAND
+      GOTO GO
+   GOTO START
+
+   NOEN:
+     GOTO GO
+   GOTO START
+
+   TURN:
+      ARR[0]=0
+      CALL RAND
+   GOTO START
+
+
+   NOMISSILE:
+   GOTO GO
+   GOTO START
+
+   NOWAY:
+     CALL RAND
+     GOTO GO
+   GOTO START
+
+   GO:
+%     ACT FRONT
+%     SAY "T=&T  E=&E M=&M   N=&N D=&D   K=&K    X=&X Y=&Y ?"
+
+     ACT FRONT
+     IF N==1 : HOLE
+
+     STEP
+     IF N!=0 : NOWAY
+     ARR[0]=ARR[0]+1
+     IF ARR[0]>5 : TURN
+
+   GOTO START
+
+   HOLE:
+      IF D==1 : TURN
+      GOTO GO
+   GOTO START
+
+   RAND:
+      RNDD=R%2   % поучаем 0 или 1
+         IF RNDD==1 : L_LEFT
+               RIGHT
+         GOTO L_END
+
+      L_LEFT:
+      RNDD=R%2
+         IF RNDD==1 : L_BACK
+               LEFT
+         GOTO L_END
+
+      L_BACK:
+      LEFT
+      LEFT
+
+      L_END:
+ RET
+
+END

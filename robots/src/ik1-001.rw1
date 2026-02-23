@@ -1,0 +1,121 @@
+ROBOT "IK1-001"
+  COLOR 000000
+  FRONT EYE
+  RIGHT EYE
+  LEFT  GUN
+  BACK  EYE
+  image  0  3  3  3  3  3  3  0
+  image  3  3  3  1  1  3  3  3
+  image  3  3  1  1  1  1  3  3
+  image  3  1  1  1  1  1  1  3
+  image  3  3  3  1  1  3  3  3
+  image  3  3  3  3  3  3  3  3
+  image  3  3  3  3  3  3  3  3
+  image  0  3  3  3  3  3  3  0
+START:
+       dir=2
+START1:
+      act 0
+      if N!=6 : LAB1
+      call ATACK
+      goto START1
+
+LAB1:
+      if N!=4 : LAB2
+         if D!=1 :LAB11
+         if M<15 : LAB12
+         right
+         goto DEFEN
+
+LAB11:
+       step
+       goto START1
+
+LAB12:
+       right
+       goto START1
+LAB2:
+      if N!=3 : LAB4
+         if D!=1 : LAB21
+         step
+         right
+         goto START1
+LAB21:
+      step
+      goto START1
+
+LAB4:
+     if D!=1 : LAB5
+        if dir==0 : LAB41
+        dir=dir-1
+        left
+        goto START1
+LAB41:
+       dir=2
+       right
+       goto START1
+
+LAB5:
+     step
+     goto START1
+
+
+DEFEN:
+       act 0
+       if N!=6 : DEF1
+       call ATACK
+       goto DEFEN
+DEF1:
+      left
+      act 0
+      if N!=6 : DEF2
+      call ATACK
+      goto DEFEN
+DEF2:
+      right
+      act 0
+      if N!=6 : DEF3
+      call ATACK
+      goto DEFEN
+
+DEF3:
+      right
+      act 0
+      if N!=6 : DEF31
+      call ATACK
+      goto DEFEN
+
+DEF31:
+      left
+      act 0
+      if N!=6 : DEFEN
+      call ATACK
+      goto DEFEN
+
+
+goto START1
+
+ATACK:
+      right
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      ACT LEFT
+      left
+      if M==0 : START1
+      ret
+END
+
+
+

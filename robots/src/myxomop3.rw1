@@ -1,0 +1,530 @@
+ROBOT "MYXOMOP 3"
+AUTHOR "JARIK"
+  COLOR A00000
+  FRONT EYE
+  RIGHT EYE
+  LEFT  EYE
+  BACK GUN
+  IMAGE 4 4 4 4 4 4 4 4
+  IMAGE 4 7 7 4 4 7 7 4
+  IMAGE 4 7 7 4 4 7 7 4                   
+  IMAGE 4 4 4 4 4 4 4 4
+  IMAGE 7 4 4 4 4 4 4 7                   
+  IMAGE 4 7 4 4 4 4 7 4
+  IMAGE 4 4 7 7 7 7 4 4                 
+  IMAGE 4 4 4 4 4 4 4 4                   
+START:
+  def object[10]={0,0,0,14,13,6,6}
+  def R_O[9]={0,1,1,0,1,0,1,0,0}
+  def ammo[9]={0,1,1,40,40,1,1,0,0}
+  def arr[12]={0,1,1,40,40,40,40,0,0,0,1,0}
+  def boom[20]={200,200,200,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14}
+start1:
+  act front
+  if D>arr[N]:m01
+  if object[N]==6:enemy_front
+  if object[N]==0:p01
+  if object[N]>E:interes_front
+  if M>boom[D]:kill_front
+  if D==1:p01
+m01:
+  step
+m012:
+  act right
+  if D>arr[N]:m02
+  if object[N]==6:er_01
+m013:
+  if object[N]==0:p04
+  if object[N]>E:interes_right
+  if M>boom[D]:kill_right
+  if D==1:p04
+m02:
+  right
+m021:
+  step
+m022:
+  act left
+  if D>arr[N]:m03
+  if object[N]==6:el_01
+m023:
+  if object[N]==0:p05
+  if object[N]>E:interes_left
+  if M>boom[D]:kill_left
+  if D==1:p05
+m03:
+  left
+  goto m01
+p01:
+  act right
+  if D>arr[N]:m02
+  if object[N]==6:er_02
+  if object[N]==0:p02
+  if object[N]>E:interes_right
+  if M>boom[D]:kill_right
+  if D>1:m02
+p02:
+  act left
+  if D>arr[N]:m03
+  if object[N]==6:el_u
+  if object[N]==0:p03
+  if object[N]>E:interes_left
+  if M>boom[D]:kill_left
+  if D>1:m03
+p03:
+  left
+  left
+  goto m021
+p04:
+  act front
+  if D>arr[N]:p041
+  if object[N]==6:efr_04
+  if R_O[N]>=D:p02
+p041:
+  step
+  act right
+  if D>arr[N]:m02
+  if object[N]==6:er_05
+  if object[N]==0:p08
+  if object[N]>E:interes_right
+  if M>boom[D]:kill_right
+  if D==1:m022
+  goto m02
+p05:
+  act front
+  if D>arr[N]:p051
+  if object[N]==6:efr_03
+  if R_O[N]>=D:p06
+p051:
+  step
+  act left
+  if D>arr[N]:m03
+  if object[N]==6:el_03
+  if object[N]==0:p09
+  if object[N]>E:interes_left
+  if M>boom[D]:kill_left
+  if D==1:m012
+  goto m03
+p06:
+  act right
+  if D>arr[N]:m02
+  if object[N]==6:er_u
+  if object[N]==0:p07
+  if object[N]>E:interes_right
+  if M>boom[D]:kill_right
+  if D>1:m02
+p07:
+  left
+  left
+  goto m01
+p08:
+  act left
+  if D>arr[N]:m03
+  if object[N]==6:el_u
+  goto m023
+p09:
+  act right
+  if D>arr[N]:m02
+  if object[N]==6:er_u
+  goto m013
+s0:
+  if D>arr[N]:m01
+  if object[N]==6:enemy_front
+  goto p01
+interes_left:
+  left
+  goto interes_front
+interes_right:
+  right
+interes_front:
+  step
+  if D<2:test
+  step
+  if D<3:test
+  step
+test:
+  act front
+  if N==3:interes_front
+  if N!=4:s0
+  if D>1:interes_front
+reactor:
+  right
+  act right
+  if object[N]==6:ef_00
+  act front
+  if object[N]==6:efr_03
+  left
+  act left
+  if object[N]==6:el_02
+  act front
+  if object[N]>E:reactor
+  radar 3
+  if X>0:r1
+  left
+  if Y>=0:r2
+  left
+  goto start1
+r1:
+  if Y>=0:p01
+  right
+  goto start1
+r2:
+  if X!=Y:start1
+  arr[11]=1
+  goto start1
+astart1:
+  act front
+  if D>ammo[N]:am01
+  if object[N]<7:ap01
+  if object[N]>E:ainteres_front
+  if D==1:ap01
+am01:
+  step
+am012:
+  act right
+  if D>ammo[N]:am02
+  if object[N]<7:ap04
+  if object[N]>E:ainteres_right
+  if D==1:ap04
+am02:
+  right
+am021:
+  step
+am022:
+  act left
+  if D>ammo[N]:am03
+  if object[N]<7:ap05
+  if object[N]>E:ainteres_left
+  if D==1:ap05
+am03:
+  left
+  goto am01
+ap01:
+  act right
+  if D>ammo[N]:am02
+  if object[N]<7:ap02
+  if object[N]>E:ainteres_right
+  if D>1:am02
+ap02:
+  act left
+  if D>ammo[N]:am03
+  if object[N]<7:ap03
+  if object[N]>E:ainteres_left
+  if D>1:am03
+ap03:
+  left
+  left
+  goto am021
+ap04:
+  act front
+  if D==1:ap02
+  step
+  act right
+  if D>ammo[N]:am02
+  if object[N]<7:am022
+  if object[N]>E:ainteres_right
+  if D==1:am022
+  goto am021
+ap05:
+  act front
+  if D==1:ap06
+  step
+  act left
+  if D>ammo[N]:am03
+  if object[N]<7:am012
+  if object[N]>E:ainteres_left
+  if D==1:am012
+  goto am03
+ap06:
+  act right
+  if D>ammo[N]:am02
+  if object[N]<7:ap07
+  if object[N]>E:ainteres_right
+  if D>1:am02
+ap07:
+  left
+  left
+  goto am01
+ainteres_left:
+  left
+  goto ainteres_front
+ainteres_right:
+  right
+ainteres_front:
+  if D<4:ain2
+ain1:
+  step
+  step
+  step
+  act front
+  if D>3:ain1
+ain2:
+  if N==4:ago_r
+  goto go_b
+ago_r:
+  if D==1:areactor
+  step
+  if D==2:areactor
+  step
+areactor:
+  act front
+  if object[N]>E:areactor
+  radar 3
+  if X>0:ar1
+  left
+  if Y>=0:halt
+  left
+  goto astart1
+ar1:
+  if Y>=0:ap01
+  right
+  goto astart1  
+  goto ap01
+go_b:
+  step
+  if D==1:start1
+  step
+  if D==1:start1
+  step
+  goto start1
+kill_left:
+  right
+  act back
+  left
+  left
+  goto m01
+kill_right:
+  left
+  act back
+  left
+  left
+  goto m021
+kill_front:
+  left
+  left
+  act back
+  right
+  right
+  goto m01
+chain9:
+  act back
+  act back
+chain7:
+  act back
+  act back
+chain5:
+  act back
+  act back
+chain3:
+  act back
+  act back
+  act back
+  ret
+enemy_front:
+  left
+ef_00:
+  left
+  call chain5
+ef_01:
+  act right
+  if R_O[N]<D:ef_03
+ef_011:
+  act left
+  if R_O[N]<D:ef_04
+ef_012:
+  act front
+  if R_O[N]<D:ef_02
+  left
+  left
+ef_02:
+  step
+  goto ef_01
+ef_03:
+  right
+  step
+  if M==0:h2
+  if N==6:obhod_right
+ef_030:
+  act right
+  if object[N]==6:er_017
+  if R_O[N]<D:ef_031
+ef_0321:
+  act front
+  if R_O[N]<D:m01
+  left
+  act front
+  if R_O[N]<D:m01
+  left
+  step
+  act left
+  if object[N]==6:el_017
+  goto m03
+ef_031:
+  right
+  step
+  act right
+  if N==6:er_017
+  right
+  step
+  act left
+  if object[N]==6:el_019
+  right
+  step
+  right
+  step
+  act right
+  if object[N]==6:er_017
+  goto m02
+ef_033:
+   right
+   step
+   goto ef_041
+ef_04:
+  left
+  step
+  if M==0:h1
+  if N==6:obhod_left
+ef_040:
+  act left
+  if object[N]==6:el_017
+  if R_O[N]<D:ef_041
+ef_0421:
+  act front
+  if R_O[N]<D:m021
+  right
+  act front
+  if R_O[N]<D:m021
+  right
+  step
+  act right
+  if object[N]==6:er_017
+  goto m02
+ef_041:
+  left
+  step
+  act left
+  if N==6:el_017
+  left
+  step
+  act right
+  if object[N]==6:er_019
+  left
+  step
+  left
+  step
+  act left
+  if object[N]==6:el_017
+  goto m03
+ef_043:
+   left
+   step
+   goto ef_031
+el_u:
+   right
+   right
+   step
+   goto ef_030
+er_u:
+   left
+   left
+   step
+   goto ef_040
+obhod_right:
+  right
+  step
+  left
+  step
+  if N==6:obhod_left
+  goto el_017
+obhod_left:
+  left
+  step
+  right
+  step
+  if N==6:obhod_right
+  goto er_017
+enemy_right:
+  left
+  call chain5
+  goto ef_011
+er_01:
+  left
+  call chain3
+  goto ef_04
+er_017:
+  left
+  call chain7
+  goto ef_04
+er_019:
+  left
+  call chain9
+  goto ef_04
+el_01:
+  right
+  call chain3
+  goto ef_03
+el_017:
+  right
+  call chain7
+  goto ef_03
+el_019:
+  right
+  call chain9
+  goto ef_03
+efr_01:
+  right
+  goto el_01
+efr_02:
+  left
+  goto er_01
+efr_03:
+  left
+  left
+  call chain5
+  goto ef_011
+el_02:
+  right
+  call chain5
+  act right
+  if R_O[N]<D:ef_03
+  goto ef_012    
+efr_04:
+  right
+  goto el_02
+er_05:
+  left
+  call chain3
+er_051:
+  left
+  step
+  if m==0:h1
+  goto ef_0421
+el_03:
+  right
+  call chain3
+el_031:
+  right
+  step
+  if m==0:h2
+  goto ef_0321
+er_02:
+  left
+  call chain3
+  goto ef_011  
+efr_017:
+  right
+  goto el_017
+efr_027:
+  left
+  goto er_017
+h1:
+  if arr[11]==1:halt1
+  goto am012
+h2:
+  if arr[11]==1:halt1
+  goto am022
+halt:
+  if X!=Y:astart1
+halt1:
+  print T
+END  
+  

@@ -1,0 +1,254 @@
+ROBOT "Bomber Ace"
+
+  COLOR FAC07B
+  FRONT EYE
+  BACK  EYE
+  LEFT  GUN
+  RIGHT GUN
+  IMAGE 77700777
+  IMAGE 77000077
+  IMAGE 77000077
+  IMAGE 77000077
+  IMAGE 700ff007
+  IMAGE 00f00f00
+  IMAGE 00000000
+  IMAGE 00777700
+
+
+START:
+
+DEF A[11]
+A[1]=0
+A[2]=0
+A[3]=1
+A[4]=2
+A[5]=4
+A[6]=3
+A[10]=0
+
+START1:
+fl=0
+BEGIN:
+  ACT FRONT
+  IF N==5 : RAKETA1
+  IF N==6 : ROBOT1
+  typ=N
+  dist=D
+  ACT BACK
+  IF N==5 : RAKETA2
+  IF N==6 : ROBOT2
+
+  IF A[typ]!=1 : 1
+  IF A[N] != 1 : 2
+  IF dist<D : 3
+ 4:
+    LEFT
+    LEFT
+    dist=D
+ 3:
+    STEP
+    dist=dist-1
+    IF dist>0 : 3
+    GOTO START1
+ %----------------------------
+ 2:
+    IF A[N]!=2 : 3
+    dd=DIST+D
+ 25:
+    STEP
+    dist=dist-1
+    IF dist>0 : 25
+ 5:
+    LEFT
+    LEFT
+ 6:
+    STEP
+    dd=dd-1
+    IF dd>1 : 6
+    RIGHT
+ 7:
+    ACT FRONT
+    IF N==5 : RAKETA1
+    IF N==6 : ROBOT1
+    ACT BACK
+    IF N==5 : RAKETA2
+    IF N==6 : ROBOT2
+    IF E<13 : 7a
+    A[4]=0
+    GOTO START1
+ 7a:
+    RIGHT
+    ACT FRONT
+    IF N==5 : RAKETA1
+    IF N==6 : ROBOT1
+    LEFT
+    IF E<13 : 7
+    A[4]=0
+    GOTO START1
+%-----------------------------------
+ 1:
+  IF A[typ]==2 : 8
+  IF A[N]==1 : 4
+  IF A[N]!=2 : 9
+  dd=D
+  GOTO 5
+ 8:
+  IF A[N]!=1 : 8a
+  LEFT
+  LEFT
+  dd=D+dist
+  dist=D
+  GOTO 4
+ 8a:
+  IF A[N]!=2 : 8b
+  IF dist>D : 10
+ 8b:
+  dd=dist
+  GOTO 6
+ 10:
+  dd=D
+  GOTO 5
+ 9:
+  IF fl!=0 : 12
+  RIGHT
+  D2=dist-1
+  fl=1
+  GOTO BEGIN
+ 12:  %  !!!   fl==1
+  LEFT
+  ACT FRONT
+  IF N==5 : RAKETA1
+  IF N==6 : ROBOT1
+  dist=D
+  ACT BACK
+  IF N==5 : RAKETA2
+  IF N==6 : ROBOT2
+  IF dist<2 : 16
+  STEP
+  dist=dist-1
+  RIGHT
+  GOTO BEGIN
+ 16:
+  I=R%2
+  IF I==0 :16a
+  LEFT
+  ACT FRONT
+  IF N==5 : RAKETA1
+  IF N==6 : ROBOT1
+  dist=D
+  ACT BACK
+  IF N==5 : RAKETA2
+  IF N==6 : ROBOT2
+  IF dist>1 : 17
+  LEFT
+  GOTO BEGIN
+ 16a:
+  RIGHT
+  ACT FRONT
+  IF N==5 : RAKETA1
+  IF N==6 : ROBOT1
+  dist=D
+  ACT BACK
+  IF N==5 : RAKETA2
+  IF N==6 : ROBOT2
+  IF dist>1 : 17
+  RIGHT
+  GOTO BEGIN
+ 17:
+  STEP
+  RIGHT
+  GOTO BEGIN
+%----------------------------------
+RAKETA1:
+ LEFT
+ ACT RIGHT
+ ACT RIGHT
+ ACT FRONT
+ IF D>1 : GO
+ RIGHT
+ ACT FRONT
+ IF N!=5 : START
+ IF K!=1 : START
+ RIGHT
+ ACT LEFT
+ ACT LEFT
+ ACT FRONT
+ IF D>1 : GO
+ ACT LEFT
+ ACT LEFT
+ ACT LEFT
+ LEFT
+ GOTO START
+GO:
+ STEP
+ GOTO START
+
+RAKETA2:
+ RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT FRONT
+ IF D>1 : GO
+ LEFT
+ ACT BACK
+ IF N!=5 : START
+ IF K!=1 : START
+ LEFT
+ ACT LEFT
+ ACT LEFT
+ ACT LEFT
+ ACT BACK
+ IF D>1 : GO
+ ACT LEFT
+ ACT LEFT
+ ACT LEFT
+ RIGHT
+ GOTO START
+      
+ROBOT1:
+ IF M<5 : RAKETA1
+ LEFT
+ROBOT1a:
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ IF K<5 : LOOK
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ IF K<10 : LOOK
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+LOOK :
+ SPY
+ IF A[N]>2 : ROBOT1a
+ RIGHT
+ GOTO START
+
+
+ROBOT2:
+ IF M<5 : RAKETA2
+ RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ IF K<5 : LOOK
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ IF K<10 : LOOK
+ ACT RIGHT
+ ACT RIGHT
+ ACT RIGHT
+ GOTO LOOK
+
+END

@@ -1,0 +1,197 @@
+% improvements over Oberon#1
+% faster movement
+% higher fire rate
+% faster turning routine
+robot "Oberon#6"
+
+color 898989
+image 00000000
+image 80808080
+image 88888888
+image 78787878
+image 77777777
+image 7f7f7f7f
+image f00ff00f
+image f44ff44f
+
+FRONT EYE
+LEFT GUN
+right eye
+BACK EYE
+
+START:
+       DEF S[11]
+     S[3]=2
+     S[4]=2
+     S[5]=3
+     S[6]=3
+     eng=e
+     ec=0
+turn:
+        goto turnl
+     act right
+     if s[n]>=2:turnright
+     if d!=1:turnright
+
+turnl:
+        left
+        goto s1
+echk:
+        eng=e
+        right
+        act front
+        if s[n]=3:tl
+        right
+        act front
+        if s[n]=3:tl
+        right
+        act front
+        if s[n]=3:tl
+        goto s1
+avoid:
+        right
+        right
+        act front
+        if d>2:avoid2
+        left
+        act front
+        if d>1:walk
+        right
+        act front
+        if d>1:walk
+        right
+        act front
+        if d>1:walk
+avoid2:
+        step
+        step
+        left
+        act left
+        goto s1
+run:
+    if d>2:singleshot
+    if e==13:avoid
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    if e<13:recharge
+    if r<250:turnl
+    right
+    right
+    step
+    goto s1
+
+recharge:
+         eng=e
+         if e>12:s1
+           left
+         act front
+         if s[n]==3:tl
+         goto recharge
+pause:
+        right
+        right
+        right
+        right
+        goto s1
+singleshot:
+      if e<13:trot
+      right
+        if m==0:s1
+      act left
+      goto s1
+retreat:
+        right
+        act 0
+        if s[n]==3:tl
+        right
+        step
+        eng=e
+        goto s1
+trot:
+     step
+     step
+     step % removed one step!
+     goto s1
+turnright:
+          right
+          goto s1
+walk2:
+     if d>=3:trot
+     act right
+     if s[n]==3:tl2
+     step
+     goto s1
+tl2:
+    right
+tl:
+   right
+shoot:
+      act left
+      act left
+      act left
+      act left
+      act left
+      if m<=3:retreat
+tenshot:
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        if m<=30:lookleft
+        goto shoot
+reverse:
+        if d!=1:choose2
+        right
+        goto s4
+lookleft:
+        left
+        act front
+        if s[n]>=2:s1
+walk:
+     step
+        act back
+        if s[n]==3:tl2
+s1:
+        if e<eng:echk
+      ACT FRONT
+        if s[n]>0:choose2
+        if d==1:s2
+        step
+s2:
+        left
+      ACT FRONT
+        if s[n]>0:choose
+        if d==1:s3
+        step
+s3:
+        right
+      ACT FRONT
+        if s[n]>0:choose
+        if d==1:turn
+        step
+s4:
+        act right
+        if s[n]>=2:turnright
+choose:
+        act front
+        if n=10:reverse
+choose2: 
+      if s[n]==3:tl
+      if n==3:walk2
+      if n==4:run
+      if d!=1:s1
+        goto s1
+END

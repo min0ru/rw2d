@@ -1,0 +1,308 @@
+ROBOT "AmmoFag-1"
+
+  COLOR FFD010
+  image a a a c c a a a
+  image a a c c c c a a
+  image a c c c c c c a
+  image a a a c c a a a
+  image c a a c c a a c
+  image c c a c c a c c
+  image c c c c c c c c
+  image a a a c c a a a
+
+  FRONT EYE
+  right  GUN
+  back gun
+  left eye
+
+
+START:
+        mrand=0
+        menergy=e
+cycle:  
+        act front
+        if n==5 : ff1
+        if n==6 : ff1
+        if n==3 : fam1
+        if n==4 : fre1
+c7:
+        if d>1 : c1
+c5:
+        act left
+        if n==5 : lf1
+        if n==6 : lf1
+        if n==3 : lam1
+        if n==4 : lre2
+c8:
+        if d>1 : c2
+        right
+        goto cycle
+c1:
+        step
+        if e<menergy : bf1
+        act left
+        if n==5 : lf1
+        if n==6 : lf1
+        if n==3 : lam1
+        if n==4 : lre1
+        goto cycle
+c2:
+        right
+c9:
+        act front
+        if n==5 : ff2
+        if n==6 : ff2
+        if n==3 : fam1
+        if n==4 : lre3
+c6:
+        if d>1 : c3
+        left
+        left
+        goto cycle
+c3:
+        mrand=R%2
+        if mrand==0 : c4
+        left
+        left
+        goto cycle
+c4:
+        goto cycle
+bf1:
+        left
+        left
+        menergy=e
+        goto cycle
+
+lf1:
+        right
+        act back
+        act back
+        act back
+        act back
+        act back
+        act back
+        act back
+        act back
+        act back
+        act back
+        menergy=e
+        left
+        goto c5
+ff1:
+        left
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        right
+        menergy=e
+        goto cycle
+ff2:
+        left
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        right
+        act front
+        if n==5 : ff2
+        if n==6 : ff2
+        goto c6
+        
+fam1:
+        if d>=16 : fam16
+        if d>=8 : fam8
+        if d>=4 : fam4
+        if d>=2 : fam2
+        step
+        goto cycle
+fam16:
+        call st16
+        goto cycle
+fam8:
+        call st8
+        goto cycle
+fam4:
+        step
+        step
+        step
+        step
+        goto cycle
+fam2:
+        step
+        step
+        goto cycle
+lam1:
+        left
+        goto fam1
+fre1:
+        if e>12 : frefire
+        if d>16 : fre16
+        if d>8 : fre8
+        if d>4 : fre4
+        if d>2 : fre2
+        if d>1 : fre11
+fre3:
+        left
+        call fz1
+        left
+        call fz1
+        left
+        call fz1
+        left
+        menergy=e
+        goto cycle
+lf2:
+        right
+        act back
+        act back
+        act back
+        act back
+        act back
+        left
+        goto fre3
+fre11:
+        step
+        goto cycle
+fre2:
+        step
+        step
+        goto cycle
+fre4:
+        step
+        step
+        step
+        step
+        goto cycle
+fre8:
+        call st8
+        goto cycle
+fre16:
+        call st16
+        goto cycle
+frefire:
+        if d<4 : c7
+        left
+        act right
+        right
+        goto cycle
+lre1:
+        if e>12 : lre1fire
+        left
+        goto fre1
+lre1fire:
+        if d<4 : cycle
+        right
+        act back
+        left
+        goto cycle
+lre2:
+        if e>12 : lre21
+        left
+        goto cycle
+lre21:
+        if d<4 : c8
+        right
+        act back
+        left
+        goto c5
+lre3:
+        if e<13 : fre1
+        if d<4 : c6
+        left
+        act right
+        right
+        goto c9
+
+st1:
+        step
+        ret
+st2:
+        step
+        step
+        ret
+
+st4:
+        step
+        step
+        step
+        step
+        ret
+st8:
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        ret
+st16:
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        ret
+fz1:
+        act front
+        if n==5 : fzfire
+        if n==6 : fzfire
+        if n==1 : fzhole
+        ret
+fzfire:
+        left
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        right
+        ret
+fzhole:
+        radar 6
+        if X<>0 : fzhret
+        if Y>1 : firehole
+fzhret:
+        ret
+firehole:
+        left
+        act right
+        right
+fh1:
+        spy
+        if n==6 : firehole
+        if n==0 : fh1
+        act front
+        ret
+
+END

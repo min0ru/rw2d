@@ -1,0 +1,998 @@
+  ROBOT "Ant_5a"
+  AUTHOR "Rainbow"
+   COLOR ffffff
+   FRONT EYE
+   RIGHT EYE
+   LEFT EYE
+   BACK GUN
+  IMAGE 0 0 f 0 0 f 0 0
+  IMAGE 0 0 0 0 0 0 0 0
+  IMAGE f f 0 0 0 0 f f
+  IMAGE f f 0 0 0 0 f f
+  IMAGE f f 0 0 0 0 f f
+  IMAGE f f 0 0 0 0 f f
+  IMAGE f 0 0 0 0 0 0 f
+  IMAGE 0 0 0 0 0 0 0 0
+START:
+  def on[11]={20,20,20,3,4,6,6,20,20,20,20}
+START_0:
+  act left
+   if on[n]=6 : vrag_l_0
+  act right
+   if on[n]=6 : vrag_r_0
+   right
+  act left
+   if on[n]=6 : vrag_l_0
+  act right
+   if on[n]=6 : vrag_r_0
+start_00:
+  def oe[11]={20,20,20,3,20,6,6,20,20,20,20}
+  def od[21]={30,30,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10}
+  pat=5
+start_1:
+  act front
+   if on[n]<7 : obj_f_10
+les_r_10:
+  act right
+   if on[n]<od[d] : xod_net_r_10
+  act left
+   if on[n]<7 : obj_l_10
+  call x_r
+les_l_10:
+  act left
+   if on[n]<od[d] : xod_net_l_10
+  act right
+   if on[n]<7 : obj_r_10
+  call x_l
+  goto les_r_10
+xod_net_r_10:
+   if on[n]=6 : vrag_r_10
+   if on[n]<5 : en_pat_r_10
+t_r_10:
+   if n=10 : t_r_13
+t_r_11:
+  act front
+   if oe[n]<od[d] : pat_vrag_f_tr_10
+  call step_act_right
+   if on[n]<7 : xod_net_r_10
+   if d=1 : t_r_11
+  call x_r
+  goto les_l_10
+t_r_13:
+   if r>500 : les_l_11
+  act front
+   if on[n]=6 : vrag_f_tr_10
+   if d=1 : les_l_11
+   step
+  goto les_l_10
+les_l_11:
+  act left
+   if on[n]<7 : xod_net_l_10
+   if d=1 : t_l_10
+  call x_l
+  goto les_r_10
+t_r_14:
+  act front
+   if oe[n]<7 : obj_f_10
+   if d=1 : t_r_16
+  call step_act_right
+   if on[n]<7 : xod_net_r_10
+   if d=1 : t_r_11
+  call x_r
+  goto les_l_10
+t_r_16:
+  act left
+   if oe[n]<7 : xod_net_l_10
+   if d=1 : tup_r_10
+   if r>750 : t_r_15
+  call x_l
+   goto les_r_10
+t_r_15:
+  call roz
+  call step_act_right
+   if on[n]<7 : xod_net_r_10
+  goto les_l_10
+tup_r_10:
+  call roz
+  call step_act_right
+   if on[n]<7 : xod_net_r_10
+  act front
+   if oe[n]<7 : obj_f_10
+  goto les_l_10
+xod_net_l_10:
+   if on[n]=6 : vrag_l_10
+   if on[n]<5 : en_pat_l_10
+t_l_10:
+   if n=10 : t_l_13
+t_l_11:
+  act front
+   if oe[n]<od[d] : pat_vrag_f_tl_10
+  call step_act_left
+   if on[n]<7 : xod_net_l_10
+   if d=1 : t_l_11
+  call x_l
+  goto les_r_10
+t_l_13:
+   if r>400 : les_r_11
+  act front
+   if on[n]=6 : vrag_f_tl_10
+   if d=1 : les_r_11
+   step
+  goto les_r_10
+les_r_11:
+  act right
+   if on[n]<7 : xod_net_r_10
+   if d=1 : t_r_10
+  call x_r
+  goto les_l_10
+t_l_14:
+  act front
+   if oe[n]<7 : obj_f_10
+   if d=1 : t_l_16
+  call step_act_left
+   if on[n]<7 : xod_net_l_10
+   if d=1 : t_l_11
+  call x_l
+  goto les_r_10
+t_l_16:
+  act right
+   if oe[n]<7 : xod_net_r_10
+   if d=1 : tup_l_10
+   if r>750 : t_l_15
+  call x_r
+   goto les_l_10
+t_l_15:
+  call roz
+  call step_act_left
+   if on[n]<7 : xod_net_l_10
+  goto les_r_10
+tup_l_10:
+  call roz
+  call step_act_left
+   if on[n]<7 : xod_net_l_10
+  act front
+   if oe[n]<7 : obj_f_10
+  goto les_r_10
+beg_f_pat_10:
+    if pat=0 : kon_end
+   act front
+    if d=1 : les_r_30
+    step
+    if d=2 : les_r_30
+    step
+    right
+   goto beg_f_30
+obj_f_10:
+   if on[n]=6 : vrag_f_10
+   if n=3 : pat_f_10
+   if e=13 : pol_zar_f_10
+   if d!=1 : en_f_10
+  call roz
+zar_en_10:
+   xx=0
+   yy=0
+  if m=0 : zar_en_30
+  act front
+   df=d
+   if on[n]=6 : vrag_f_en_10
+  act left
+   dl=d
+   if on[n]=6 : vrag_l_en_10
+  act right
+   dr=d
+   if on[n]=6 : vrag_r_en_10
+  call pat_rad
+zar_en_11:
+   ee=e
+  act front
+   if on[n]=6 : vrag_f_en_10
+  act left
+   if on[n]=6 : vrag_l_en_10
+  act right
+   if on[n]=6 : vrag_r_en_10
+   if e=13 : start_2
+   if e>ee : zar_en_11
+  goto start_1
+en_f_10:
+   step
+   if d!=2 : en_f_11
+  call roz
+  goto zar_en_10
+en_f_11:
+    step
+    if d!=3 : en_f_12
+   call roz
+   goto zar_en_10
+en_f_12:
+    step
+   goto start_1
+obj_r_10:
+    if on[n]=6 : vrag_r_10
+    if n=3 : pat_r_10
+    if e!=13 : en_r_10
+   call x_l
+    if d<3 : les_r_10
+   act back
+   goto les_r_10
+en_pat_r_10:
+    if n=3 : pat_r_10
+    if e=13 : pol_zar_r_10
+    if d!=1 : en_r_10
+    left
+   goto zar_en_10
+en_r_10:
+    right
+   goto en_f_10
+obj_l_10:
+    if on[n]=6 : vrag_l_10
+    if n=3 : pat_l_10
+    if e!=13 : en_l_10
+   call x_r
+    if d<3 : les_l_10
+   act back
+   goto les_l_10
+en_pat_l_10:
+    if n=3 : pat_l_10
+    if e=13 : pol_zar_l_10
+    if d!=1 : en_l_10
+    right
+   goto zar_en_10
+en_l_10:
+    left
+   goto en_f_10
+pat_r_10:
+    right
+pat_f_10:
+    step
+    if d=1 : start_1
+    step
+    if d=2 : start_1
+    step
+   goto start_1
+pat_l_10:
+    left
+   goto pat_f_10
+pol_zar_f_10:
+    if d=1 : pol_zar_f_11
+    if d<4 : en_f_10
+   call roz
+   act back
+   call roz
+    if r>500 : les_r_10
+   goto les_l_10
+pol_zar_f_11:
+   call roz
+   goto zar_en_10
+pol_zar_r_10:
+    if d<3 : pol_zar_r_12
+    if d<5 : pol_zar_r_117
+    left
+   act back
+    right
+pol_zar_r_117:
+   call x_r
+   goto les_l_10
+pol_zar_r_11:
+   call pat_rad
+   goto t_r_14
+pol_zar_r_12:
+    if d=1 : pol_zar_r_11
+   call x_r
+   call pat_rad
+   goto les_l_10
+pol_zar_l_10:
+    if d<3 : pol_zar_l_12
+    if d<4 : pol_zar_l_117
+    right
+   act back
+    left
+pol_zar_l_117:
+   call x_l
+   goto les_r_10
+pol_zar_l_11:
+   call pat_rad
+   goto t_l_14
+pol_zar_l_12:
+    if d=1 : pol_zar_l_11
+   call x_l
+   call pat_rad
+   goto les_r_10
+obj_f_11:
+   if on[n]=6 : vrag_f_10
+   if n=3 : pat_f_10
+   if r>500 : les_l_10
+  goto les_r_10
+vrag_r_10:
+    left
+   call og
+vrag_r_151:
+   call x_l
+    if n=6 : vrag_zr_10
+    if m=0 : beg_f_pat_10
+   act left
+    if on[n]=6 : vrag_l_10
+    if e<5 : beg_f_10
+   call roz
+   goto vrag_r_11
+vrag_zr_10:
+   call x_l
+   call x_r
+   goto vrag_r_110
+vrag_r_100:
+    left
+   call og
+    if m=0 : vrag_r_pat_10
+   call og
+   call x_l
+    if m=0 : beg_f_pat_10
+    if e<5 : beg_f_10
+   act left
+    if on[n]=6 : vrag_l_100
+   call roz
+    step
+   goto vrag_r_110
+vrag_r_pat_10:
+   call x_l
+   goto beg_f_pat_10
+vrag_r_11:
+   act front
+    if on[n]=6 : vrag_f_10
+    step
+vrag_r_110:
+   act right
+    if on[n]=6 : vrag_r_100
+   act front
+    if on[n]=6 : vr_f_r_10
+    if d=1 : les_r_10
+    step
+   goto les_r_10
+vr_f_r_10:
+   call x_r
+   goto les_r_10
+vrag_l_10:
+    right
+   call og
+vrag_l_151:
+   call x_r
+    if n=6 : vrag_zl_10
+    if m=0 : beg_f_pat_10
+   act right
+    if on[n]=6 : vrag_r_10
+    if e<5 : beg_f_10
+    call roz
+   goto vrag_l_11
+vrag_zl_10:
+   call x_r
+   call x_l
+   goto vrag_l_110
+vrag_l_100:
+    right
+   call og
+    if m=0 : vrag_l_pat_10
+   call og
+   call x_r
+    if m=0 : beg_f_pat_10
+    if e<5 : beg_f_10
+   act right
+    if on[n]=6 : vrag_r_100
+   call roz
+    step
+   goto vrag_l_110
+vrag_l_pat_10:
+   call x_r
+   goto beg_f_pat_10
+vrag_l_11:
+   act front
+    if on[n]=6 : vrag_f_10
+    step
+vrag_l_110:
+   act left
+    if on[n]=6 : vrag_l_10
+   act front
+    if on[n]=6 : vr_f_l_10
+    if d=1 : les_l_10
+    step
+   goto les_l_10
+vr_f_l_10:
+   call x_l
+   goto les_l_10
+vrag_f_10:
+   call roz
+   call og
+vrag_f_15:
+   act right
+    if d=1 : vrag_f_11
+   call x_r
+    if m=0 : beg_f_pat_10
+    if d=2 : les_l_10
+beg_f_10:
+   act front
+    if d=1 : les_r_10
+    step
+    if d=2 : les_r_10
+    step
+   goto les_r_10
+vrag_f_11:
+   act left
+    if d=1 : vrag_f_12
+   call x_l
+    if m=0 : beg_f_pat_10
+    if d=2 : les_r_10
+   goto beg_f_10
+vrag_f_12:
+   spy
+    if on[n]=6 : vrag_f_14
+    if m=0 : start_3
+   act front
+    if d=1 : vrag_f_112
+   step
+   goto vrag_f_15
+vrag_f_112:
+   spy
+    if on[n]=6 : vrag_f_14
+    if m=0 : start_3
+   call roz
+    step
+    step
+   goto start_1
+vrag_f_13:
+    right
+   call og
+   goto vrag_f_12
+vrag_f_14:
+   call og
+    if m=0 : start_3
+   act front
+    if d=1 : vrag_f_12
+    step
+   goto vrag_f_15
+pat_vrag_f_tr_10:
+   if on[n]=6 : vrag_f_tr_10
+   if n=3 : pat_f_10
+  act left
+   if oe[n]<7 : xod_net_l_10
+   if d=1 : tup_r_10
+   if r>750 : t_r_15
+  call x_l
+   goto les_r_10
+vrag_f_tr_10:
+   call roz
+   call og
+   act right
+    if d=1 : vrag_f_12
+   call x_r
+    if m=0 : beg_f_pat_10
+    if d=2 : les_l_10
+    step
+   goto beg_f_10
+pat_vrag_f_tl_10:
+    if on[n]=6 : vrag_f_tl_10
+    if n=3 : pat_f_10
+  act right
+   if oe[n]<7 : xod_net_r_10
+   if d=1 : tup_l_10
+   if r>750 : t_l_15
+  call x_r
+   goto les_l_10
+vrag_f_tl_10:
+   call roz
+   call og
+   act left
+    if d=1 : vrag_f_12
+   call x_l
+    if m=0 : beg_f_pat_10
+    if d=2 : les_r_10
+    step
+   goto beg_f_10
+vrag_f_en_10:
+   call roz
+vrag_f_en_11:
+   call og
+    if m=0 : vrag_f_en_13
+   spy
+    if on[n]=6 : vrag_f_en_11
+    left
+   act left
+    if on[n]=6 : vrag_f_en_12
+   act left
+    if on[n]=6 : vrag_f_en_12
+   act left
+    if on[n]=6 : vrag_f_en_12
+    left
+   goto zar_en_10
+vrag_f_en_12:
+    right
+   goto vrag_f_en_11
+vrag_f_en_13:
+    if dl=1 : vrag_f_en_14
+   call x_r
+   goto beg_f_pat_10
+vrag_f_en_14:
+    if dr=1 : vrag_f_en_15
+   call x_l
+   goto beg_f_pat_10
+vrag_f_en_15:
+   call roz
+   goto zar_en_10
+vrag_l_en_10:
+    right
+   call og
+vrag_l_en_14:
+    if m=0 : vrag_l_en_11
+   spy
+    if on[n]=6 : vrag_l_en_13
+    left
+   act left
+    if on[n]=6 : vrag_l_en_10
+   act left
+    if on[n]=6 : vrag_l_en_10
+   act left
+    if on[n]=6 : vrag_l_en_10
+   goto zar_en_10
+vrag_l_en_11:
+    if df=1 : vrag_l_en_12
+   call x_l
+   goto beg_f_pat_10
+vrag_l_en_12:
+    left
+   goto zar_en_10
+vrag_l_en_13:
+   call og
+   goto vrag_l_en_14
+vrag_r_en_10:
+    left
+   call og
+vrag_r_en_14:
+    if m=0 : vrag_r_en_11
+   spy
+    if on[n]=6 : vrag_r_en_13
+    right
+   act right
+    if on[n]=6 : vrag_r_en_10
+   act right
+    if on[n]=6 : vrag_r_en_10
+   act right
+    if on[n]=6 : vrag_r_en_10
+   goto zar_en_10
+vrag_r_en_11:
+    if df=1 : vrag_r_en_12
+   call x_r
+   goto beg_f_pat_10
+vrag_r_en_12:
+    right
+   goto zar_en_10
+vrag_r_en_13:
+   call og
+   goto vrag_r_en_14
+start_2:
+  act front
+   if oe[n]<7 : obj_fe_10
+  act left
+   if oe[n]<7 : obj_le_10
+  act right
+   if oe[n]<7 : obj_re_10
+     if xx>0 : qqq_1
+     if xx=0 : qqq_3
+     if yy>0 : les_l_10
+     if dl=1 : qqq_6
+    call x_l
+    goto les_l_10
+qqq_6:
+     if df=1 : qqq_7
+    call step_act_left
+     if oe[n]<7 : xod_net_l_10
+     if d=1 : t_l_11
+    call x_l
+    goto t_l_11
+qqq_7:
+    call x_r
+    goto les_r_10
+qqq_1:
+     if yy>0 : les_r_10
+     if yy<0 : qqq_2
+qqq_3:
+     if df>4 : vzr_en_f_11
+     if df>3 : vzr_en_f_10
+     if r>500 : les_l_10
+    goto les_r_10
+qqq_2:
+     if dr=1 : qqq_4
+     right
+    goto t_r_11
+qqq_4:
+     if df=1 : qqqq_5
+    call step_act_right
+     if oe[n]<7 : xod_net_r_10
+     if d=1 : t_r_11
+    call x_r
+    goto t_r_11
+qqqq_5:
+    call x_l
+    goto les_l_10
+obj_fe_10:
+     if on[n]=6 : vrag_f_en_10
+    goto pat_f_10
+obj_le_10:
+     if on[n]=6 : vrag_l_en_10
+    goto pat_l_10
+obj_re_10:
+     if on[n]=6 : vrag_r_en_10
+    goto pat_r_10
+vzr_en_f_10:
+    call x_f_2
+     step
+    act back
+    goto start_1
+vzr_en_f_11:
+    call x_f_2
+     step
+    act back
+     step
+    goto start_1
+start_3:
+   if pat=0 : kon_end
+les_r_30:
+  act right
+   if on[n]<od[d] : xod_net_r_30
+  call x_r
+les_l_30:
+  act left
+   if on[n]<od[d] : xod_net_l_30
+  call x_l
+  goto les_r_30
+xod_net_r_30:
+   if on[n]=6 : vrag_r_30
+   if on[n]<5 : en_pat_r_30
+t_r_30:
+   if n=10 : t_r_33
+t_r_31:
+  act front
+   if oe[n]<od[d] : pat_vrag_f_tr_30
+  call step_act_right
+   if on[n]<7 : obj_r_30
+   if d=1 : t_r_31
+  call x_r
+  goto les_l_30
+t_r_33:
+   if r>500 : les_l_30
+  act front
+   if on[n]=6 : vrag_f_tr_30
+   if d=1 : les_l_30
+   step
+  goto les_l_30
+t_r_35:
+  call roz
+  call step_act_right
+   if on[n]<7 : obj_r_30
+  goto les_l_30
+tup_r_30:
+  call roz
+  call step_act_right
+   if on[n]<7 : obj_r_30
+  goto les_l_30
+xod_net_l_30:
+   if on[n]=6 : vrag_l_30
+   if on[n]<5 : en_pat_l_30
+t_l_30:
+   if n=10 : t_l_33
+t_l_31:
+  act front
+   if oe[n]<od[d] : pat_vrag_f_tl_30
+  call step_act_left
+   if on[n]<7 : obj_l_30
+   if d=1 : t_l_31
+  call x_l
+  goto les_r_30
+t_l_33:
+   if r>500 : les_r_30
+  act front
+   if on[n]=6 : vrag_f_tl_30
+   if d=1 : les_r_30
+   step
+  goto les_r_30
+tup_l_30:
+  call roz
+  call step_act_left
+   if on[n]<7 : obj_l_30
+  goto les_r_30
+obj_f_30:
+   if on[n]=6 : vrag_f_30
+   if n=3 : pat_f_30
+   if e=13 : pol_zar_f_30
+   if d!=1 : en_f_30
+  call roz
+zar_en_30:
+  call pat_rad
+   if pat=0 : kon_end
+  act front
+   df=d
+   if on[n]=6 : vrag_f_en_30
+  act left
+   dl=d
+   if on[n]=6 : vrag_l_en_30
+  act right
+   dr=d
+   if on[n]=6 : vrag_l_en_30
+zar_en_31:
+   ee=e
+  act front
+   if on[n]=6 : vrag_f_en_30
+  act left
+   if on[n]=6 : vrag_l_en_30
+  act right
+   if on[n]=6 : vrag_l_en_30
+   if e=13 : pol_zar_30
+   if e<=ee : les_r_30
+  goto zar_en_31
+pol_zar_30:
+  act front
+   if n=3 : pat_f_30
+  act left
+   if n=3 : pat_l_30
+  act right
+   if n=3 : pat_r_30
+     if xx>0 : qqq_31
+     if xx=0 : qqq_331
+     if yy>0 : les_l_30
+     left
+    goto t_l_31
+qqq_331:
+     if r>500 : les_r_30
+    goto les_l_30
+qqq_31:
+     if yy>=0 : les_r_30
+     right
+    goto t_r_30
+en_f_30:
+   step
+   if d!=2 : en_f_31
+  call roz
+  goto zar_en_30
+en_f_31:
+    step
+    if d!=3 : en_f_32
+   call roz
+   goto zar_en_30
+en_f_32:
+    step
+   act front
+    if on[n]<7 : obj_f_30
+   goto start_3
+obj_r_30:
+    if on[n]=6 : vrag_r_30
+en_pat_r_30:
+    if n=3 : pat_r_30
+    if e=13 : pol_zar_r_30
+    if d!=1 : en_r_30
+    left
+   goto zar_en_30
+en_r_30:
+    right
+   goto en_f_30
+obj_l_30:
+    if on[n]=6 : vrag_l_30
+en_pat_l_30:
+    if n=3 : pat_l_30
+    if e=13 : pol_zar_l_30
+    if d!=1 : en_l_30
+    right
+   goto zar_en_30
+en_l_30:
+    left
+   goto en_f_30
+pat_r_30:
+    right
+pat_f_30:
+    step
+    if d=1 : start_1
+    step
+    if d=2 : start_1
+    step
+   goto start_1
+pat_l_30:
+    left
+   goto pat_f_30
+pol_zar_f_30:
+    if d=1 : pol_zar_f_31
+    if d<4 : en_f_30
+    step
+    if r>500 : les_r_30
+   goto les_l_30
+pol_zar_f_31:
+   call roz
+   goto zar_en_30
+pol_zar_r_30:
+    if d<3 : pol_zar_r_32
+    if d<5 : en_r_30
+   call x_r
+   goto les_l_30
+pol_zar_r_31:
+   call pat_rad
+   if pat=0 : kon_end
+t_r_34:
+  act front
+   if oe[n]<7 : obj_f_30
+   if d=1 : t_r_32
+  call step_act_right
+   if on[n]<7 : obj_r_30
+   if d=1 : t_r_31
+  call x_r
+  goto les_l_30
+pol_zar_r_32:
+    if d=1 : pol_zar_r_31
+   call x_r
+    left
+   goto pol_zar_r_31
+pol_zar_l_30:
+    if d<3 : pol_zar_l_32
+    if d<5 : en_l_30
+   call x_l
+   goto les_r_30
+pol_zar_l_32:
+    if d=1 : pol_zar_l_31
+   call x_l
+    right
+pol_zar_l_31:
+   call pat_rad
+    if pat=0 : kon_end
+t_l_34:
+  act front
+   if oe[n]<7 : obj_f_30
+   if d=1 : t_l_32
+  call step_act_left
+   if on[n]<7 : obj_l_30
+   if d=1 : t_l_31
+  call x_l
+  goto les_r_30
+t_le_31:
+  act front
+   if on[n]=6 : vrag_f_tl_30
+   if d=1 : t_le_32
+  call step_act_left
+   if on[n]<7 : obj_l_30
+   if d=1 : t_l_31
+  call x_l
+  goto les_r_30
+t_le_32:
+  act right
+   if oe[n]<7 : obj_r_30
+   if d=1 : tup_l_30
+  call x_r
+   goto les_l_30
+obj_f_31:
+   if on[n]=6 : vrag_f_30
+   if n=3 : pat_f_30
+   if r>500 : les_l_30
+  goto les_r_30
+vrag_r_30:
+   call roz
+    step
+beg_f_30:
+   act front
+    if d=1 : les_r_30
+    step
+    if d=2 : les_r_30
+    step
+   goto les_r_30
+vrag_l_30:
+   call roz
+    step
+   goto beg_f_30
+vr_f_l_30:
+   call x_l
+   goto les_l_10
+vr_f_r_30:
+   call x_l
+   goto les_r_10
+vrag_f_30:
+   act right
+    if d=1 : vrag_f_31
+   call x_r
+   goto beg_f_30
+vrag_f_31:
+   act left
+    if d=1 : vrag_f_32
+   call x_l
+   goto beg_f_30
+vrag_f_32:
+   act front
+    if d=1 : vrag_f_33
+    step
+   goto les_r_30
+vrag_f_33:
+   call roz
+    step
+   goto les_r_30
+pat_vrag_f_tr_30:
+    if on[n]=6 : vrag_f_tr_30
+    if n=3 : pat_f_30
+t_r_32:
+  act left
+   if on[n]<7 : obj_l_30
+   if d=1 : tup_r_30
+   if r>750 : t_r_35
+  call x_l
+   goto les_r_30
+vrag_f_tr_30:
+   act left
+    if d=1 : vrag_f_32
+   call x_l
+    if d=2 : les_r_30
+   goto beg_f_30
+pat_vrag_f_tl_30:
+    if on[n]=6 : vrag_f_tl_30
+    if n=3 : pat_f_30
+t_l_32:
+  act right
+   if on[n]<7 : obj_r_30
+   if d=1 : tup_l_30
+  call x_r
+   goto les_l_30
+vrag_f_tl_30:
+   act right
+    if d=1 : vrag_f_32
+   call x_r
+    if d=2 : les_l_30
+   goto beg_f_30
+vrag_f_en_30:
+    if dl=1 : vrag_f_en_31
+   call x_l
+    goto beg_f_30
+vrag_f_en_31:
+    if dr=1 : zar_en_31
+   call x_r
+   goto beg_f_30
+vrag_l_en_30:
+    if df=1 : zar_en_31
+    step
+   goto beg_f_30
+vrag_r_0:
+    left
+   call og
+   goto start_00
+vrag_l_0:
+    right
+   call og
+   goto start_00
+x_r:
+   right
+   step
+  ret
+x_l:
+   left
+   step
+  ret
+roz:
+   left
+   left
+  ret
+x_f_2:
+   step
+   step
+  ret
+pat_rad:
+  radar 3
+   if x!=0 : rad_ret
+   if y!=0 : rad_ret
+   pat=0
+rad_ret:
+   xx=x
+   yy=y
+  ret
+og:
+call og1
+call og1
+og1:
+  act back
+  act back
+  ret
+step_act_right:
+   step
+  act right
+  ret
+step_act_left:
+   step
+  act left
+  ret
+kon_end:
+end

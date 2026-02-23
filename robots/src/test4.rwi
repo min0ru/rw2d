@@ -1,0 +1,11 @@
+ACT FRONT
+SAY "ANOTHER"
+
+for(A=0,A<6,A++)
+{
+  B = A*LR+1
+  GOTO(LR+1)
+  SEND(B,A+10)
+  act left
+}
+

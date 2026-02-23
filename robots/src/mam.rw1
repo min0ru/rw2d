@@ -1,0 +1,149 @@
+  ROBOT "MAMONT"
+  COLOR 0f0f00
+  image 00000000
+  image 00200200
+  image 02022020
+  image 20022002
+  image 20000002
+  image 20000002
+  image 20000002
+  image 20000002
+  FRONT EYE
+  BACK EYE
+  RIGHT EYE
+  LEFT GUN
+START:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+ACT1:
+  ACT FRONT
+  If obj[N]!=7 : ACT2
+  If m<1 : Run
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO ACT1
+ACT2:
+  ACT RIGHT
+  If obj[N]!=7 : ACT3
+  If m<1 : Run
+  Right
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO ACT1
+ACT3:
+  ACT BACK
+  If obj[N]!=7 : L4
+  If m<1 : Run
+  Left
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO ACT1
+L4:
+  ACT FRONT
+  If obj[N]!=1 : L5
+  STEP
+GOTO ACT1
+L5:
+  ACT RIGHT
+  If obj[N]!=1 : L6
+  RIGHT
+  STEP
+  GOTO ACT1
+L6:
+  ACT BACK
+  If obj[N]!=1 : L8
+  LEFT
+  LEFT
+  STEP
+GOTO ACT1
+L8:
+  ACT FRONT
+  If E<ENG : Danger
+  If R<150 : Choice
+
+  If D==1 : L9
+  Step
+GOTO ACT1
+L9:
+  If R<40 : Demolish
+
+Choice:
+  If R>400 : Ch1
+  Left
+GOTO ACT1
+Ch1:
+  RIGHT
+GOTO ACT1
+Demolish:
+ If M<15 : Choice
+  Ks=K
+  RIGHT
+  ACT LEFT
+  If Ks<2 : DestDone
+  ACT LEFT
+  If Ks<3 : DestDone
+  ACT LEFT
+  If Ks<4 : DestDone
+  ACT LEFT
+  If Ks<5 : DestDone
+  ACT LEFT
+  DestDone:
+  Left
+GOTO ACT1
+Danger:
+GOTO ACT1
+Run:
+  LEFT
+  ACT 0
+  If obj[N]<5 : YesGo
+  If obj[N]>5 : NoGo
+YesGo:
+  If obj[N]!=4 : L10
+
+L10:
+  If D==1 : L9
+  GOTO ACT1
+NoGo:
+  Right
+  Right
+  ACT 0
+  If obj[N]<5 : YesGo
+  If obj[N]>5 : NoGo
+GOTO ACT1
+END
+
+
+
+

@@ -1,0 +1,121 @@
+%================= WSIMPLE.RW1 =============
+% Запуск:    RW1_DUEL.EXE  WSIMPLE.RW1
+
+ROBOT "CHESTBUSTER"
+
+ COLOR 0000FF
+ IMAGE 0 0 4 4 4 4 0 0
+ IMAGE 0 4 0 0 0 0 4 0
+ IMAGE 4 0 4 0 0 4 0 4
+ IMAGE 4 0 4 4 4 4 0 4
+ IMAGE 4 0 4 0 0 4 0 4
+ IMAGE 4 0 0 4 4 0 0 4
+ IMAGE 0 4 4 0 0 4 4 0
+ IMAGE 0 0 4 4 4 4 0 0
+
+ FRONT EYE
+ BACK  EYE
+ LEFT  GUN
+ RIGHT EYE
+
+AUTHOR "ALIEN"
+START:
+ ACT FRONT         % Смотрим вперёд
+ IF N!=6 : L1      % Если впереди робот, то
+    RIGHT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    LEFT
+    GOTO START
+ ACT BACK
+ IF N!=6 :L1
+    LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    RIGHT
+    GOTO START
+ ACT RIGHT
+ IF N!=6 : L1
+    RIGHT
+    RIGHT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    LEFT
+    LEFT
+    GOTO START
+
+ L1:
+ IF N!=3 : L2      % Если впереди ящик со снарядами, то
+    STEP           % идём вперёд
+    GOTO START
+ L2:
+  IF N!=4 : L3     % РЕАКТОР
+   STEP
+   STEP
+   STEP
+   STEP
+   STEP
+   RIGHT
+   GOTO START
+ L3:               % Если впереди нет ни ящика ни робота,
+                   % это значит, что по направлению движения
+                % какая-то преграда.
+ IF D==1 : L4
+  f=R%2
+  IF f==1 : label3
+     g=R%2
+  IF g==1 : label4
+     RIGHT
+     GOTO F_END
+  label4:
+     LEFT
+     GOTO F_END
+  label3:
+     STEP
+  F_END:
+     GOTO START
+
+ L4:               % ЕСЛИ ПРЕГРАДА, ТО
+ q=R%2               % ПОВОРОТ
+ IF q==1 : L_RIGHT
+    LEFT
+    GOTO L_END
+ L_RIGHT:
+    RIGHT
+ L_END:
+  GOTO START
+ L5:                 % КАМЕНЬ
+ IF N!=4 : L5
+ z=R%2
+ IF z==1 : label1
+    RIGHT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    ACT LEFT
+    GOTO START
+ label1:
+ v=R%2
+ IF v==1 : label2
+   LEFT
+   GOTO S_END
+ label2:
+   RIGHT
+ S_END:
+   GOTO START
+ L6:
+ IF(M<7) RADAR VAR=3
+
+END
+
+ 

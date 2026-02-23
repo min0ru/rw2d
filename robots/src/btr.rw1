@@ -1,0 +1,348 @@
+
+ ROBOT "BTR"
+
+ COLOR 000000
+
+ Image 66666666
+ Image 66600666
+ Image 66600666
+ Image 60000006
+ Image 60000006
+ Image 60000006
+ Image 60000006
+ Image 66666666
+
+ Front Eye
+ Back Eye
+ Right Eye
+ Left Gun
+
+START:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+LOOK_FRONT:
+  ACT FRONT
+  If obj[N]>5 : Fight_front
+  If obj[N]==1 : Ammo_front
+  If obj[N]==2 : Energy_front
+GOTO LOOK_RIGHT
+LOOK_RIGHT:
+  ACT RIGHT
+  If obj[N]>5 : Fight_right
+  If obj[N]==1 : Ammo_right
+  If obj[N]==2 : Energy_right
+GOTO LOOK_BACK
+LOOK_BACK:
+  ACT BACK
+  If obj[N]>5 : Fight_back
+  If obj[N]==1 : Ammo_back
+  If obj[N]==2 : Energy_back
+  If E>11 : Radar_search
+GOTO BEFORE_CHOICE
+RADAR_SEARCH:
+  If M<10 : Before_choice
+  Radar 3
+  If x==0 : Search_Y
+  If X>0 : Radar_ammo_right
+  If X<0 : Radar_ammo_left
+Search_Y:
+  If y>0 : Zalp_front
+  If y<0 : Zalp_back
+  If y==0 : Before_choice
+Zalp_front:
+  ACT FRONT
+  If obj[N]!=4 : Simple_zalp
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+Simple_zalp:
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+Zalp_back:
+  ACT BACK
+  If obj[N]!=4 : Simple_zalp_back
+  Left
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Right
+GOTO LOOK_BACK
+Simple_zalp_back:
+  Left
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Right
+GOTO LOOK_BACK
+Radar_ammo_right:
+  If y>0 : GO_LEFT
+  If y<0 : GO_RIGHT
+  If y==0 : Zalp_Right
+GO_LEFT:
+  Right
+  ACT FRONT
+  If D==1 : LOOK_FRONT
+  Step
+  Left
+  ACT FRONT
+  If obj[N]>5 : FIGHT_FRONT
+  If obj[N]!=1 : GO_LEFT
+  Step
+GOTO LOOK_FRONT
+GO_RIGHT:
+  Right
+GOTO R2
+R1:
+  Left
+  GOTO R2
+R2:
+  ACT FRONT
+  If D==1 : LOOK_FRONT
+  Step
+  Right
+  ACT FRONT
+  If obj[N]>5 : FIGHT_FRONT
+  If obj[N]!=1 : R1
+  Step
+GOTO LOOK_FRONT
+ZALP_RIGHT:
+  RIGHT
+  ACT FRONT
+  If obj[N]!=4 : DESTROY_RIGHT
+  Right
+  ACT LEFT
+  LEFT
+GOTO LOOK_FRONT
+DESTROY_RIGHT:
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+Radar_ammo_left:
+  If y>0 :GO_RIGHT2
+  If y<0 :GO_LEFT2
+  If y==0 :Zalp_left
+GO_RIGHT2:
+  Left
+  ACT FRONT
+  If D==1 : LOOK_FRONT
+  Step
+  Right
+  ACT FRONT
+  If obj[N]!=1 : GO_RIGHT2
+  If obj[N]>5 : FIGHT_FRONT
+  Step
+GOTO LOOK_FRONT
+GO_LEFT2:
+  Left
+GOTO L2
+L1:
+Right
+GOTO L2
+L2:
+  ACT FRONT
+  If D==1 : LOOK_FRONT
+  STEP
+  LEFT
+  ACT FRONT
+  If obj[N]>5 : Fight_front
+  If obj[N]!=1 : L1
+  Step
+GOTO LOOK_FRONT
+Zalp_left:
+  Left
+  ACT FRONT
+  If obj[N]!=4 : Destroy_Left
+  Right
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+DESTROY_LEFT:
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+Before_choice:
+  ACT FRONT
+  If R<175 : Choice
+
+  If D==1 : l15
+  Step
+GOTO LOOK_FRONT
+L15:
+  If R<50 : Demolish
+
+Choice:
+  If R>450 : Ch1
+  Left
+GOTO LOOK_FRONT
+Ch1:
+  Right
+GOTO LOOK_FRONT
+Demolish:
+  If M<20 : Choice
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+GOTO LOOK_FRONT
+Ammo_front:
+  Step
+GOTO LOOK_FRONT
+Ammo_right:
+  Right
+GOTO Ammo_r1
+Ammo_r1:
+  ACT FRONT
+  If obj[N]!=1 : LOOK_FRONT
+  Step
+GOTO Ammo_r1
+Ammo_back:
+  Right
+  Right
+GOTO Ammo_b1
+Ammo_b1:
+  ACT FRONT
+  If obj[N]!=1 : LOOK_FRONT
+  Step
+GOTO Ammo_b1
+Energy_front:
+  If E>12 : ReoCh
+  Step
+GOTO CHOICE
+ReoCh:
+  Right
+  Right
+  ACT FRONT
+  If D>3 : DesReac
+GOTO LOOK_FRONT
+DesReac:
+  Step
+  Step
+  Step
+  Left
+  Act Left
+  Left
+GOTO LOOK_FRONT
+Energy_right:
+  If E>12 : Choice
+  Right
+GOTO L19
+L19:
+  If E>12 : Reoch
+  Step
+GOTO L19
+Energy_back:
+  If E>12 : Choice
+  Right
+  Right
+GOTO L20
+L20:
+  If E>12 : Reoch
+  Step
+GOTO L20
+Fight_front:
+  If M<1 : Run
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+  Spy
+  If obj[N]>5 : Fight_front
+GOTO LOOK_FRONT
+Fight_right:
+  If M<1 : Run
+  Right
+  Right
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Left
+  Spy
+  If obj[N]>5 : Fight_front
+GOTO LOOK_FRONT
+Fight_back:
+  If M<1 : Run
+  Left
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  Right
+  Spy
+  If obj[N]>5 : Fight_back
+GOTO LOOK_FRONT
+Run:
+  ACT FRONT
+  If obj[N]>5 : NOGO
+  If obj[N]<5 : YGO
+NOGO:
+  Left
+  ACT FRONT
+  If obj[N]>5 : NOGO2
+  If obj[N]<5 : YGO
+YGO:
+  STEP
+GOTO LOOK_FRONT
+NOGO2:
+  Left
+  Step
+GOTO LOOK_FRONT
+END
+

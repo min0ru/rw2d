@@ -1,0 +1,188 @@
+robot "1"
+author "Paul1"
+
+color 0000ff
+
+ IMAGE 0 0 0 0 0 0 0 0
+ IMAGE 0 0 0 3 3 0 0 0
+ IMAGE 0 0 3 9 9 3 0 0
+ IMAGE 0 3 9 9 9 9 3 0
+ IMAGE 3 9 9 9 9 9 9 3
+ IMAGE 3 3 3 9 9 3 3 3
+ IMAGE 3 0 3 9 9 3 0 3
+ IMAGE 0 0 3 0 0 3 0 0
+
+
+front eye
+right gun
+
+start:
+o2=0
+start1:
+act front
+
+if n==6 : enemy_front
+if n==3 : box
+if n==1 : hole
+if n==4 : reactor
+if n==5 : beg
+move1:
+if D>2: move2
+if D==1: tupik
+move_one:
+step
+goto move_look
+
+reactor:
+if (E>8&&D>2&&M>0): firer
+if d==1 : reactor1
+step
+goto start
+
+firer:
+left
+act right
+right
+goto start
+
+hole:
+if d>1: l_step
+tupik:
+o1=R%2
+if o1==0 : l_right
+goto l_left
+
+l_step:
+o1=R%2
+if o1==1:tupik
+step
+goto start
+
+look_enemy:
+act front
+if n==6 : enemy_front
+ret
+
+
+reactor1:
+if E>10 : tupik
+o1=R%2
+if o1==0 : reactor_r
+reactor_l:
+left
+call look_enemy
+if E!=13 : start
+left
+goto move
+
+reactor_r:
+right
+call look_enemy
+if E!=13 :start
+right
+goto move    %%%%%%%%%
+  %%%%%
+
+look:
+act front
+if n==6 : enemy_front
+if n==3 : box
+if n==1 : hole
+if n==4 : reactor
+o1=R%3
+if (d!=1&&(o1==0||o1==1) : move_one
+ret
+
+move_look:
+call look
+move:                         % Движение на одну, на две или на три клетки
+o1=R%4
+if (o1==0||o1==2) : start                       %
+if o1==1 : L_right                                %
+L_left:                                           %
+left
+call look
+left
+goto start
+
+L_right:
+right
+call look
+right
+goto start                                      %
+                                               %  %  %
+move2:                                          % % %
+if D>3 : move_three                              %%%
+o1=R%2                                            %
+if o1==0: move_two
+step
+goto move
+
+move_two:
+step
+step
+goto move_look
+
+move_three:
+o1=R%3
+if o1==0: move_one
+if o1==1: move_two
+step
+step                                  %%%%%%%%%%%%%%%%%%%%%%%%%
+step
+goto move_look                             %%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+enemy_front:                               %%%%%%%%%%%%%%%%
+if M==0 : beg                              % Враг впереди %
+fire:                                      %%%%%%%%%%%%%%%%
+left
+act right
+act right
+act right
+if M==0: begf
+act right
+act right
+act right
+if M==0: begf
+right
+goto start
+
+beg:                                         % Бег от врага
+o1=R%2
+if o1==0 : begr
+begl:
+left
+step
+right
+goto start
+
+begr:
+right
+step
+left
+goto start
+
+begf:
+step
+goto start
+
+box:
+if d>2: move_three3
+if d>1: move_two2                                        % Контейнер впереди
+step
+goto start
+
+move_three3:
+step
+step
+step
+goto start
+
+move_two2:
+step
+step
+goto start
+
+
+end

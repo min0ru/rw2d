@@ -1,0 +1,91 @@
+%=======WSIMPLE.RW1======
+%Çàïóñê:        RW1_DUEL.EXE WSIMPLE.RW1
+ 
+ROBOT "MORPEX"
+ 
+ COLOR FF0000
+ IMAGE 0 0 0 8 8 E 0 0
+ IMAGE 0 0 0 8 8 0 0 0
+ IMAGE 8 8 8 8 8 8 8 8
+ IMAGE 8 8 8 8 8 8 8 8
+ IMAGE 0 8 8 8 8 8 8 0
+ IMAGE 0 0 8 8 8 8 0 0
+ IMAGE 0 0 0 8 8 0 0 0
+ IMAGE 0 0 E 0 0 E 0 0
+ 
+ FRONT EYE
+ BACK  GUN
+ RIGHT EYE
+ LEFT EYE
+AUTHOR  "ALIEN"
+START:
+ ACT FRONT
+ IF N!=6 : L1   % ÅÑËÈ  ÐÎÁÎÒ
+    RIGHT
+     RIGHT
+    ACT BACK
+    ACT  BACK
+    ACT BACK
+    ACT  BACK
+    ACT BACK
+     LEFT
+    LEFT
+    GOTO START
+ ACT  RIGHT
+ IF N!=6 : L1
+    LEFT
+    ACT  BACK
+    ACT BACK
+    ACT  BACK
+    ACT BACK
+    ACT  BACK
+    RIGHT
+    GOTO START
+ ACT  LEFT
+ IF N!=6 : L1
+    RIGHT
+    ACT  BACK
+    ACT BACK
+    ACT  BACK
+    ACT BACK
+    ACT  BACK
+    LEFT
+    GOTO  START
+ L1:
+ IF N!=3 : L2 % ÏÀÒÐÎÍÛ
+     STEP
+    GOTO START
+ L2:
+ IF N!=4 : L3  %ÐÅÀÊÒÎÐ
+ IF D==1 : L3
+    LABEL33:
+ IF  (E>7) : LABEL22
+    LEFT
+    GOTO LABEL33
+    LABEL22:
+     RIGHT
+    GOTO  START
+ L3:         %ÏÐÅÃÐÀÄÀ, ÐÀÑÑÒ. >1
+ IF D==1 : L4
+     f=R%2
+ IF f==1 : LABEL2
+    w=R%2
+ IF w==1 :  LABEL3
+    LEFT
+    GOTO  W_END
+ LABEL3:
+     RIGHT
+ W_END:
+    GOTO  START
+ LABEL2:
+    STEP
+    GOTO  START
+ L4:
+    v=R%2
+     RIGHT
+    GOTO O_END
+ LABEL4:
+     LEFT
+ O_END:
+    GOTO START
+END

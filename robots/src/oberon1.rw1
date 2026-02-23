@@ -1,0 +1,177 @@
+robot "Oberon#1"
+
+color 898989
+image 00000000
+image 80808080
+image 88888888
+image 78787878
+image 77777777
+image 7f7f7f7f
+image f00ff00f
+image f00ff00f
+
+FRONT EYE
+LEFT GUN
+right eye
+
+START:
+       DEF S[11]
+     S[0]=0
+     S[1]=1
+     S[2]=1
+     S[3]=2
+     S[4]=2
+     S[5]=3
+     S[6]=3
+     S[10]=1
+     eng=e
+     goto s1
+
+
+
+
+
+
+
+turn:
+     act right
+     if s[n]>=2:turnright
+     if d!=1:turnright
+     left
+     goto s1
+
+turnl:
+        left
+        goto s1
+turnright:
+          right
+          goto s1
+run:
+    if d>3:singleshot
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    step
+    if e<13:recharge
+    right
+    right
+    step
+    goto s1
+
+recharge:
+         eng=e
+         if e>12:s1
+         call scan
+         goto recharge
+
+scan:
+     left
+     act front
+     if s[n]==3:tl
+     ret
+
+echk:
+     act front
+     if d>=1:walk
+     right
+
+stepit:
+       step
+
+pause:
+        right
+        right
+        right
+        right
+        goto s1
+
+singleshot:
+           if e<13:trot
+           right
+           act left
+           goto s1
+
+
+retreat:
+        right
+        right
+        act 0
+        if s[n]==3:tl
+        right
+        step
+        eng=e
+        goto s1
+
+
+
+trot:
+     step
+     step
+     step
+     step
+     step
+     goto s1
+
+
+
+walk2:
+     if d>=5:trot
+     act right
+     if s[n]==3:tl2
+     step
+     goto s1
+
+runaway:
+        right
+        step
+        right
+        step
+        right
+        step
+tl2:
+    right
+tl:
+   right
+shoot:
+      act left
+      act left
+      act left
+      act left
+      act left
+      if m==0:retreat
+
+tenshot:
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        act left
+        left
+        act front
+        if s[n]==3:tl
+walk:
+     act right
+     if s[n]>=2:turnright
+     step
+
+s1:
+      ACT FRONT
+      if s[n]==3:tl
+      if n==3:walk2
+      if e<eng:retreat
+      if r<100:turn
+      if d==1:turn
+      if n==4:run
+      if d!=1:walk
+
+END

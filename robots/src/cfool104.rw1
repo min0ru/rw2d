@@ -1,0 +1,477 @@
+robot "ColorFoolBeta1.04"
+author "MadMidga"
+
+//face
+color 000000
+
+image C C C 0 7 E E E
+image C C C 0 7 E E E
+image C C C 0 7 E E E
+image 0 0 0 0 7 7 7 7
+image 7 7 7 7 0 0 0 0
+image A A A 7 0 B B B
+image A A A 7 0 B B B
+image A A A 7 0 B B B
+
+front eye
+left eye
+right eye
+back gun
+
++rw1_std.rwi          
+main()
+{
+  def main[11]={0,1,1,50,40,60,70,1,0,0,1}
+  def move[16]={0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15}
+call walk
+}
+//move...
+walk()
+{
+  act front
+  if(main[N]<D)
+  {
+   step
+   call rturn
+  }
+  else
+  {
+   if(main[N]>=60) call fire
+   if(main[N]>40)
+   {
+    step
+    goto move[D]
+   }
+   if(main[N]==40) call reactor
+  }
+  if(R<250) call lturn
+  call rturn
+}
+
+reactor()
+{
+if(E>12) call reactordstr
+if(D>1)
+  {
+   goto move[D]
+  }
+   left;left;
+energcheck:
+act front
+if(main[N]>50) goto reactorfirec
+act right
+if(main[N]>50) goto reactorfirer
+act left
+if(main[N]>50) goto reactorfirel
+right
+act right
+left
+if(main[N]!=40||E>=13) goto reactorleav
+goto energcheck
+}
+reactorleav:
+if(main[N]!=40) call walk
+act front
+if(D<3) call walk
+if(D>4)
+  {
+   step;step;step;step;act back
+   call walk
+  }
+step;step;act back
+call walk
+
+reactorfirec:
+left;left
+act back;act back;act back
+left;left
+act front
+  if(main[N]>=60) goto reactorfirec
+goto energcheck
+
+reactorfirer:
+left;
+act back;act back;act back
+right
+act right
+  if(main[N]>=60) goto reactorfirer
+goto energcheck
+
+reactorfirel:
+right
+act back;act back;act back
+left
+act left
+  if(main[N]>=60) goto reactorfirel
+goto energcheck
+
+rturn()
+{
+  act right
+  if(main[N]<D)
+  {
+   right
+   step
+   call lturn
+  }
+  else
+  {
+   if(main[N]>=60) call firer
+   if(main[N]>40)
+   {
+    right
+    step
+    goto move[D]
+   }
+   if(main[N]==40)
+    {
+     right
+     call reactor
+    }
+   if(D<2&&N!=10) call nowr
+   if(R<100)
+    {
+     act front
+     goto move[D]
+    }
+   call lturn
+  }
+}
+
+lturn()
+{
+  act left
+  if(main[N]<D)
+  {
+   left
+   step
+   call rturn
+  }
+  else
+  {
+   if(main[N]>=60) call firel
+   if(main[N]>40)
+   {
+    left
+    step
+    goto move[D]
+   }
+    if(main[N]==40)
+    {
+     left
+     call reactor
+    }
+   if(D<2&&N!=10) call nowl
+   if(R<100)
+    {
+     act front
+     goto move[D]
+    }
+   call rturn
+  }
+}
+
+
+nowr:
+act front
+  if(D>1||main[N]==50)
+   {
+    call walk
+   }
+act left
+  if(D>1||main[N]==50)
+   {
+    left
+    call walk
+   }
+  if(D<2) goto fullturn
+call walk
+nowl:
+act front
+  if(D>1||main[N]==50)
+   {
+    call walk
+   }
+act right
+  if(D>1||main[N]==50)
+   {
+    right
+    call walk
+   }
+  if(D<2) goto fullturn
+call walk
+
+fullturn:
+right;right
+call walk
+
+m15:
+step
+m14:
+step
+m13:
+step
+m12:
+step
+m11:
+step
+m10:
+step
+m9:
+step
+m8:
+step
+m7:
+step
+m6:
+step
+m5:
+step
+m4:
+step
+m3:
+step
+m2:
+step
+m1:
+call walk
+
+reactordstr()
+{
+  if(D>2)
+  {
+   left
+   left
+   act back
+   call walk
+  }
+  if(D==2)
+  {
+   left
+   act left
+    if(D>1||main[N]==50)
+    {
+     left
+     step
+     act back
+     call walk
+    }
+  goto badeffort
+  }
+
+  left
+  act left
+  if(D>2||D==2&&main[N]==50)
+  {
+   left
+   step
+   step
+   act back
+   call walk
+  }
+badeffort:
+  right;right
+badeffort1:
+  act left
+  if(D>1||main[N]==50)
+   {
+    left
+    step
+    act right
+    if(D>1||main[N]==50)
+     {
+      right
+      goto move[D]
+     }
+    act left
+     if(D>1||main[N]==50)
+     {
+      left
+      goto move[D]
+     }
+    act front
+    if(D>1||main[N]==50) goto move[D]
+   }
+   else
+   {
+   }
+  act right
+  if(D>1||main[N]==50)
+   {
+    right
+    step
+    act left
+    if(D>1||main[N]==50)
+     {
+      left
+      goto move[D]
+     }
+    act right
+    if(D>1||main[N]==50)
+     {
+      right
+      goto move[D]
+     }
+   goto fullturn
+   }
+}
+
+
+//WAR!!!
+
+coward:
+act right
+  if(D>1||main[N]==50)
+   {
+    right
+    goto move[D]
+   }
+act left
+  if(D>1||main[N]==50)
+   {
+    left
+    goto move[D]
+   }
+probivnik:
+if(N==2&&M>4)
+  {
+   right
+   act back
+   act back
+   act back
+   act back
+   act back
+   left
+   left
+   step
+   call walk
+  }
+goto move[D]
+
+firer()
+{
+  left
+  goto fire1
+}
+
+firel()
+{
+  right
+  goto fire1
+}
+
+fire()
+{
+  right; right
+  fire1:
+  act back;act back;act back;act back;act back
+fires:
+  spy
+  if(main[N]>=60&&M>5)
+   {
+   act back;act back;act back;act back;act back
+   if(M<5||E<5) goto coward
+   act back;act back;act back
+   }
+   if(M<5||E<5) goto coward
+  act right
+   if(D>1||main[N]==50) call rfight
+goto fire2
+rfight()
+  {
+    right;step;right;right
+    act left
+    if(main[N]>=60) call firel
+    if(M<5||E<5)
+     {
+      left
+      goto coward
+     }
+    act front
+    if(main[N]>=60) call fire
+    step
+    act left
+     if(main[N]>=60)
+      {
+       right
+       act back;act back;act back;act back
+       call rfight
+      }
+    right
+    right
+    step
+    act right
+     if(main[N]>=60) call firer
+    right
+    right
+    act front
+    if(main[N]>=60) call fire
+    step
+    act left
+     if(main[N]>=60)
+      {
+       right
+       act back;act back;act back;act back
+       call rfight
+      }
+    call walk
+  }
+fire2:
+act left
+   if(D>1||main[N]==50) call lfight
+goto fire3
+lfight()
+  {
+     left
+     step
+     left
+     left
+     act right
+     if(main[N]>=60) call firer
+     if(M<5||E<5)
+     {
+      right
+      goto coward
+     }
+     act front
+    if(main[N]>=60) call fire
+     step
+     act right
+      if(main[N]>=60)
+      {
+      step
+      left
+      act back;act back;act back;act back
+      call lfight
+      }
+     right
+     right
+     step
+     act left
+      if(main[N]>=60) call firel
+     right
+     right
+     act front
+    if(main[N]>=60) call fire
+     step
+     if(main[N]>=60)
+      {
+      step
+      left
+      act back;act back; act back;act back
+      call lfight
+      }
+     call walk
+  }
+fire3:
+    act front
+     if(D>1||main[N]==50)
+     {
+      step
+      goto fires
+     }
+    right
+    right
+    step
+    goto coward
+}

@@ -1,0 +1,313 @@
+ROBOT "EVIL1"
+
+COLOR AAAAAA
+
+FRONT EYE
+RIGHT GUN
+BACK EYE	
+LEFT EYE		
+
+IMAGE 00044000	
+IMAGE 00044000	
+IMAGE 00444400	
+IMAGE 00444400	
+IMAGE 04444440	
+IMAGE 04444440	
+IMAGE 44444444	
+IMAGE 00044000	
+
+START:
+	DEF Obj[11]
+% safe
+	Obj[0]=0
+	Obj[2]=1
+	Obj[10]=1
+% hole danger
+	Obj[1]=2
+% item
+	Obj[3]=3
+	Obj[4]=3
+% Hostile
+	Obj[5]=4
+	Obj[6]=4
+
+	Looped=0
+
+Loop:
+	Looped=1-Looped
+	IF looped==0 : Scan
+	GOTO Move
+GOTO Loop
+
+% ****** SCAN ********
+Scan:
+	ACT LEFT
+	IF Obj[N]>2 : ThingLeft
+	ACT BACK
+	IF Obj[N]>2 : ThingAft
+	IF R>500 : GoLeft
+	RIGHT	
+GOTO Loop
+
+GoLeft:
+	LEFT	
+GOTO Loop
+
+ThingAhead:
+	IF Obj[N]==4 : EnemyAhead
+	IF N==3 : BoxAhead
+GOTO ReactorAhead
+
+ThingLeft:
+	LEFT
+	IF Obj[N]==4 : EnemyAhead
+	IF N==3 : BoxAhead
+GOTO ReactorAhead
+
+ThingAft:
+	RIGHT
+	IF Obj[N]==4 : EnemyRight
+	RIGHT
+	IF N==3 : BoxAhead
+GOTO ReactorAhead
+
+% ***** MOVEMENT ******
+
+Move:
+	ACT FRONT
+	IF Obj[N]>2 : ThingAhead
+	IF D==1 : RandomDir
+	IF R>700 : HalfDist
+	IF N!=1 : MoveToCol
+GOTO MoveTo
+
+HalfDist:
+	IF R>700 : ThirdDist
+	DIST=D/2
+	IF DIST<1 : Loop
+	hdlp:
+		STEP
+		DIST=DIST-1
+	IF DIST>0 : hdlp
+GOTO Loop
+
+ThirdDist:
+	DIST=D/3
+	IF DIST<1 : Loop
+	tdlp:
+		STEP
+		DIST=DIST-1
+	IF DIST>0 : tdlp
+GOTO Loop
+
+MoveToCol:
+	ACT FRONT
+	IF Obj[N]==4 : EnemyAhead
+	ACT BACK
+	IF Obj[N]==4 : EnemyAft
+	STEP
+	STEP
+	STEP
+	STEP
+	IF N==0 : MoveToCol
+GOTO Loop
+
+MoveTo:
+	DIST=D-1
+	IF DIST==0 : Loop
+	MvToLP:
+		DIST=DIST-1
+		STEP
+	IF DIST>0 : MvToLP
+GOTO Loop
+
+RandomDir:
+	looped=1-looped
+	IF R>500 : GoLeft
+	RIGHT
+GOTO Loop
+
+BoxAhead:
+	IF D>4 : BoxAcel
+	for=0
+	BoxAhLP:
+		for=for+1
+		STEP
+	IF for<D : BoxAhLP
+GOTO Loop
+
+BoxAcel:
+	STEP
+	STEP
+	STEP
+	STEP
+	for=4
+GOTO BoxAhLP
+
+ReactorAhead:
+	IF E<13 : GoReactor
+	IF D>2 : BlowReactor
+	GOTO RandomDir
+GoReactor:
+	for=0
+	ReAhLP:
+		STEP
+		STEP
+		STEP
+		IF obj[N]==4 : EnemyAhead
+	IF N==0 : ReAhLP
+	Charge:
+		ACT LEFT
+		IF Obj[N]==4 : EnemyLeft
+		ACT BACK
+		IF Obj[N]==4 : EnemyAft
+	IF E<13 : Charge
+% Destroy Reactor if possible	
+	IF D<3 : Loop
+	RIGHT
+	RIGHT
+	STEP
+	STEP
+	RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop
+	
+
+BlowReactor:
+	IF M==0 : MoveToCol
+	LEFT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+	RIGHT
+GOTO Loop
+
+EnemyLeft:
+	LEFT
+	LEFT
+	IF K<=5 : Fire5
+	IF K<=10:Fire10
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop
+
+EnemyAft:
+	RIGHT
+	IF K<=5 : Fire5
+	IF K<=10:Fire10
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop
+
+EnemyAhead:
+	LEFT
+	IF K<=5 : Fire5
+	IF K<=10:Fire10
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop
+
+Fire10:
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop
+
+Fire5:
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop	
+
+EnemyRight:
+	IF K<=5 : Fire5
+	IF K<=10:Fire10
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	ACT RIGHT
+	IF M==0 : AmmoHunt
+GOTO Loop	
+
+% **** AmmoHunt, search for ammo ***
+AmmoHunt:
+	ACT LEFT
+	IF N==3 : AmmoLeft
+	ACT FRONT
+	IF N==3 : BoxAhead
+	IF D==1 : TurnHunt
+	STEP
+	ACT LEFT
+	IF N==3 : AmmoLeft
+	ACT FRONT
+	IF D==1 : TurnHunt
+	IF R>800 : TurnHunt
+	STEP
+GOTO AmmoHunt
+
+TurnHunt:
+	LEFT
+GOTO AmmoHunt
+
+AmmoLeft:
+	LEFT
+GOTO BoxAhead
+
+
+END

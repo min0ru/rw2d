@@ -1,0 +1,103 @@
+   % ================= SRIDER.RW1 ==================
+   ROBOT "StarRider Slow"
+   COLOR 000000
+IMAGE E 0 0 E E 0 0 E
+IMAGE 0 E 0 E E 0 E 0
+IMAGE 0 0 F F F F 0 0
+IMAGE E E F F F F E E
+IMAGE E E F F F F E E
+IMAGE 0 0 F F F F 0 0
+IMAGE 0 E 0 E E 0 E 0
+IMAGE E 0 0 E E 0 0 E
+     FRONT EYE
+     RIGHT EYE
+     BACK  GUN
+     LEFT  EYE
+   START:
+     
+     ACT FRONT        % Look in front
+     if N!=6 : L2
+     IF M=0 : L2
+     GOTO SHOOT   
+     SHOOT:
+        STEP          % If there is a robot there then
+        RIGHT
+        RIGHT
+        ACT BACK
+        ACT BACK
+        ACT BACK
+        RIGHT
+        RIGHT         % shoot
+        GOTO START
+     
+     L2:
+     if N!=3 : LNUKE     % If there is a box with missles then
+        STEP          % go ahead
+        GOTO START
+     LNUKE:
+     IF N!=4 : L9       %IF THERES a nUKE AHEAD
+     IF E==13 : L9      %AND ENERGY IS NOT 13
+     STEP               %GO FORWARD
+     GOTO START
+     L4:              % If there is neither box nor robot NOR NUKE then
+        ACT FRONT              % it means that there is a barrier in the direction
+        IF D==1 : L5
+                      % If the distance from it is greater then 1 then
+        STEP
+                      % make a step
+        goto START
+     L5:
+     
+     IF R<500 : L8
+        RIGHT
+        GOTO START           % If the barrier is in the next cell
+                           % turn to right
+     L8:
+     LEFT
+     GOTO START
+L9:
+ ACT LEFT         %LOOK LEFT
+     if N!=6 : L10
+     IF M=0 : L10
+             %IF THERES A ROBOT THEN
+        RIGHT
+        ACT BACK
+        ACT BACK      %SHOOT
+        ACT BACK
+        RIGHT
+        GOTO START
+L10:
+  if N!=3 : LNUKE2
+        LEFT     % If there is a box with missles then
+        STEP          % go ahead
+        GOTO START
+LNUKE2:
+     IF N!=4 : L15       %IF THERES a nUKE AHEAD
+     IF E==13 : L15
+     LEFT      %AND ENERGY IS NOT 13
+     STEP               %GO FORWARD
+     GOTO START
+ L15:
+      ACT RIGHT        %LOOK RIGHT
+     if N!=6 : L11
+     IF M=0 : L11
+            %IF THERE IS A ROBOT THEN
+        LEFT
+        ACT BACK
+        ACT BACK      %SHOOT
+        ACT BACK
+        LEFT
+        GOTO START
+L11:
+    if N!=3 : LNUKE3
+        RIGHT     % If there is a box with missles then
+        STEP          % go ahead
+        GOTO START
+LNUKE3:
+     IF N!=4 : L4
+     IF E==13 : L4       %IF THERES a nUKE AHEAD
+     RIGHT      %AND ENERGY IS NOT 13
+     STEP               %GO FORWARD
+     GOTO START
+   END
+

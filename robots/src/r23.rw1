@@ -1,0 +1,367 @@
+robot "Tiger 2"
+ color 000000
+ image c0e00c0e
+ image e0c00e0c
+ image c0e00c0e
+ image e0c00e0c
+ image c0e00c0e
+ image e0c00e0c
+ image c0e00c0e
+ image e0c00e0c
+ front eye
+ right gun
+ back eye
+ left eye
+ start:
+ def ob[11]
+  ob[0]=3
+  ob[3]=5
+  ob[4]=4
+  ob[10]=2
+  ob[1]=6
+  ob[2]=1
+  ob[5]=7
+  ob[6]=8
+  %%%%%%%%%%%%%%%%%%%%%%
+  start1:
+  goto l1
+  %%%%%%%%%%%%%%%%%%%%%%
+  l1:
+  act front
+  if ob[n]>6 : atac
+  if ob[n]=5 : vzat
+  if ob[n]=4 : popoln
+  act left
+  if ob[n]>6 : atacl
+  if ob[n]=5 : vzatl
+  if ob[n]=4 : popolnl
+  act back
+  if ob[n]>6 : atacb
+  if ob[n]=5 : vzatb
+  if ob[n]=4 : popolnb
+  right
+  act front
+  if ob[n]>6 : atac
+  if ob[n]=5 : vzat
+  if ob[n]=4 : popolnp
+  left
+  goto l2
+  %%%%%%%%%%%%%%%%%%%%%%%
+  l2:
+  act back
+  if ob[n]>6 : atac
+  act front
+  if ob[n]>6 : atac
+  if d==1 : l3
+  if r<100 : povor
+  step
+  goto start1
+  povor:
+  if r>500 : ll
+  right
+  goto start1
+  ll:
+  left
+  goto start1
+  %%%%%%%%%%%%%%%%%%%%%%%
+  l3:
+  act back
+  if ob[n]>6 : atac
+  if r<100 : prob
+  if r>500 : ll1
+  right
+  goto start1
+  ll1:
+  left
+  goto start1
+  prob:
+  act front
+  if m<=9 : l3
+  if ob[n]=1 : prob1
+  goto l3
+  prob1:
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  right
+  goto l1
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%
+  atac:
+  a=d
+  if m<=4 : sm
+  if e<=4 : sm
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  if m<=4 : start1
+  if e<=4 : start1
+  right
+  act front
+  if ob[n]>6 : atac
+  goto poisk
+  poisk:
+  act front
+  if a<=3 : l1
+  if a<=6 : isk
+  if a<=10 : isk1
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  right
+  act front
+  if ob[n]>6 : atac
+  act back
+  if ob[n]>6 : atac
+  goto rad
+  goto l1
+  isk:
+  step
+  step
+  step
+  right
+  act front
+  if ob[n]>6 : atac
+  act back
+  if ob[n]>6 : atac
+  goto rad
+  goto l1
+  isk1:
+  step
+  step
+  step
+  step
+  step
+  step
+  right
+  act front
+  if ob[n]>6 : atac
+  act back
+  if ob[n]>6 : atac
+  goto rad
+  atacl:
+  a=d
+  left
+  if m<=4 : sm
+  if e<=4 : sm
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  if m<=4 : start1
+  if e<=4 : start1
+  right
+  act front
+  if ob[n]>6 : atac
+  goto poisk
+  atacb:
+  a=d
+  right
+  right
+  if m<=4 : sm
+  if e<=4 : sm
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  if m<=4 : start1
+  if e<=4 : start1
+  right
+  act front
+  if ob[n]>6 : atac
+  goto poisk
+  vzat:
+  act front
+  if ob[n]>6 : atac
+  act back
+  if ob[n]>6 : atac
+  step
+  goto l1
+  vzatl:
+  left
+  step
+  goto l1
+  vzatb:
+  left
+  left
+  step
+  goto l1
+  popoln:
+  act front
+  if ob[n]>6 : atac
+  if e>=13 : vz
+  step
+  goto start1
+  vz:
+  if r>100 : l3
+  act front
+  if d>=3 : vz1
+  act back
+  if d<=2 : l3
+  left
+  left
+  step
+  step
+  step
+  right
+  act right
+  right
+  goto start1
+  vz1:
+  if m<=0 : l3
+  left
+  act right
+  goto start1
+  popolnl:
+  if e>=13 : l2
+  left
+  step
+  goto l1
+  popolnb:
+  if e>=13 : l2
+  left
+  left
+  step
+  goto l1
+  popolnp:
+  if e>=13 : otex
+  step
+  goto l1
+  otex:
+  if r<100 : vz
+  left
+  goto l2
+  sm:
+  act left
+  if d==1 : sm1
+  step
+  goto start1
+  sm1:
+  right
+  act front
+  if d==1 : smer
+  step
+  goto start1
+  smer:
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  act right
+  goto start1
+  %%%%%%%%%%%%%%%%%%%%%%
+  rad:
+  if e<8 : start1
+  radar 6
+  if y=0 : px
+  if y>0 : pxbol
+  if y<0 : pxmen
+  goto start1
+  px:
+  if x=0 : start1
+  if x>0 : rr
+  if x<0 : rl
+  goto start1
+  rr:
+  right
+  act front
+  if ob[n]>6 : atac
+  goto start1
+  rl:
+  left
+  act front
+  if ob[n]>6 : atac
+  goto start1
+  pxbol:
+  if x>0 : 2tht
+  if x<0 : 4tht
+  goto start1
+  2tht:
+  right
+  if d=1 : spez
+  step
+  left
+  act front
+  if ob[n]>6 : atac
+  goto 2tht
+  4tht:
+  right
+  if d=1 : spez
+  step
+  left
+  act front
+  if ob[n]>6 : atac
+  right
+  right
+  goto 4tht
+  pxmen:
+  if x>0 : 1tht
+  if x<0 : 3tht
+  goto start1
+  1tht:
+  left
+  if d=1 : spez
+  step
+  right
+  if ob[n]>6 : atac
+  goto 1tht
+  3tht:
+  left
+  if d=1 : spez
+  step
+  left
+  if ob[n]>6 : atac
+  left
+  left
+  goto 3tht
+  spez:
+  if m<5 : l3
+  act front
+  if ob[n]=1 : ppr
+  if ob[n]=2 : l3
+  if ob[n]=5 : sobr
+  goto start1
+  ppr:
+  if m<35 : l3
+  left
+  act right
+  act right
+  act right
+  act right
+  act right
+  goto rad
+  sobr:
+  step
+  goto rad
+  end
+
+

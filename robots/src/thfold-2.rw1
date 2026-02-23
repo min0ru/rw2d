@@ -1,0 +1,404 @@
+ROBOT "Threefold-2"
+
+
+        COLOR FFD010
+        image a a a c c a a a
+        image a a c c c c a a
+        image a c c c c c c a
+        image a a a c c a a a
+        image c a a c c a a c
+        image c c a c c a c c
+        image c c c c c c c c
+        image a a a c c a a a
+
+        front eye
+        right  gun
+        left  eye
+        back eye
+
+START:
+        def animy[10]={0,1,1,1,2,3,3}
+cycle:
+        act front
+        if animy[N]==3 : ff1
+        if N==3 : fammo1
+        if N==4 : fre1
+c9:
+        if d>1 : c1
+c6:     
+        right
+c7:
+        act back
+        if animy[N]==3 : fb1
+        if N==3 : bammo1
+        if N==4 : bre1
+c11:
+        if d>1 : c2
+c8:
+        act front
+        if animy[N]==3 : ff2
+        if n==3 : fammo1
+        if n==4 : fre2
+c12:
+        if d>1 : c3
+        right
+c3:
+        step
+        goto cycle
+c2:
+        act front
+        if animy[N]==3 : ff3
+        if n==3 : fammo1
+        if n==4 : fre3
+c13:
+        if d=1 : c4
+        if R>500 : c5
+c4:
+        left
+        left
+c5:
+        step
+        goto cycle
+c1:
+        act back
+        if animy[N]==3 : fb2
+        act left
+        if animy[N]==3 : lf1
+        if n==3 : lammo1
+        if n==4 : lre1
+c10:
+        if R<100 : c6
+        step
+        goto cycle
+ff1:
+        left
+ff1_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if d>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+ff1_2:
+        if m==0 : ff1_3
+        spy
+        if n==0 : ff1_2
+        if animy[n]==3 : ff1_1
+ff1_3:
+        right
+        goto cycle
+ff1_4:
+        step
+        right
+        right
+        spy
+        if animy[N]<>3 : cycle
+ff1_5:
+        act front
+        if N==3 : ff1_5
+        act front
+        if N==3 : ff1_5
+        if m==0 : cycle
+        step
+        act left
+        if animy[N]<>3 : cycle
+        left
+        left
+        if m>0 : ff1_1
+        goto cycle
+ff1_6:
+        left
+        left
+        step
+        left
+        goto cycle
+ff2:
+        left
+ff2_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if D>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+ff2_2:
+        if m==0 : ff2_3
+        spy
+        if n==0 : ff2_2
+        if animy[n]==3 : ff2_1
+ff2_3:
+        right
+        goto c8
+ff3:
+        left
+ff3_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if D>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+ff3_2:
+        spy
+        if m==0 : ff3_3
+        if n==0 : ff3_2
+        if animy[n]==3 : ff3_1
+ff3_3:
+        right
+        goto c2
+
+fb1:
+        right
+fb1_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if D>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+fb1_2:
+        spy
+        if m==0 : fb1_3
+        if n==0 : fb1_2
+        if animy[n]==3 : fb1_1
+fb1_3:
+        left
+        goto c7
+fb2:
+        right
+fb2_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if D>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+fb2_2:
+        spy
+        if m==0 : fb2_3
+        if n==0 : fb2_2
+        if animy[n]==3 : fb2_1
+fb2_3:
+        left
+        goto c1
+        
+lf1:
+        right
+        right
+lf1_1:
+        act right
+        act right
+        act right
+        act right
+        act right
+        act front
+        if D>1 : ff1_4
+        act back
+        if d>1 : ff1_6
+lf1_2:
+        if m==0 : lf1_3
+        spy
+        if n==0 : lf1_2
+        if animy[n]==3 : lf1_1
+lf1_3:
+        right
+        right
+        goto c1
+
+fammo1:
+        if d>=16 : fammo1_16
+        if d>=8 : fammo1_8
+        if d>=4 : fammo1_4
+        if d>=2 : fammo1_2
+        step
+        goto cycle
+fammo1_16:
+        call st16
+        goto cycle
+fammo1_8:
+        call st8
+        goto cycle
+fammo1_4:
+        step
+        step
+        step
+        step
+        goto cycle
+fammo1_2:
+        step
+        step
+        goto cycle
+bammo1:
+        left
+        left
+        goto fammo1
+lammo1:
+        left
+        goto fammo1
+fre1:
+        if E<13 : fre1_2
+        if D<5 : c9
+        left
+        act right
+        right
+        goto c9
+fre1_2:
+        if d>16 : fammo1_16
+        if d>8 : fammo1_8
+        if d>4 : fammo1_4
+        if d>2 : fammo1_2
+        if d=1 : fz1
+        step
+        goto cycle
+lre1:
+        if e<13 : lre1_2
+        if d<5 : c10
+        left
+        left
+        act right
+        left
+        left
+        goto c10
+lre1_2:
+        left
+        goto cycle
+bre1:
+        if e<13 : bre1_2
+        if d<5: c11
+        right
+        act right
+        left
+        goto c11
+bre1_2:
+        left
+        left
+        goto cycle
+fre2:
+        if e<13 : fre1_2
+        if d<5 : c12
+        left
+        act right
+        right
+        goto c12
+fre3:
+        if e<13 : fre1_2
+        if d<5 : c13
+        left
+        act right
+        right
+        goto c13
+fz1:
+        left
+        call fch
+        left
+        call fch
+        left
+        call fch
+        left
+        if e==13 : fz2
+        goto  fre1
+fz2:
+        left
+        left
+        goto cycle
+fch:
+        act front
+        if animy[N]==3 : fchfire
+        if N==1 : fchole
+fch1:
+        ret
+fchole:
+        radar 6
+        if X<>0 : fch1
+        if Y<2 : fch1
+fchlfire:
+        left
+fchlfire1:
+        act right
+        act right
+        if M==0 : fchlfire3
+fchlfire2:
+        spy
+        if N==0 : fchlfire2
+        if N==6 : fchlfire1
+fchlfire3:
+        right
+        ret
+
+fchfire:
+        left
+        act right
+        act right
+        act right
+fchfire1:
+        act right
+        act right
+        if M==0 : fchfire3
+fchfire2:
+        spy
+        if n==0 : fchfire2
+        if animy[N]==3 : fchfire1
+fchfire3:
+        right
+        ret
+
+st1:
+        step
+        ret
+st2:
+        step
+        step
+        ret
+
+st4:
+        step
+        step
+        step
+        step
+        ret
+st8:
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        ret
+st16:
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        step
+        ret
+END

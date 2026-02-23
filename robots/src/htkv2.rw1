@@ -1,0 +1,148 @@
+   ROBOT "HTK Ver2.0"
+
+     COLOR F001FF
+
+     FRONT EYE
+     LEFT  GUN
+
+   START:
+
+     DEF turnDirection[1]
+
+     turnDirection[0] = 1
+
+     % First, let's find as many missiles as possible, then fight.
+
+     Say "On the hunt..."
+
+     HUNT:
+
+     ACT FRONT
+
+       if N==0 : MOVE
+
+       if N!=6 : A_MISSILE 
+         turnDirection[0] = -turnDirection[0]
+         GOTO TURN
+ 
+     A_MISSILE:
+       if N!=3 : MOVE  % If there is a box with missles then
+         STEP          % go ahead
+         if M>30 : KILL
+         GOTO HUNT
+
+     MOVE:
+       if D==1 : TURN     
+         STEP
+       if D==2 : TURN
+         STEP
+       if R>900 : TURN
+       if D==3 : TURN
+         STEP
+       if R>900 : TURN
+       if D==4 : TURN
+         STEP
+       if R>800 : TURN
+         GOTO HUNT
+
+     TURN:
+       if T>1000 : KILL
+       if R>500 : HUNT_RIGHT
+
+     HUNT_LEFT:
+       LEFT
+       GOTO HUNT
+
+     HUNT_RIGHT:
+       RIGHT
+       GOTO HUNT
+
+     KILL:
+
+     SAY "Say your prayers..."
+
+     LOOP:
+
+       if M>0 : ENEMY_HUNT
+         SAY "Missile Hunt..."
+         GOTO Gather
+
+       if E>4 : ENEMY_HUNT
+         SAY "Energy Hunt..."
+         GOTO Gather
+
+       % Otherwise, look for enemies
+
+     ENEMY_HUNT:
+
+     ACT FRONT        % Look in front
+     if N!=6 : LOOK_FOR_MISSILE
+       RIGHT
+       ACT LEFT      % shoot
+       ACT LEFT
+       ACT LEFT
+       ACT LEFT
+       LEFT
+       GOTO LOOP
+
+     LOOK_FOR_MISSILE:
+       if N!=3 : L3     % If there is a box with missles then
+         STEP          % go ahead
+         GOTO LOOP
+
+     L3:              % If there is neither box nor robot then
+                      % it means that there is a barrier in the direction 
+       if D==1 : L4     % If the distance from it is greater then 1 then
+         STEP
+         if D==2 : TURN
+         STEP
+         if D==3 : TURN
+         STEP
+         if R>800 : L4
+         GOTO LOOP
+
+     L4:
+       if turnDirection[0]==1 : TURN_RIGHT
+
+     TURN_LEFT:
+       LEFT
+       if R>800 : SWITCH_DIRECTION
+       GOTO LOOP
+
+     TURN_RIGHT:
+       RIGHT
+       if R>800 : SWITCH_DIRECTION
+       GOTO LOOP
+
+     TURN_AROUND:
+       RIGHT
+       RIGHT
+       GOTO LOOP
+
+     SWITCH_DIRECTION:
+       turnDirection[0] = -turnDirection[0]
+       GOTO LOOP
+
+     GATHER:
+
+       ACT FRONT
+       if N==3 : FOUND_MISSILES
+       if N==4 : FOUND_REACTOR
+       if D==1 : M4     % If the distance from it is greater then 1 then
+         STEP
+         GOTO LOOP
+
+     FOUND_MISSILES:
+       STEP
+       GOTO LOOP
+
+     FOUND_REACTOR:
+       if D==1 : M4
+       STEP
+       GOTO LOOP
+
+     M4:
+       if turnDirection[0]==1 : TURN_RIGHT
+       GOTO TURN_LEFT
+
+   END

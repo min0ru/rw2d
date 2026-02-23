@@ -1,0 +1,234 @@
+robot "Primus 0"
+   color 000000
+% красный крест на белом поле...
+   image f f f c c f f f
+   image f f f c c f f f
+   image c c c c c c c c
+   image c c c c c c c c
+   image f f f c c f f f
+   image f f f c c f f f
+   image f f f c c f f f
+   image f f f c c f f f
+   front gun
+   back gun
+   left eye
+   right eye
+
+start:
+
+Search_L_0:
+   to_go=0
+Search_L:
+   %say "Search_L"
+   %print to_go
+   act left
+   %print n
+   if n!=6 : sL_not_robot
+      %say "Robot"
+      if e<k : sL_he_is_strong
+         left
+         act front
+         act front
+         act front
+         act front
+         act front
+         act front
+         act front
+         right
+         goto Search_L
+sL_he_is_strong:
+         right
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         left
+         goto sL_fwd         % когда-н будет goto away
+sL_not_robot:
+   if n==5 : sL_fwd             % AWAY NOW!!!
+   if n!=3 : sL_not_bullets
+      %say "Bullets"
+      if m<=50 : sL_1
+      if d<=2 : sL_1
+         left                % можно расстрелять
+         act front
+         right
+         goto sL_2
+sL_1:                        % будем брать
+         to_go=d
+         left
+         goto Take_R
+sL_2:
+sL_not_bullets:
+   if n!=4 : sL_not_reactor
+      %say "Reactor"
+      if e<13 : sL_3
+      if d<=3 : sL_4
+         left                % можно расстрелять
+         act front
+         right
+         goto sL_4
+sL_3:                        % будем брать
+         to_go=d-1
+         left
+         goto Take_L
+sL_4:
+sL_not_reactor:
+% ничего интересного, можно поменять направление, а можно и не менять
+   if r<170 : sL_turn
+sL_fwd:
+      if to_go==0 : sL_turn
+         step
+         to_go=to_go-1
+         goto Search_L
+sL_turn:
+      to_go=d-1
+      left
+      if to_go!=0 : Search_R
+      to_go=0
+sL_6:
+      act left
+      if d<1 : sL_6
+      to_go=d-1
+      left
+      goto Search_L
+
+%%% такой же вправо
+
+Search_R_0:
+   to_go=0
+Search_R:
+   %say "Search_R"
+   %print to_go
+   act right
+   %print n
+   if n!=6 : sR_not_robot
+      %say "Robot"
+      if e<k : sR_he_is_strong
+         right
+         act front
+         act front
+         act front
+         act front
+         act front
+         act front
+         act front
+         left
+         goto Search_R
+sR_he_is_strong:
+         left
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         act back
+         right
+         goto sR_fwd         % когда-н будет goto away
+sR_not_robot:
+   if n==5 : sR_fwd             % AWAY NOW!!!
+   if n!=3 : sR_not_bullets
+      %say "Bullets"
+      if m<=50 : sR_1
+      if d<=2 : sR_1
+         right                % можно расстрелять
+         act front
+         left
+         goto sR_2
+sR_1:                        % будем брать
+         to_go=d
+         right
+         goto Take_L
+sR_2:
+sR_not_bullets:
+   if n!=4 : sR_not_reactor
+      %say "Reactor"
+      if e<13 : sR_3
+      if d<=3 : sR_4
+         right                % можно расстрелять
+         act front
+         left
+         goto sR_4
+sR_3:                        % будем брать
+         to_go=d-1
+         right
+         goto Take_R
+sR_4:
+sR_not_reactor:
+% ничего интересного, можно поменять направление, а можно и не менять
+   if r<170 : sR_turn
+sR_fwd:
+      if to_go==0 : sR_turn
+         step
+         to_go=to_go-1
+         goto Search_R
+sR_turn:
+      to_go=d-1
+      right
+      if to_go!=0 : Search_L
+      to_go=0
+sR_6:
+      act right
+      if d<1 : sR_6
+      to_go=d-1
+      right
+      goto Search_R
+
+
+%%%%%%%%%%%% подобрать то что плохо лежит, почти не смотрим по сторонам
+t_0:
+   step
+Take_L:
+   %say "Take"
+   %print to_go
+   act left
+   if n!=6 : t_gogogoL
+      left
+      act front
+      act front
+      act front
+      act front
+      act front
+      act front
+      act front
+      right
+t_gogogoL:
+   to_go=to_go-1
+   if to_go<0 : sL_turn
+   step
+Take_R:
+   %say "Take"
+   %print to_go
+   act right
+   if n!=6 : t_gogogoR
+      right
+      act front
+      act front
+      act front
+      act front
+      act front
+      act front
+      act front
+      left
+t_gogogoR:
+   to_go=to_go-1
+   if to_go>=0 : t_0
+   goto sR_turn
+
+end

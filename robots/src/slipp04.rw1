@@ -1,0 +1,135 @@
+ROBOT "SLIPPERY-4"
+  COLOR 000000
+%   FRONT GUN  % спереди пушка
+   BACK  GUN  % сзади пушка
+   LEFT  GUN  % слева пушка
+%   RIGHT GUN  % справа пушка
+   FRONT EYE  % спереди Глаз
+%   BACK  EYE  % сзади Глаз
+%   LEFT  EYE  % слева Глаз
+   RIGHT EYE  % справа Глаз
+
+  image  F  F  F  0  0  F  F  F
+  image  F  F  0  F  F  0  F  F
+  image  F  0  F  F  F  F  F  F
+  image  F  F  0  0  F  F  F  F
+  image  F  F  F  0  0  F  F  F
+  image  F  F  F  F  F  0  F  F
+  image  F  0  F  F  0  F  F  F
+  image  F  F  0  0  F  F  F  F
+START:
+  def obj[11]
+  obj[1]=0  %  1 - яма
+  obj[10]=1 % 10 - стены
+  obj[2]=2  %  2 - камень
+  obj[4]=3  %  4 - реактор
+  obj[3]=4  %  3 - ящик
+  obj[0]=5  %  0 - пусто
+  obj[5]=6  %  5 - снаряд
+  obj[6]=7  %  6 - робот
+  ENEG=E
+START1:
+   ACT FRONT		% Смотрим вперед
+ if obj[N]<6 : LR	% Если нет робота
+LF:
+ if M==0 : Few_M	% Если нет снарядов
+   RIGHT                % поворачиваемся направо
+ZALP_L:
+   ACT LEFT		% стреляем
+   ACT LEFT		% стреляем
+ if M==0 : Few_M	% Если нет снарядов
+ if E<3 : Few_E		% Мало энергии
+   SPY                  % Шпионаж
+ if obj[N]>5 : ZALP_L	% Если робот
+   LEFT                 % поворачиваемся налево
+Vpered:
+   STEP                 % идем вперед
+ GOTO START1
+
+Few_M:
+Few_E:
+   ACT FRONT		% Смотрим вперед
+ if D>1 : Vpered
+ if obj[N]>3 : Vpered
+   RIGHT                % поворачиваемся направо
+
+Few_M1:
+Few_E1:
+   ACT RIGHT		% Смотрим направо
+ if D>1 : Na_Pravo
+ if obj[N]<4 : Na_Pravo % Если препятствие
+   RIGHT                % поворачиваемся направо
+Pravo:
+   RIGHT                % поворачиваемся направо
+ GOTO START1
+
+LR:
+   ACT RIGHT		% Смотрим направо
+ if obj[N]<6 : NOrob	% Если нет робота
+ if M==0 : Few_M1	% Если нет снарядов
+   LEFT                 % поворачиваемся налево
+ZALP_B:
+   ACT BACK		% стреляем
+   ACT BACK		% стреляем
+ if M==0 : Few_M1	% Если нет снарядов
+ if E<3 : Few_E1	% Мало энергии
+   SPY                  % Шпионаж
+ if obj[N]>5 : ZALP_B	% Если робот
+Na_Pravo:
+   RIGHT                % поворачиваемся направо
+   STEP                 % идем вперед
+ GOTO START1
+
+Good:
+ if N==3 : Na_Pravo	% Если справа ящик
+ if E<13 : Na_Pravo	% Если энергии <13
+ if M==0 : Bad		% Если нет снарядов
+ if D<3 : Bad		% Если расстояние <3
+   LEFT                 % поворачиваемся налево
+   ACT BACK		% стреляем
+   RIGHT                % поворачиваемся направо
+ GOTO START1
+
+NOrob:
+   ENEG=E
+ if obj[N]<3 : Bad	% Если справа препятствие
+ if obj[N]<5 : Good	% Если справа реактор или ящик
+Bad:
+   ENEG=E
+   ACT FRONT		% Смотрим вперед
+ if obj[N]>5 : LF	% Если робот
+ if D>1 : Shag		% Если расстояние более 1
+ if obj[N]<4 : Random	% Если впереди препятствие
+   tmp=obj[N]-4
+   MM=M-16
+   tmp=tmp*MM
+ if tmp<0 : Shag1
+
+Shag:
+ if R > 950 : Random
+Shag1:
+   print eneg
+ if ENEG>E : Uhod
+   ENEG=E
+   STEP                 % идем вперед
+ if ENEG<=E : START1
+Uhod:
+   ENEG=E
+   RIGHT                % поворачиваемся направо
+ GOTO START1
+
+Random:
+ if obj[N]<3 : Povorot	% Если впереди не реактор
+ if E<13 : Povorot	% Если энергии < 13
+ if D<3 : Povorot	% Если расстояние <3
+   RIGHT                % поворачиваемся направо
+   ACT LEFT		% стреляем
+   LEFT                 % поворачиваемся налево
+ GOTO START1
+
+Povorot:
+ if R > 500 : Pravo
+   LEFT                 % поворачиваемся налево
+ GOTO START1		% то поворачиваемся направо
+
+END

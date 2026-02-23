@@ -1,0 +1,116 @@
+  ROBOT "RunnerBot"
+  COLOR FFFFFF
+
+  FRONT EYE
+  LEFT  GUN
+  RIGHT GUN
+  BACK EYE
+
+START:
+
+	def object[11]
+	object[1]=2
+	object[2]=2
+	object[4]=2
+	object[10]=2
+	object[5]=3
+	object[6]=3
+
+	%3 - враг или снаряд
+	%2 - непроходимо
+
+	seefront:
+ACT FRONT
+IF object[N]!=3 : seeback
+LEFT
+goto attak
+
+	seeback:
+memobj=N
+distance=D
+ACT BACK
+IF object[N]!=3 : nobody
+RIGHT
+goto attak
+
+	nobody:
+IF distance!=1 : step
+IF R>500 : TL
+RIGHT
+goto seefront
+TL:
+LEFT
+goto seefront
+
+step:
+STEP
+ACT BACK
+IF object[N]!=3 : SF
+RIGHT
+goto attak
+SF:
+ACT FRONT
+IF N=3 : step
+IF D!=1 : step
+RIGHT
+goto seefront
+
+attak:
+ACT FRONT
+if M<K : try_to_run
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+STEP
+IF D=1 : noregret
+SPY
+IF object[N]!=3 : seefront
+RIGHT
+RIGHT
+STEP
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+IF object[N]!=3 : seefront
+RIGHT
+RIGHT
+STEP
+goto attak
+
+noregret:
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+SPY
+IF object[N]!=3 : seefront
+goto noregret
+
+	try_to_run:
+IF D=1 : twiceturn
+STEP
+goto seefront
+twiceturn:
+RIGHT
+RIGHT
+ACT FRONT
+IF D=1 : seefront
+STEP
+goto seefront
+
+END

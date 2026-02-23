@@ -1,0 +1,168 @@
+ ROBOT "ULTRADEAD2"
+
+ COLOR 0000ff
+
+ FRONT EYE
+ RIGHT EYE
+ BACK GUN
+ LEFT GUN
+
+image 3 2 2 0 0 2 2 3
+image 3 2 2 0 0 2 2 3
+image 2 2 2 2 2 2 2 2
+image 2 3 2 0 0 2 3 2
+image 2 3 2 0 0 2 3 2
+image 3 2 2 5 5 2 2 3
+image 3 0 0 3 3 0 0 3
+image 3 0 0 2 2 0 0 3
+
+START:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+
+START1:
+  ACT 0
+  if obj[N]>5 : FIGHT
+L1:
+  if E<ENG : DEFENSIVE
+  ENG=E
+  GoOn:
+  If obj[N]!=1 : l2
+StepForward:
+  STEP
+  GOTO START1
+  L2:
+  
+  If R<200 : Choice
+
+  If D==1 : l4
+  STEP
+  GOTO START1
+  L4:
+
+  if R<30 : Demolish
+
+  Choice:
+  If R>400 : Ch1
+  Left
+L5:
+  ACT 1
+  If obj[N]>5 : FIGHTRIGHT
+L6:
+  If obj[N]!=1 : l7
+  StepRight:
+  Right
+  Step
+  GOTO START1
+L7:
+
+  If D==1 : Ch1
+  LEFT
+  LEFT
+  ACT 0
+  If obj[N]>5 : FIGHT
+  If obj[N]==1 : StepForward
+  Right
+  STEP
+  GOTO START1
+Ch1:
+  Left
+  GOTO START
+
+DEFENSIVE:
+
+  If M<5 : Run
+  Act 1
+  If obj[N]>5 : FIGHTRIGHT
+  DefB:
+  Left
+  Left
+  ACT 0
+  if obj[N]>5 : FIGHT
+  DefF:
+  Right
+  Act 0
+  If obj[N]>5 : Fight
+  AttF:
+  ENG=E
+  GOTO Ch1
+
+RUN:
+  ACT 0
+  If obj[N]<5 : NoR
+  If obj[N]>4 : YR
+    Step
+    ENG=E
+    Right
+    GOTO START1
+  NoR:
+  STEP
+  GOTO START1
+  YR:
+  ACT 1
+  if obj[N]<5 : NoR2
+  If obj[N]>4 : FIGHTRIGHT
+  Step
+  ENG=E
+  Right
+  GOTO START1
+  NoR2:
+  Step
+  GOTO START1
+DEMOLISH:
+  If obj[N]!=5 : Ch1
+
+  If M<15 : Ch1
+  Ks=K
+  Right
+  ACT LEFT
+  If Ks<2 : DestDone
+  ACT LEFT
+  If Ks<3 : DestDone
+  ACT LEFT
+  If E<ENG : RUN
+  If Ks<4 : DestDone
+  ACT LEFT
+  If Ks<5 : DestDone
+  ACT LEFT
+  DestDone:
+  left
+GOTO START1
+FightRight:
+LEFT
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+RIGHT
+If M<1 : Run
+SPY
+If obj[N]>5 : FightRight
+GOTO START1
+Fight:
+Right
+ACT 3
+ACT 3
+ACT 3
+ACT 3
+ACT 3
+Left
+IF M<1 : Run
+SPY
+If obj[N]>5 : FIGHT
+GOTO START1
+END
+
+
+
+

@@ -1,0 +1,174 @@
+ROBOT "HEAVY TANK"
+
+COLOR 000000
+image 77700777
+image 77700777
+image 00000000
+image 00000000
+image 00000000
+image 00000000
+image 00000000
+image 77444477
+
+Front gun
+Back eye
+Right eye
+left eye
+Start:
+  def obj[11]
+
+  obj[0]=0
+  obj[3]=1
+  obj[4]=2
+  obj[10]=3
+  obj[1]=4
+  obj[2]=5
+  obj[5]=6
+  obj[6]=7
+  ENG=E
+ACT1:
+  Right
+  Right
+  ACT BACK
+  If obj[N]!=7 : ACT2
+  If m<1 : Run
+  right
+  right
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+GOTO ACT1
+ACT2:
+  Right
+  Right
+  ACT BACK
+  If obj[N]!=7 : ACT3
+  If m<1 : Run
+  right
+  right
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+GOTO ACT2
+ACT3:
+  ACT RIGHT
+  If obj[N]!=7 : ACT4
+  If m<1 : Run
+  Right
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  Left
+  GOTO ACT3
+ACT4:
+  ACT LEFT
+  If obj[N]!=7 : Ammo_forward
+  If m<1 : Run
+  Left
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  act front
+  Right
+GOTO ACT4
+Ammo_forward:
+  Right
+  Right
+  ACT BACK
+  If obj[N]!=1 : Ammo_back
+  Right
+  Right
+  Step
+GOTO ACT1
+Ammo_back:
+  Right
+  Right
+  ACT BACK
+  If obj[N]!=1 : Ammo_right
+  Right
+  Right
+  Step
+GOTO ACT1
+Ammo_right:
+  ACT RIGHT
+  If obj[N]!=1 : Ammo_left
+  Right
+  Step
+GOTO ACT1
+Ammo_left:
+  ACT LEFT
+  If obj[N]!=1 : Before_choice
+  Left
+  Step
+GOTO ACT1
+Before_choice:
+  Right
+  Right
+  ACT BACK
+  If R<150 : Choice
+
+  If D==1 : Before_demolish
+  Right
+  Right
+  Step
+Before_demolish:
+  If R<40 : Demolish
+
+Choice:
+  If R>400 : Ch1
+  Left
+GOTO ACT1
+Ch1:
+  Right
+GOTO ACT1
+Demolish:
+  Right
+  Right
+  If M<5 : Choice
+  ACT FRONT
+  ACT FRONT
+  ACT FRONT
+  ACT FRONT
+  ACT FRONT
+  RIGHT
+  RIGHT
+GOTO ACT1
+Run:
+  Act Right
+  If obj[N]>5 : NoGo
+  Right
+  Step
+GOTO ACT1
+NoGo:
+  ACT LEFT
+  If obj[N]>5 : NoGo2
+  Left
+  Step
+GOTO ACT1
+NoGo2:
+  ACT BACK
+  Right
+  Right
+  Step
+GOTO ACT1
+END
+

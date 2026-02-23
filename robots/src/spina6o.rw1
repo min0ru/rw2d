@@ -1,0 +1,896 @@
+%authors:
+%Egor Dyachkov
+%Evgeny Sorokin
+ROBOT "Spina6o"
+COLOR AAAAAA
+  image 111f0077
+  image 11f10007
+  image 1f1f0000
+  image f1f10000
+  image f1f1ff00
+  image 1f1ffff0
+  image 11f1ff07
+  image 111fff77
+  front eye
+  back gun
+  left eye
+  right eye
+start:
+  act front
+  If n!=6 : k1
+  right
+pli0:
+  right
+  call fire5rot
+  goto k4
+fire5rot:
+  call fire5
+  left
+  left
+  ret
+k1:
+  act right
+  if n!=6 : k2
+  left
+  call fire5rot
+  goto k4
+k2:
+  act left
+  if n=6 : pli0
+k4:
+  def obj[21]={0, 0,0,14,13,15, 15,0,0,0,0, 0,0,0,0,0, 0,0,0,0,300}
+Start1:
+  act right
+  If obj[N]>=e : obj_r2
+  act left
+  If obj[N]>=e : obj_l2
+  act front
+  If obj[N]>=e : obj_f
+  If D!=1 : fast_s
+rotate:
+  If R>500 : Rot_left
+  act left
+  If obj[N]=15 : fire_l
+  If D>1 : m1
+  act right
+  If obj[N]=15 : fire_r
+  If D>1 : les_r
+rotate2:
+  right
+  right
+  act front
+  If obj[N]>=e : obj_f
+  goto fast_s
+m1:
+  act right
+  If obj[N]=15 : fire_r
+  If D>1 : les_r
+  goto les_l
+rot_left:
+  act right
+  If obj[N]=15 : fire_r
+  If D>2 : m2
+  act left
+  If obj[N]=15 : fire_l
+  If D>1 : les_l
+  goto rotate2
+m2:
+  act left
+  If obj[N]=15 : fire_l
+  If D>1 : les_l
+  goto les_r
+fast_s:
+  step
+  act right
+  If obj[N]>=e : obj_r
+  If D>1 : LES_R0
+  act left
+  If obj[N]>=e : obj_l
+  If D>1 : LES_L
+  act front
+  If obj[N]>=e : obj_f
+  If D=1 : rotate2
+  goto fast_s3
+LES_R:
+  right
+  step
+  act right
+  If obj[N]>=e : obj_r
+  act left
+  If obj[N]>=e : obj_l
+  If D>1 : les_l
+  act front
+  If D!=1 : fast_s3
+  If obj[N]=15 : fire
+  right
+  act front
+%  If obj[N]=15 : fire
+  If D!=1 : fast_s
+  right
+  goto fast_s
+LES_L:
+  left
+  step
+  act left
+  If obj[N]>=e : obj_l
+  act right
+  If obj[N]>=e : obj_r
+  If D>1 : les_r
+  act front
+  If obj[N]=15 : fire
+  If D!=1 : les_l2
+%  If D!=1 : fast_s3
+bef_st:
+  act left
+%  If obj[N]=15 : fire_l
+  If D!=1 : les_l
+  left
+  left
+  goto fast_s
+les_l1:
+  left
+les_l2:
+  step
+  act left
+  If obj[N]>=e : obj_l
+  act right
+  If obj[N]>=e : obj_r
+  If D>1 : les_r2
+  act front
+%  If obj[N]=15 : fire
+  If D!=1 : les_l2
+  goto bef_st
+LES_R0:
+  act left
+  If obj[N]>=e : obj_l
+les_r2:
+  right
+  step
+  act left
+  If obj[N]>=e : obj_l
+  If D>1 : les_l1
+fast_s3:
+  if R<333 : fast_s
+  step
+  act right
+  If obj[N]>=e : obj_r
+  act left
+  If obj[N]>=e : obj_l
+  act front
+%  If obj[N]=15 : fire
+  If D!=1 : fast_s
+  goto rotate
+obj_f:
+  If obj[N]=15 : fire
+  If obj[N]=14 : ammo_f
+  if m>=55 : reac_f
+  If E=13 : try_to_destroy_simple
+  goto reac_f
+obj_l:
+  If obj[N]=15 : fire_l
+obj_l3:
+  If obj[N]=14 : ammo_l
+  left
+  If E=13 : try_to_destroy_simple
+  goto reac_f
+obj_l2:
+  if obj[n]<>15 : obj_l3
+  right
+  goto fire_back
+obj_r:
+  If obj[N]=15 : fire_r
+obj_r3:
+  If obj[N]=14 : ammo_r
+  right
+  If E=13 : try_to_destroy_simple
+  goto reac_f
+obj_r2:
+  if obj[n]<>15 : obj_r3
+  left
+  goto fire_back
+try_to_destroy_simple:
+  If M<1 : Start2
+  If D<=2 : look_back
+  right
+  right
+  goto plee
+look_back:
+  right
+  vy=D
+  act right
+  Sum=D+vy
+  If Sum<4 : Start2
+  If N=1 : Start2
+destroy:
+  right
+  If vy>4 : plee
+  call go_d
+plee:
+  act back
+start1_back:
+  right
+  right
+  goto start1
+start2:
+  obj[4]=12
+  goto start1
+ammo_l:
+  left
+  goto ammo_f
+ammo_r:
+  right
+ammo_f:
+  obj[4]=13
+  step
+  call go_d
+  if obj[n]=15 :  fire
+start_right:
+  right
+  goto start1
+Run:
+  act left
+  If D!=1 : R_R
+R_L:
+  left
+  step
+  goto start1
+FIRE_R:
+  left
+  call fire7
+AAA1:
+  left
+  step
+  If M=0 : use_arm_radar
+  vy=D
+  ACT left
+  If obj[N]=15 : FIRE_l
+  left
+  If D>vy : til
+  left
+  ACT FRONT
+  If obj[N]=15 : FIRE
+  ACT RIGHT
+  If obj[N]=15 : FIRE_R2
+  step
+  ACT RIGHT
+  If obj[N]=15 : fire_r3
+  right
+  goto til3
+fire_r3:
+  left
+  call fire9
+AAA:
+  left
+  step
+  If M=0 : use_arm_radar
+  act left
+  If obj[N]=15 : FIRE_L
+  right
+  right
+  ACT FRONT
+  If obj[N]=15 : FIRE
+  ACT RIGHT
+  If obj[N]=15 : FIRE_R2
+  step
+  ACT RIGHT
+  If obj[N]=15 : fire_r3
+  right
+  goto start1
+FIRE_L:
+  right
+  call fire7
+AAB1:
+  right
+  step
+  If M=0 : use_arm_radar
+  vy=D
+  ACT right
+  If obj[N]=15 : FIRE_R
+  right
+  If D>vy : til2
+  right
+  ACT FRONT
+  If obj[N]=15 : FIRE
+  ACT LEFT
+  If obj[N]=15 : FIRE_L2
+  step
+  ACT LEFT
+  if obj[N]=15 : fire_l3
+  left
+  goto til3
+fire_l3:
+  right
+  call fire9
+AAB:
+  right
+  step
+  If M=0 : use_arm_radar
+  ACT RIGHT
+  If obj[N]=15 : FIRE_R
+  right
+  right
+  ACT FRONT
+  If obj[N]=15 : FIRE
+  ACT LEFT
+  If obj[N]=15 : FIRE_L2
+  step
+  ACT LEFT
+  If obj[N]=15 : fire_l3
+  left
+  goto start1
+R_B:
+  right
+R_R:
+  right
+  step
+  goto start1
+FIRE:
+  right
+  right
+fire_back:
+  call fire9
+  vy=D
+  act right
+  If D>1 : oborona
+  If m=0 : Run
+  spy
+  If obj[N]<>15 : start1_back
+  call fire9
+  act left
+  If D>1 : oborona2
+  If m=0 : Run
+  spy
+  If obj[N]<>15 : pre_til3
+a7:
+  act back
+  act back
+  call fire9
+  If m=0 : Run
+  spy
+  If obj[N]=15 : a7
+  goto pre_til3
+oborona:
+  right
+  step
+  If m=0 : use_arm_radar
+  right
+  act front
+  If D>vy : til2
+  right
+  act front
+  If obj[N]=15 : Fire
+  step
+  act left
+  If obj[N]!=15 : Start1
+  goto fire_l3
+oborona2:
+  left
+  step
+  If M=0 : use_arm_radar
+  left
+  ACT FRONT
+  If D>vy : til
+  left
+  act front
+  If obj[N]=15 : Fire
+  step
+  act right
+  If obj[N]!=15 : Start1
+  goto fire_r3
+FIRE_R2:
+  left
+a5:
+  call fire7
+  vy=D
+  right
+  step
+  If M=0 : use_arm_radar
+  right
+  ACT FRONT
+  If D>vy : til2
+  right
+  act front
+  If obj[N]=15 : Fire
+  step
+  act left
+  If obj[N]!=15 : Start1
+  goto fire_l
+long_fire:
+  right
+  right
+  goto a7
+FIRE_L2:
+  right
+a6:
+  call fire7
+  vy=D
+  left
+  step
+  If M=0 : use_arm_radar
+  left
+  act front
+  If D>vy : til
+  left
+  act front
+  If obj[N]=15 : Fire
+  step
+  act right
+  If obj[N]!=15 : Start1
+  goto fire_r
+til:
+  call go_dist
+  If obj[N]=15 : fire
+  act left
+  If obj[N]=15 : fire_l
+  act right
+  If obj[N]=15 : fire_r
+  If E<6 : use_energy_radar
+  left
+  step
+  act left
+  If obj[N]=15 : fire_l
+  act right
+  If obj[N]=15 : fire_r
+  left
+  goto start1
+til2:
+  call go_dist
+  if obj[n]=15 : fire
+  act right
+  If obj[N]=15 : fire_r
+  act left
+  If obj[N]=15 : fire_l
+  If E<6 : use_energy_radar
+  right
+  step
+  act right
+  If obj[N]=15 : fire_r
+  act left
+  If obj[N]=15 : fire_l
+  right
+  goto start1
+pre_til3:
+  right
+  right
+til3:
+  call go_dist
+  If obj[N]=15 : fire
+  act left
+  If obj[N]=15 : fire_l
+  act right
+  If obj[N]=15 : fire_r
+  If E<6 : use_energy_radar
+  goto start1
+R_F:
+  step
+  goto start1
+USE_ENERGY_RADAR:
+  TARGET_TYPE=4
+USE_RADAR:
+  RADAR TARGET_TYPE
+  if y<>0 : URCont
+  if x<>0 : start_rotate
+  if target_type=4 : fast_s
+  if m>0 : start1_back
+self_destroy:
+  radar 3
+  goto self_destroy
+URCont:
+  if K>1 : URgo_down
+  if K=0 : quad0
+  VX=Y
+  VY=-X
+  goto to_targx0
+quad0:
+  VX=X
+  VY=Y
+  goto to_targy0
+URGo_Down:
+  if K=2 : quad2
+  VX=-Y
+  VY=X
+  right
+  right
+  goto to_targx0
+quad2:
+  vx=-x
+  vy=-y
+  right
+  right
+  goto to_targy0
+othervyright:
+  act right
+  IF obj[N]=15 : FIRE_r
+  IF D>1 : SMALL_STEPvyright
+  if N<>3 : otherback
+small_stepvyright:
+  right
+  vx=-1
+  step
+  ACT left
+  IF obj[N]=15 : FIRE_l
+  left
+  IF D>1 : to_targy_cont
+  if n=3 : small_stepy3
+  left
+  step
+  goto othervyleft
+start_rotate:
+  VX=X
+rotate_20:
+  VY=0
+ROTATE_2:
+  IF VX<0 : ROTATE_LEFT0
+  if VX=0 : start1
+  RIGHT
+toothervy:
+  act 0
+  IF obj[N]=15 : fire
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx3
+toothervy1:
+  vy=vx
+  goto othervyright
+ROTATE_LEFT0:
+  LEFT
+  VX=-VX
+  goto toothervy
+otherback:
+  left
+othervyleft:
+  act 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : SMALL_STEPvyleft
+  if N=3 : small_stepvyleft
+  right
+removewally0:
+  vx=0
+removewallyn:
+  act 0
+  if n<>2 :TARGET_FAILED
+remove_wally1:
+  if target_type=3 : test_TARGET_FAILED23y
+  if M>=30 : remove_wall
+TARGET_FAILED:
+  goto start1
+small_stepvyleft:
+  vx=1
+  step
+  ACT right
+  IF obj[N]=15 : FIRE_R
+  right
+  IF D>1 : to_targy_cont
+  if N=3 : small_stepy3
+  right
+  step
+  left
+  goto removewally0
+test_TARGET_FAILED23y:
+  if m<10 : target_failed
+remove_wall:
+  right
+  right
+  call fire5rot
+SMALL_STEPy3:
+  if VY>1 : small_step
+  step
+  goto ROTATE_20
+SMALL_STEP:
+  STEP
+  VY=VY-1
+TO_TARGy0:
+  ACT 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : to_targy_cont
+  IF obj[N]<13 : rotatey_cont
+  IF N=TARGET_TYPE : near
+  IF N=3 : small_stepy3
+rotatey_cont:
+  IF VX<0 : ROTATE_LEFT
+  if vx=0 : othervyright
+  act left
+  if obj[N]=15 : fire_l
+  RIGHT
+  act 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx3
+  if n=2 : remove_wallx1
+  left
+  goto removewallyn
+to_targy_cont:
+  IF VY<D : FTO_TARGY
+  IF D<4 : SMALL_STEP
+  STEP
+  VY=VY-3
+  STEP
+  step
+  goto to_targy0
+fTO_TARGY:
+  call go_dist
+  if n<>0 : fire
+  goto ROTATE_20
+ROTATE_LEFT:
+  act right
+  if obj[N]=15 : fire_r
+  LEFT
+  VY=-VY
+  VX=-VX
+  act 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : to_targxcont
+  if n=3 : small_stepx3
+  if n=2 : remove_wallx1
+  right
+  VY=-VY
+  VX=-VX
+  goto removewallyn
+ROTATEX:
+  IF obj[N]<13 : rotatex_cont
+  IF N=TARGET_TYPE : near
+  IF N<>3 : rotatex_cont
+SMALL_STEPX3:
+  if VX=1 : xstep1to0
+SMALL_STEPX:
+  STEP
+  VX=VX-1
+TO_TARGX0:
+  ACT 0
+  IF obj[N]=15 : FIRE
+  IF D=1 : ROTATEX
+TO_TARGXcont:
+  IF VX<D : FTO_TARGX
+  IF D<4 : SMALL_STEPX
+  STEP
+  VX=VX-3
+  STEP
+  step
+  goto to_targX0
+fto_targX_step:
+  step
+  vX=vX-4
+  step
+  step
+  step
+  if n>3 : fire
+  if vX=0 : ROTATE_2x
+fTO_TARGX:
+  if VX>3 : fto_targX_step
+fTO_TARGXs:
+  step
+  if vX=1 : fto_targXs_found
+  step
+  if vX=2 : fto_targXs_found
+xstep1to0:
+  step
+fto_targXs_found:
+  vx=0
+  if n>3 : fire
+ROTATE_2x:
+  IF VY>0 : ROTATE_LEFT0X
+  if VY=0 : start1
+  RIGHT
+  VY=-VY
+toothervyx:
+  act 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : small_stepy3
+  goto othervyright
+ROTATE_LEFT0X:
+  LEFT
+  goto toothervyx
+ROTATEx_cont:
+  IF VY>0 : ROTATE_LEFTX
+  if vY<0 : rotate_rightX
+  if Vx<>0 : toothervy1
+  goto start1
+rotate_rightx:
+  act left
+  if obj[N]=15 : fire_l
+  RIGHT
+  VY=-VY
+  VX=-VX
+  act 0
+  IF obj[N]=15 : fire
+  IF D>1 : to_targy_cont
+  if n=3 : small_stepy3
+  if n=2 : remove_wally1
+  left
+  VY=-VY
+  VX=-VX
+removewallxn:
+  act 0
+  if n<>2 :TARGET_FAILED
+remove_wallx1:
+  if target_type=3 : test_TARGET_FAILED23x
+  if M>=30 : remove_wallx
+  goto target_failed
+test_TARGET_FAILED23x:
+  if m<10 : target_failed
+remove_wallx:
+  right
+  right
+  call fire5rot
+  goto small_stepx3
+ROTATE_LEFTx:
+  act right
+  if obj[N]=15 : fire_r
+  LEFT
+  act 0
+  IF obj[N]=15 : FIRE
+  IF D>1 : to_targy_cont
+  if n=3 : small_stepy3
+  if n=2 : remove_wally1
+  right
+  goto removewallxn
+NEAR:
+  IF TARGET_TYPE=4 : near4
+  step
+  goto start_right
+reac_f:
+  call go_d
+near4:
+  obj[4]=13
+  if E=13 : TEST_ENEMY0
+near41:
+  ACT left
+  IF obj[N]=15 : FIRE_L3
+  ACT right
+  IF obj[N]=15 : FIRE_R3
+  right
+  right
+  ACT front
+  IF obj[N]=15 : long_FIRE
+  right
+  right
+  act front
+  if n<>4 : start1
+  if E<13 : near41
+TEST_ENEMY0:
+  ACT right
+  IF obj[N]>=14 : obj_r
+  ACT left
+  IF obj[N]>=14 : obj_l
+  right
+TEST_ENEMY1:
+  right
+  if m<55 : use_arm_radar
+  vy=0
+  act 0
+  IF obj[N]=15 : long_FIRE
+  if d>4 : test_follow3
+second_direction:
+  right
+  vy=1
+  act 0
+  IF obj[N]=15 : FIRE
+  if d>4 : test_follow3
+third_direction:
+  left
+  left
+  vy=2
+  act 0
+  IF obj[N]=15 : FIRE
+  if d>4 : test_follow3
+pred_use_arm1:
+  ACT 0
+  IF obj[N]=15 : FIRE
+  if d=1 : cannot_round2
+  step
+  act right
+  IF obj[N]>E : obj_r
+  act left
+  IF obj[N]>E : obj_l
+  left
+  if d=1 : cannot_round
+  step
+  act right
+  IF obj[N]>E : obj_r
+  if E=13 : test_enemy1
+  goto start1
+cannot_round2:
+  right
+  goto use_arm_radar
+cannot_round:
+  left
+  step
+  left
+USE_ARM_RADAR:
+  if t<150 : start2
+  TARGET_TYPE=3
+  goto use_radar
+pred_use_arm:
+  if vy=2 : pred_use_arm1
+  if vy=0 : second_direction
+  goto third_direction
+test_follow3:
+  vx=d
+  radar 6
+  if y<=0 : pred_use_arm
+  if x=0 : fire
+  if y>=4 : pred_use_arm
+follow_small:
+  if y=0 : follow_this
+follow_small1:
+  step
+  if y=1 : follow_this0
+  step
+  if y=2 : follow_this0
+  step
+follow_this0:
+%  if n>3 :fire
+follow_this:
+  if x<0 : fire_l3
+  goto fire_r3
+go_dist:
+  If vy<4 : go_dist3
+  if vy<8 : go_dist7
+x1:
+  call go_7
+  vy=vy-8
+  step
+  goto go_dist
+go_dist5:
+  if vy=4 : go_4
+  goto go_5
+go_dist3:
+  if vy<2 : go_dist1
+  if vy=2 : go_2
+  goto go_3
+go_dist1:
+  if vy=1 : go_1
+  goto here
+go_dist7:
+  if vy<6:go_dist5
+  if vy=6: go_6
+go_7:
+  step
+go_6:
+  step
+go_5:
+  step
+go_4:
+  step
+go_3:
+  step
+go_2:
+  step
+go_1:
+  step
+here:
+  ret
+go_d:
+  if d<5 : go_d4
+  If D<9 : go_d8
+  vy=d-1
+  call x1
+  ret
+go_d8:
+  if d<7:go_d6
+  if d=7: go_6
+  goto go_7
+go_d6:
+  if d=5 : go_4
+  goto go_5
+go_d4:
+  if d<3 : go_d2
+  if d=3 : go_2
+  goto go_3
+go_d2:
+  if d=2 : go_1
+  ret
+fire9:
+  act back
+  act back
+fire7:
+  act back
+  act back
+fire5:
+  act back
+  act back
+  act back
+  act back
+  act back
+  ret
+end

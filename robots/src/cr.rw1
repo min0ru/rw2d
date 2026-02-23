@@ -1,0 +1,80 @@
+ROBOT "cr0acker-f0rEvA"
+AUTHOR "cr0acker-bf0 aka Tsunami"
+COLOR 00FF00
+IMAGE 4 0 0 0 2 0 0 4
+IMAGE 0 4 0 0 2 0 4 0
+IMAGE 0 0 4 0 2 4 0 0
+IMAGE F F F 7 7 0 0 0
+IMAGE 0 0 0 7 7 F F F
+IMAGE 0 0 4 2 0 4 0 0
+IMAGE 0 4 0 2 0 0 4 0
+IMAGE 4 0 0 2 0 0 0 4
+FRONT EYE
+BACK GUN
+LEFT EYE
+RIGHT EYE
++rw1_std.rwi
+main()
+{
+call checkl
+call checkr
+act front
+   if(N==@t_robot) call attack
+   else
+   {
+      if(N==@t_box||D>1) step
+      else
+      {
+         if(R>500) right
+         else left
+      }
+   }
+}
+
+
+attack()
+{
+  left;left
+  act back
+  act back
+  act back
+  act back
+  act back
+  left;left
+}
+checkl()
+{
+ act left
+ if(n==@t_robot) call attackl
+}
+
+checkr()
+{
+ act right
+ if(n==@t_robot) call atckr
+}
+
+attackl()
+{
+ right
+ act back
+ act back
+ act back
+ act back
+ act back
+ left
+}
+atckr()
+{
+ left
+ act back
+ act back
+ act back
+ act back
+ act back
+ right
+}
+
+
+
+

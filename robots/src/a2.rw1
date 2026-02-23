@@ -1,0 +1,181 @@
+ROBOT "A-02 5 step"
+
+%         0 - BLACK        8 - DARKGRAY
+%         1 - BLUE         9 - LIGHTBLUE
+%         2 - GREEN        A - LIGHTGREEN
+%         3 - CYAN         B - LIGHTCYAN
+%         4 - RED          C - LIGHTRED
+%         5 - MAGENTA      D - LIGHTMAGENTA
+%         6 - BROWN        E - YELLOW
+%         7 - LIGHTGRAY    F - WHITE
+IMAGE F F F C C F F F
+IMAGE F F C C C C F F
+IMAGE C C C E E C C C
+IMAGE C C E E E E C C
+IMAGE C C E E E E C C
+IMAGE C C C E E C C C
+IMAGE F F C C C C F F
+IMAGE F F F C C F F F
+
+FRONT  EYE
+LEFT   GUN
+
+%        1 - яма
+%        2 - камень
+%        3 - ящик со снарядами
+%        4 - ядерный реактор
+%        5 - летящий снаряд
+%        6 - робот
+% X,Y - координаты объекта относительно робота,
+%   D - расстояние,
+%   N - тип объекта (см.3.1),
+%   K - вспомогательный регистр,
+%   R - случайное число 0..999
+%   T - значение счетчика тактов
+%   E - уровень энергии НАШЕГО робота,
+%   M - количество снарядов НАШЕГО робота,
+
+START:
+
+MAIN:
+  CALL RANDOM_TURN
+ MAIN_SEEN:
+  ACT FRONT
+ RET_TAKE_BOX:
+  IF N==6 : ALARM
+  IF N==3 : TAKE_BOX
+  IF N==4 : TAKE_ENERGY
+  IF R>900 : TRY_FIRE
+  IF N>1 :  STEP_RANDOM
+  IF D>1 : STEP_TO_HOLE
+  GOTO MAIN
+ STEP_TO_HOLE:
+  IF D>4 : STEP_TO_HOLE4
+  STEP
+  GOTO MAIN
+ STEP_TO_HOLE4:
+  STEP
+  STEP
+  STEP
+  STEP
+  GOTO MAIN
+
+ ALARM:
+  enemy_dist=D
+ ALARM_FIRE:
+  IF M==0 : ESCAPE
+  RIGHT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+
+  LEFT
+  ACT FRONT
+  IF N==5 : ALARM_FIRE
+  IF N!=6 : OVERTAKE
+  GOTO ALARM
+
+ OVERTAKE:
+  IF M==0 : MAIN
+ OVERTAKE_STEP:
+  STEP
+  enemy_dist=enemy_dist-1
+  IF enemy_dist>0 : OVERTAKE_STEP
+  LEFT
+  ACT FRONT
+  IF N==6 : ALARM
+  LEFT
+  ACT FRONT
+  IF N==6 : ALARM
+  LEFT
+  ACT FRONT
+  IF N==6 : ALARM
+  GOTO MAIN
+
+ ESCAPE:
+  RIGHT
+  STEP
+  RIGHT
+  STEP
+  RIGHT
+  STEP
+  STEP
+  GOTO MAIN
+
+ STEP_RANDOM:
+  rnd=R%7
+ STEP_RANDOM1:
+  STEP
+  rnd=rnd-1
+  IF rnd>0 : STEP_RANDOM1
+  GOTO MAIN
+
+ TAKE_BOX:
+  STEP
+  ACT FRONT
+  IF N!=3 : r1
+  GOTO TAKE_BOX
+ r1:
+  LEFT
+  LEFT
+  LEFT
+  LEFT
+  GOTO RET_TAKE_BOX
+
+ TAKE_ENERGY:
+  IF E==13 : TRY_DESTROY_REACTOR
+  STEP
+  STEP
+  STEP
+  IF N==4 : WAIT_LOAD
+  GOTO TAKE_ENERGY
+ WAIT_LOAD:
+  IF E>=13 : MAIN
+  ACT FRONT
+  IF N!=4 : MAIN
+  GOTO WAIT_LOAD
+ TRY_DESTROY_REACTOR:
+  IF D<=2 : MAIN
+  IF M==0 : MAIN
+  RIGHT
+  ACT LEFT
+  LEFT
+  GOTO MAIN_SEEN
+
+ TRY_FIRE:
+  IF M<=17 : MAIN
+  IF N>2 : MAIN
+
+  RIGHT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  LEFT
+  GOTO MAIN_SEEN
+
+  GOTO MAIN
+
+% *********** Поворот в случайную сторону ************
+RANDOM_TURN:
+   h = R%2
+   IF h == 1 : RT_L
+%   IF h == 2 : RT_R
+%   LEFT
+%   LEFT
+%   GOTO RT_END
+%  RT_R:
+   RIGHT
+   RET
+  RT_L:
+   LEFT
+  RT_END:
+   RET
+
+
+END
+

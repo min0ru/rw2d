@@ -1,0 +1,118 @@
+robot "Seek&Destroy"
+front eye
+left gun
+right eye
+image 0 f 0 0 f 0 c f
+image 0 0 c 0 c 0 0 d
+image 0 c 0 0 d 0 0 d
+image 0 0 f 0 d 0 c 0
+image 0 0 d 0 0 0 f c
+image 0 0 c 0 f 0 d d
+image 0 c d 0 0 f 0 0
+image 0 d f 0 c 0 f 0
+start:
+delta=0
+def obj[11]
+obj[1]=0
+obj[2]=1
+obj[3]=5
+obj[4]=4
+obj[5]=9
+obj[6]=8
+obj[10]=2
+start1:                            %main cicle
+act front
+ammo=m
+energy=e
+dist=d
+call see
+if r<80 : povorot
+act right
+if n=4 : zzz
+if obj[n]>4 : l1
+l111:
+if dist=1 : povorot
+call test
+step
+goto start1
+l1:
+right
+call see
+%/////****************////////////
+zzz:
+if e<11 : l1
+if d>3 : blow1
+goto l111
+see:
+if obj[n]>6 : vrag
+if n=3 : takeammo
+if n=4 : zaradka
+if dist=1 : povorot
+ret
+blow1:
+right
+goto blow
+takeammo:
+step
+goto start1
+povorot:		%POVOROT - V NIKUDA
+if r>450 :mover
+left
+goto walk1
+mover:
+right
+walk1:
+act front
+if d >1 : start1
+if obj[n]>2 : start1
+left
+left
+call test
+goto start1
+vrag:               %SMERT VRAGU !!!!!
+right
+shoot:
+if m=0 : povorot
+act left
+act left
+act left
+act left
+act left
+spy
+if obj[n]>6 : shoot
+if dist < 6 : start1
+act left
+act left
+act left
+act left
+goto start1
+zaradka:
+if e<11 : zarad
+if dist=1 : povorot
+if dist>3 : blow
+step
+goto start1
+%                            ractor must die
+blow:
+right
+act left
+left
+goto start1
+%                             zarachaemsya
+zarad:
+if E=13 : povorot
+if dist<>1 : takeammo
+right
+act front
+if obj[n]>6 : vrag
+dist=1
+goto zarad
+test:
+delta=energy-e
+if delta>3 : uxod
+ret
+uxod:
+if m=0 : povorot
+left
+goto shoot
+end

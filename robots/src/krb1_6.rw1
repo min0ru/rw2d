@@ -1,0 +1,477 @@
+robot "KubikRubikBeta1-6"
+author "MadMidga"
+
+//face
+color 000000
+
+image 1 1 0 E E 0 A A
+image 1 1 0 E E 0 A A
+image 0 0 0 0 0 0 0 0
+image B B 0 4 4 0 9 9
+image B B 0 4 4 0 9 9
+image 0 0 0 0 0 0 0 0
+image E E 0 A A 0 C C
+image E E 0 A A 0 C C
+
+front eye
+left eye
+right eye
+back gun
+
++rw1_std.rwi
+main()
+{
+ def main[11]={0,1,1,50,40,60,70,1,0,0,1}
+ def intc[11]={0,ic,ic,ic_ammo,ic_react,fire,fire,ic,0,0,ic}
+ def intr[11]={0,ir,ir,ir_ammo,ir_react,firer,ir_fire,ir,0,0,ir_wall}
+ def intl[11]={0,il,il,il_ammo,il_react,firel,firel,il,0,0,il_wall}
+ def move[21]={0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20}
+ def r_dstr[21]={0,rd1,rd2,rd3,rd4,rd5,rd6,rd7,rd8,rd9,rd10,rd10,rd10,rd10,rd10,rd10,rd10,rd10,rd10,rd10,rd10}
+ def notintr[21]={0,nir1,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2,nir2}
+ def notintl[21]={0,nil1,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2,nil2}
+ def spyfire[11]={0,fires,fires,fires,fires,fire1,fire1,fires,0,0,fires}
+ def spyreactfire[11]={0,r_firec2,r_firec2,r_firec2,r_firec2,r_firec1,r_firec1,r_firec2,0,0,r_firec2}
+ call walk
+}
+walk()
+{
+act front
+goto intc[N]
+}
+
+ic:
+if(D>1) step
+if(R>499) call irm
+
+ilm:
+act left
+goto intl[N]
+
+irm:
+act right
+goto intr[N]
+
+il:
+goto notintl[D]
+
+ir:
+goto notintr[D]
+
+nowayl:
+act front
+if(main[N]<D)
+ {
+  step
+  goto ilm
+ }
+if(main[N>=40]) goto intc[N]
+act right
+if(main[N]<D)
+ {
+  right
+  step
+  goto ilm
+ }
+if(main[N>=40]) goto intr[N]
+goto fullturn
+
+nowayr:
+act front
+if(main[N]<D)
+ {
+  step
+  goto irm
+ }
+if(main[N>=40]) goto intc[N]
+act left
+if(main[N]<D)
+ {
+  left
+  step
+  goto irm
+ }
+if(main[N>=40]) goto intr[N]
+goto fullturn
+
+nir1:
+goto nowayr
+
+nir2:
+right
+step
+call ilm
+
+nil1:
+call nowayl
+
+nil2:
+left
+step
+goto irm
+
+fullturn:
+right
+right
+call walk
+
+ir_wall:
+if(D>1) call ir
+goto ilm
+
+il_wall:
+if(D>1) call il
+goto irm
+
+ic_ammo:
+step
+goto move[D]
+
+ir_ammo:
+right
+step
+goto move[D]
+
+il_ammo:
+left
+step
+goto move[D]
+
+ic_react:
+if(D>1&&E<13) goto move[D]
+if(E>12)  goto rdstr
+goto reactor
+
+ir_react:
+right
+goto ic_react
+
+il_react:
+left
+goto ic_react
+
+reactor:
+right
+right
+energcheck:
+energ=E
+act front
+if(main[N]>=60) goto r_firec
+act left
+if(main[N]>=60) goto r_firel
+act right
+if(main[N]>=60) goto r_firer
+if(E==energ) goto r_leave
+goto energcheck
+
+r_leave:
+act front
+if(D>2) goto r_dstr[D]
+call walk
+
+rdstr()
+{
+if(D>2)
+ {
+    right
+    right
+    act front
+    goto r_dstr[D]
+ }
+if(D==2) step
+right
+right
+act front
+if(D>2) goto r_dstr[D]
+call walk
+}
+
+rd1:
+act back
+call walk
+rd2:
+step
+act back
+call walk
+rd3:
+step
+step
+act back
+call walk
+rd4:
+step
+step
+step
+act back
+call walk
+rd5:
+step
+step
+step
+step
+act back
+call walk
+rd6:
+step
+step
+step
+step
+step
+act back
+call walk
+rd7:
+step
+step
+step
+step
+step
+step
+act back
+call walk
+rd8:
+step
+step
+step
+step
+step
+step
+step
+act back
+call walk
+rd9:
+step
+step
+step
+step
+step
+step
+step
+step
+act back
+call walk
+rd10:
+step
+step
+step
+step
+step
+step
+step
+step
+step
+act back
+call walk
+
+m20:
+m19:
+m18:
+m17:
+m16:
+m15:
+m14:
+m13:
+m12:
+m11:
+m10:
+m9:
+m8:
+m7:
+m6:
+m5:
+step
+m4:
+step
+m3:
+step
+m2:
+step
+m1:
+call walk
+
+//WAR!!!
+r_firer:
+left
+goto r_firec1
+
+r_firel:
+right
+goto r_firec1
+
+r_firec:
+right
+right
+r_firec1:
+act back
+act back
+act back
+act back
+act back
+if(M<3&&D>6) goto coward
+spy
+goto spyreactfire[N]
+r_firec2:
+right
+right
+goto energcheck
+
+ic_fire:
+goto fire
+
+ir_fire:
+goto firer
+
+il_fire:
+goto firel
+
+coward:
+act right
+ if(D>1||main[N]==50)
+  {
+   right
+   goto move[D]
+  }
+act left
+ if(D>1||main[N]==50)
+  {
+   left
+   goto move[D]
+  }
+probivnik:
+if(N==2&&M>4)
+ {
+  right
+  act back
+  act back
+  act back
+  act back
+  act back
+  left
+  left
+  step
+  call walk
+ }
+goto move[D]
+
+firer()
+{
+ left
+ goto fire1
+}
+
+firel()
+{
+ right
+ goto fire1
+}
+
+fire()
+{
+ right; right
+ fire1:
+ act back;act back;act back;act back;act back
+ if(M<5||E<5) goto coward
+ spy
+ goto spyfire[N]
+fires:
+ act right
+  if(D>1||main[N]==50) call rfight
+goto fire2
+rfight()
+ {
+   right;step;right;right
+   act left
+   if(main[N]>=60) call firel
+   if(M<5||E<5)
+    {
+     left
+     goto coward
+    }
+   act front
+   if(main[N]>=60) call fire
+   step
+   act left
+    if(main[N]>=60)
+     {
+      right
+      act back;act back;act back;act back
+      call rfight
+     }
+   right
+   right
+   step
+   act right
+    if(main[N]>=60) call firer
+   right
+   right
+   act front
+   if(main[N]>=60) call fire
+   step
+   act left
+    if(main[N]>=60)
+     {
+      right
+      act back;act back;act back;act back
+      call rfight
+     }
+   call walk
+ }
+fire2:
+act left
+  if(D>1||main[N]==50) call lfight
+goto fire3
+lfight()
+ {
+    left
+    step
+    left
+    left
+    act right
+    if(main[N]>=60) call firer
+    if(M<5||E<5)
+    {
+     right
+     goto coward
+    }
+    act front
+   if(main[N]>=60) call fire
+    step
+    act right
+     if(main[N]>=60)
+     {
+     step
+     left
+     act back;act back;act back;act back
+     call lfight
+     }
+    right
+    right
+    step
+    act left
+     if(main[N]>=60) call firel
+    right
+    right
+    act front
+   if(main[N]>=60) call fire
+    step
+    if(main[N]>=60)
+     {
+     step
+     left
+     act back;act back; act back;act back
+     call lfight
+     }
+    call walk
+ }
+fire3:
+   act front
+    if(D>1||main[N]==50)
+    {
+     step
+     goto fires
+    }
+   right
+   right
+   step
+   goto coward
+}
+
+

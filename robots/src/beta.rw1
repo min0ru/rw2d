@@ -1,0 +1,188 @@
+ROBOT "CyberFox beta"
+% Second issue
+% Robot half-idiot
+% If you can make better, mail to me : 
+% either lis@seti.belpak.grodno.by 
+% or    2:451/16.42 
+% or    ICQ:31679286
+
+   COLOR 000000
+
+   IMAGE  4 0 0 E E 0 0 4
+   IMAGE  7 0 E 0 0 E 0 7
+   IMAGE  4 0 E 0 0 E 0 4
+   IMAGE  7 0 E E E 0 0 7
+   IMAGE  4 0 E 0 0 E 0 4
+   IMAGE  7 0 E 0 0 E 0 7
+   IMAGE  4 0 E E E 0 0 4
+   IMAGE  7 0 E 0 0 0 0 7
+
+FRONT EYE
+RIGHT GUN
+
+START:
+
+  DEF Obj[11]
+
+% Unuseful things
+%  Obj[0]=0    nothing
+%  Obj[1]=0    well
+%  Obj[2]=0    stone
+%  Obj[10]=0   wall
+% Useful things
+  Obj[3]=2    % ammo box
+  Obj[4]=1    % reactor
+% Dangerous things
+  Obj[5]=-1   % shell
+  Obj[6]=-1   % robot
+  
+  Energy=E    % energu counter
+% Range=0
+
+MAINLOOP:
+  ACT FRONT                       % look front
+  if Obj[N]<0  : proc_Enemy       % something dangerous
+  if E<Energy  : proc_UnderFire   % is someone fire to me?
+  if Obj[N]>0  : proc_Useful      % something useful
+  if D>1       : proc_Move        % walking
+  GOTO proc_Turn                  % I don't like this direction
+
+GOTO MAINLOOP
+
+proc_Enemy:                       % Something dangerous found...
+  if M==0 : proc_Escape           %  ...but haven't ammo
+  if K==0 : MAINLOOP              %  ...but there was false alarm
+  GOTO proc_HeavyFire             %  ...and MUST DIE !!!
+ LookEnemy:                       % Wath to look on corpse...
+  Range=D                         %  ...set distance
+ GoToSpot:
+  STEP                            %  go
+  Range=Range-1                   %  decrease range
+  if Range>0 : GoToSpot           %  if have peace of way go
+  RIGHT                           %  look right
+  ACT FRONT                       %  where is these bastard?
+  if Obj[N]<0 : proc_Enemy        %  catch you! MUST DIE !!!
+  LEFT                            %  turn...
+  LEFT                            %  ...over
+  ACT FRONT                       %  look of half-dead enemy
+  if Obj[N]<0 : proc_Enemy        %  yahoo! MUST DIE !!!
+GOTO MAINLOOP                     %  either killed or escaped
+
+proc_UnderFire:                   %  Is someone shooting..?
+  if E<5      : proc_Escape       %   ...but I'm weak
+  if M<5      : proc_Escape       %   ...but not enough ammo
+ Look:                            %
+  RIGHT                           %  turn right
+  ACT FRONT                       %  who are you?
+  if Obj[N]<0 : proc_HeavyFire    %  Bastard MUST DIE !!!
+  RIGHT                           %  next turn right
+  ACT FRONT                       %  are you here?
+  if Obj[N]<0 : proc_HeavyFire    %  DIE, DAMNED MicroSoft !!!
+  RIGHT                           %  last turn right
+  ACT FRONT                       %  are you shootin me?
+  if Obj[N]<0 : proc_HeavyFire    %  YOU'LL DIE BEFORE!!!
+  Energy=E                        %  Restore e-indicator
+  GOTO proc_Turn                  %  these way is unsafed
+
+proc_Escape:                      %  GOD! SAFE ME !!!
+  RIGHT                           %  turn
+NoTurnEscape:
+  ACT FRONT                       %  look on way 
+  if D>1      : Escape            %  way is clear...
+  if Obj[N]>1 : Escape            %  ...or ammo box
+  GOTO proc_Escape                %  way is blocked, try again
+Escape:
+  STEP                            %  go away from here
+  Energy=E                        %  restore e-counter
+GOTO MAINLOOP
+
+proc_Move:                        %  Walking down the street
+  Range=R%D                       %  set some range < D
+ NextStep:                        
+  if Range==0 : proc_Turn         %  going to look any girls...
+  ACT FRONT                       %  Safety before all
+  if Obj[N]<0 : proc_Enemy        %  Fresh meat! MUST DIE !!!
+  if E<Energy : proc_UnderFire    %  Have I hole in shield?
+%  if Range<4 : SlowStep           %  Fast steps
+%  STEP                            %  on long range
+%  STEP                            %  haven't reasons
+%  STEP                            %  because
+%  Range=Range-3                   %  SAFETY BEFORE ALL
+ SlowStep:                        %  Slow steps...
+  STEP                            %  ...bring more health
+  Range=Range-1                   %  Note this step...
+  GOTO NextStep                   %  ...and try making next
+
+proc_Turn:                        %  Way of life is curve...
+  if Range==1000 : TurnRight      %  if last turn was on right...
+  if Range==2000 : TurnLeft       %  ...or on left try again
+  if R<500 : TurnLeft             %  else turn randomly
+ TurnRight:
+   RIGHT                          %  turn right
+   Range=1000                     %  note it
+   GOTO MAINLOOP                  %  and fly as a bird
+ TurnLeft:
+   LEFT                           %  turn left
+   Range=2000                     %  note it
+   GOTO MAINLOOP                  %  done
+
+proc_Useful:                      %  I see some useful thing
+  Range=D+Obj[N]                  %  set range
+  if N==4 : proc_Reactor          %  there is reactor...
+  call proc_RunToObj              %  ...or pick up box
+GOTO MAINLOOP
+
+proc_Reactor:                     %  Oops! Power source!..
+  if E<13 : TryCharge             %  ...yes! I need it
+  if D<3  : proc_Move             %  ...so close. Hi danger!
+  if M<25 : proc_Move             %  ...ammo as gold
+  LEFT                            %  ...my enemy
+  ACT RIGHT                       %     can't use it more
+  GOTO MAINLOOP
+ TryCharge:
+  call proc_RunToObj              %  ...go to reactor
+  GOTO proc_Charge                %  ...and try charge battery
+
+proc_RunToObj:                    %  Run to special spot...
+  if Range<3 : exit_RunToObj      %  ...target is reached
+  if Range<7 : SafeRun            %  ...targes is so far
+  STEP                            %     go...
+  STEP                            %       go faster...
+  STEP                            %         go so fast...
+  Range=Range-3                   %            as possible...
+ SafeRun:
+  ACT FRONT                       %  ...but SAFETY BEFORE ALL !!!
+  if Obj[N]<0 : proc_Enemy        %  There is you again?!! DIE !!!
+  STEP                            %  go
+  Range=Range-1                   %  note every step...
+  GOTO proc_RunToObj              %  ... and repeat
+ exit_RunToObj:
+RET
+
+proc_Charge:                      %  Charge battery...
+  Energy=E                        %  ...set e-counter
+  RIGHT                           %  Safety before all
+  ACT FRONT                       %  look some news
+  if Obj[N]<0 : proc_Enemy        %  He don't let me seat quite in WC!
+  if E>Energy : proc_Charge       %  Process running?..
+GOTO MAINLOOP
+
+proc_HeavyFire:                   %  Good enemy is dead enemy
+  LEFT                            %  Prepare GUN
+ FireFront:                       %  Fire rate 7 ( 7>5; 7+7=14>13 )
+  ACT RIGHT                       %  Fire...
+  ACT RIGHT                       %   fire... 
+  ACT RIGHT                       %    fire...
+  ACT RIGHT                       %     fire...  
+  ACT RIGHT                       %      fire...
+  ACT RIGHT                       %       while cannon not overheat...
+  ACT RIGHT                       %        we're strike our enemies
+ Result:                          %  And now check some results
+  SPY                             %  Do I trapped someone?..
+  if N==0     : Result            %  ...Damn! Check better...
+  if M==0     : NoTurnEscape      %  ...Oops! I beg pardon, I must go now :)
+  if Obj[N]<0 : FireFront         %  Are you alive? DIE, DIE, DIE !!!
+  RIGHT
+GOTO LookEnemy
+
+END

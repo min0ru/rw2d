@@ -1,0 +1,171 @@
+ROBOT "Monster 6"
+  COLOR 000000
+  FRONT EYE
+  LEFT  GUN
+  image  0  0  C  C  C  C  0  0
+  image  0  C  0  0  0  0  C  0
+  image  C  0  0  C  C  0  0  C
+  image  C  0  C  0  0  C  0  C
+  image  C  0  C  0  C  0  0  C
+  image  C  0  0  C  0  0  C  0
+  image  0  C  0  0  C  C  0  0
+  image  0  0  C  0  0  0  0  0
+START:
+  def object[11]
+  def R_O[11]
+  eneg=E
+  object[0]=3
+  object[1]=0
+  object[2]=1
+  object[3]=5
+  object[4]=4
+  object[10]=2
+  object[5]=6
+  object[6]=7
+  R_O[0]=0
+  R_O[1]=1
+  R_O[2]=1
+  R_O[3]=0
+  R_O[4]=1
+  R_O[5]=1
+  R_O[6]=1
+  R_O[10]=1
+start1:
+  ACT FRONT
+  if object[N]<6 : L1
+L0:
+  dist=D
+  RIGHT
+shoot:
+  ACT LEFT
+  ACT LEFT
+  ACT LEFT
+  IF M<2 : uhod
+  delta=eneg/E
+  if delta>=2 : last_stand
+  SPY
+  if object[N]>=6 : shoot
+  if m<5 : L6
+  LEFT
+  act front
+  if object[N]>=6 : L0
+pr1:
+  if dist<3 : pr2
+  STEP
+  STEP
+  STEP
+  dist=dist-3
+  goto pr1
+pr2:
+  if dist==0 : pr3
+  STEP
+  if dist==1 : pr3
+  step
+pr3:
+  LEFT
+  ACT FRONT
+  RIGHT
+  if object[N]>=6 : shoot
+  RIGHT
+  goto start1
+L1:
+  if eneg>E : what
+  eneg=E
+  if N!=3 : L3
+L5:
+  STEP
+  goto start1
+L3:
+   if N!=4 : walk
+   if E<13 : reactor
+   if D<4 : walk
+   if M<35 : walk
+blow:
+   RIGHT
+   ACT LEFT
+L6:
+   LEFT
+   GOTO start1
+reactor:
+  if D!=1 : L5
+L7:
+  RIGHT
+  ACT FRONT
+  if object[N]>=6 : start1
+  if E == 13 : start1
+  goto L7
+walk:
+  if D==1 : L4
+  STEP
+  if r<80 : L4
+  left
+  act front
+  if object[N]>=6 : L0
+  if N==3 : L5
+  if N==4 : wh01
+wh02:
+  right
+  goto start1
+wh01:
+  if e<13 : reactor
+  if d<4 : wh02
+  if m<35 : who2
+  goto blow
+L4:
+  if r>500 : L11
+  RIGHT
+  goto walk1
+what:
+  right
+  right
+  act front
+  if object[N]>=6 : L0
+uhod:
+  ACT FRONT
+  if D>R_O[N] : L9
+  RIGHT
+  RIGHT
+  ACT FRONT
+  if D>R_O[N] : L9
+  LEFT
+  ACT FRONT
+  if D>R_O[N] : L8
+  RIGHT
+L10:
+  RIGHT
+  STEP
+  RIGHT
+  ACT FRONT
+  if D>R_O[N] : L9
+  RIGHT
+  RIGHT
+  ACT FRONT
+  if D<=R_O[N] : L10
+L9:
+  STEP
+  eneg=E
+  goto start1
+L8:
+  STEP
+  LEFT
+  goto uhod
+LAST_STAND:
+  SPY
+  if m<3 : uhod
+  if object[N]<6 : L6
+  act left
+  act left
+  act left
+  act left
+  act left
+  goto last_stand
+L11:
+  LEFT
+walk1:
+  act front
+  if d>1 : start1
+  if object[N]>2 : start1
+  left
+  left
+  goto start1
+END

@@ -1,0 +1,115 @@
+% 
+%
+%
+% RW1_DUEL.EXE  WSIMPLE.RW1
+
+ROBOT "My First Robot"
+
+  COLOR 000000
+  IMAGE 0 0 8 0 0 8 0 0
+  IMAGE 0 8 8 0 0 8 8 0
+  IMAGE 8 4 8 0 0 8 4 8
+  IMAGE 8 4 8 0 0 8 4 8
+  IMAGE 8 4 8 8 8 8 4 8
+  IMAGE 8 4 8 6 6 8 4 8
+  IMAGE 0 8 4 4 4 4 8 0
+  IMAGE 0 0 8 8 8 8 0 0
+
+  FRONT EYE
+  LEFT  EYE
+  BACK GUN
+  RIGHT EYE         
+
+start:
+
+act front
+if n=6 :robothere
+if d=1 :something
+step
+goto start
+
+
+something:
+  if N=2 : STONE
+  if N=3 : missiles
+  if N=4 : REACTOR
+  if N=6 : ROBOTHERE
+  if n=1 : block
+  if n=10 : block
+goto start
+
+
+
+
+
+STONE:
+if K>2 : BLOCK
+right
+right
+act back
+act back
+right
+right
+GOTO START
+
+REACTOR:
+if e = 13: BLOCK
+goto start
+
+greactor:
+step
+goto start
+
+missiles:
+step
+act front
+if n = 3 : missiles
+goto start
+
+BLOCK:
+act left
+f=d
+act right
+if d>f : turn
+if f>d : lturn
+p=T%2
+if p = 1 : TURN
+LEFT
+GOTO START
+
+lturn:
+left
+goto start
+
+rightob:
+right
+if n=3 : missiles
+if n=6 : robothere
+left
+
+
+leftob:
+left
+if n=3 : missiles
+if n=6 : robothere
+right
+
+
+TURN:
+RIGHT
+GOTO START
+
+ROBOTHERE:
+  RIGHT
+  RIGHT
+  ACT BACK
+  say "BANG"
+  act back
+  act back
+  act back
+  right
+  right
+  goto start
+
+END
+

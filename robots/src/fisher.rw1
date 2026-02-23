@@ -1,0 +1,93 @@
+robot "Fisher"
+author "bonus"
+color 0000ff
+image 7 1 7 1 1 1 1 1
+image 7 7 1 7 1 7 1 1
+image 7 1 7 1 7 1 1 1
+image 1 7 1 7 1 7 1 1
+image 1 1 7 1 7 1 7 1
+image 1 7 1 7 1 7 1 1
+image 1 1 1 1 7 1 7 7
+image 1 1 1 1 1 1 7 1
+front eye
+right eye
+left gun
+back gun
+start:
+act front
+if n!=6 : l1
+if m==0 : l9
+   right
+   act left ; act left
+   act left ; act left
+   act left ; act left
+   act left ; act left
+   act left ; act left
+   act left ; act left ; act left
+   goto start
+
+l1:
+act right
+if n!=6 : l2
+if m==0 : l10
+   left
+   act back ; act back
+   act back ; act back
+   act back ; act back
+   act back ; act back
+   act back ; act back
+   act back ; act back ; act back
+   goto start
+
+l2:
+act right
+if n!=3 : l3
+   right
+   step ; step ; step ; step
+   goto start
+
+l3:
+if n!=4 : l4
+   right
+   step ; step ; step ; step
+   goto start
+
+l4:
+act front
+if n!=3 : l5
+   step ; step ; step ; step
+   goto start
+
+l5:
+if n!=5 : l6
+if k!=1 : l6
+   right
+   act left ; act left
+   act left ; act left
+   goto start
+
+l6:
+if n!=1 : l7
+if d==1 : l8
+   step
+   goto start
+
+l7:
+
+if d==1 : l8
+   step
+   goto start
+
+l8:
+   right
+   goto start
+
+l9:
+   right ; step ; step
+   goto start
+
+l10:
+   step
+   goto start
+
+END

@@ -1,0 +1,385 @@
+ROBOT "KENNY 3"
+
+IMAGE F F F F F F F F
+IMAGE 0 F F 0 F 0 0 F
+IMAGE 0 F 0 F F F F 0
+IMAGE 0 0 F F F 0 0 F
+IMAGE 0 0 F F F F F 0
+IMAGE 0 F 0 F F F F 0
+IMAGE 0 F F 0 F 0 0 F
+IMAGE F F F F F F F F
+
+FRONT  EYE
+LEFT   EYE
+RIGHT  EYE
+BACK   GUN
+
+START:
+
+  E_OLD = E
+
+MAIN:
+  IF E < 10 : ENERGISE
+  IF M < 10 : REARM
+  IF E < E_OLD : REAR_ATTACK          
+  E_OLD = E                           
+                                      
+  ACT LEFT                            
+  DIST = D                            
+  IF N = 6 : FIRE_LEFT                
+  IF N = 3 : MISSILE_LEFT             
+  IF N = 4 : REACTOR_LEFT             
+  ACT_RIGHT:
+  ACT RIGHT                           
+  DIST = D                            
+  IF N = 6 : FIRE_RIGHT               
+  IF N = 3 : MISSILE_RIGHT            
+  IF N = 4 : REACTOR_RIGHT            
+  ACT_FRONT:
+  ACT FRONT                           
+  DIST = D                            
+  IF N = 6 : FIRE_FRONT               
+  IF N = 3 : MISSILE_FRONT            
+  IF N = 4 : REACTOR_FRONT            
+  IF D = 1 : RANDOM_TURN3             
+  IF D < 10 : MEDIUM_STEP              
+  STEP                                
+  STEP
+  STEP
+  STEP
+  STEP
+  MEDIUM_STEP:
+  IF D < 5 : SINGLE_STEP              
+  STEP                                
+  STEP
+  STEP
+  SINGLE_STEP:
+  STEP
+  LEFT
+  ACT LEFT
+  IF N = 6 : FIRE_LEFT
+  RIGHT
+  IF R > 900 : RANDOM_TURN3
+GOTO MAIN                             
+ 
+ENERGISE:                             
+  IF M > 30 : MISSILE_ENERGISE        
+  ACT LEFT                            
+  DIST = D                            
+  IF N = 6 : FIRE_LEFT                
+  IF N = 4 : GO_LEFT                  
+  IF N = 3 : MISSILE_LEFT            
+  ACT RIGHT                           
+  DIST = D                          
+  IF N = 6 : FIRE_RIGHT             
+  IF N = 4 : GO_RIGHT                
+  IF N = 3 : MISSILE_RIGHT            
+  ACT FRONT                           
+  DIST = D                            
+  IF N = 6 : FIRE_FRONT               
+  IF N = 4 : GO_FRONT                
+  IF N = 3 : MISSILE_FRONT            
+  IF D = 1 : RANDOM_TURN1             
+  STEP                                
+  ENERGISE_1:                         
+  ACT LEFT                           
+  DIST = D
+  IF N = 6 : FIRE_LEFT
+  IF N = 4 : GO_LEFT
+  IF N = 3 : MISSILE_LEFT
+  ACT RIGHT
+  DIST = D
+  IF N = 6 : FIRE_RIGHT
+  IF N = 4 : GO_RIGHT
+  IF N = 3 : MISSILE_RIGHT
+  ACT FRONT                           
+  DIST = D
+  IF N = 6 : FIRE_FRONT
+  IF D = 1 : RANDOM_TURN1
+  STEP
+  GOTO ENERGISE_1                    
+  MISSILE_ENERGISE:                  
+  ACT LEFT
+  DIST = D
+  IF N = 6 : FIRE_LEFT
+  IF N = 4 : GO_LEFT
+  ACT RIGHT
+  DIST = D
+  IF N = 6 : FIRE_RIGHT
+  IF N = 4 : GO_RIGHT
+  ACT FRONT
+  DIST = D
+  IF N = 6 : FIRE_FRONT
+  IF N = 4 : GO_FRONT
+  IF D = 1 : RANDOM_TURN1
+  STEP
+  MISSILE_ENERGISE_1:
+  ACT LEFT
+  DIST = D
+  IF N = 6 : FIRE_LEFT
+  IF N = 4 : GO_LEFT
+  ACT RIGHT
+  DIST = D
+  IF N = 6 : FIRE_RIGHT
+  IF N = 4 : GO_RIGHT
+  ACT FRONT
+  DIST = D
+  IF N = 6 : FIRE_FRONT
+  IF D = 1 : RANDOM_TURN1
+  STEP
+  GOTO MISSILE_ENERGISE_1
+
+GO_LEFT:                             
+  LEFT
+  GOTO GO_FRONT
+
+GO_RIGHT:                             
+  RIGHT
+  GOTO GO_FRONT
+
+GO_FRONT:                             
+  DIST = DIST - 1                     
+  BIG_STEP:                           
+  IF DIST < 5 : LESS_THAN_FIVE        
+  STEP                                
+  STEP
+  STEP
+  STEP
+  STEP
+  DIST = DIST - 5                     
+  GOTO BIG_STEP                       
+  LESS_THAN_FIVE:                     
+  IF DIST = 0 : ARRIVED               
+  STEP                                
+  DIST = DIST - 1                     
+  GOTO LESS_THAN_FIVE                 
+
+ARRIVED:                              
+  RIGHT                              
+  RIGHT
+  ARRIVED1:
+  ACT RIGHT                           
+  IF N = 6 : FIRE_RIGHT               
+  ACT LEFT                            
+  IF N = 6 : FIRE_LEFT                
+  ACT FRONT                           
+  IF N = 6 : FIRE_FRONT               
+  IF E < 13 : ARRIVED1                
+  GOTO MAIN                           
+
+RANDOM_TURN1:
+  RIGHT
+  RIGHT
+  TRY_AGAIN1:
+  IF R > 500 : TURN_RIGHT1
+  ACT LEFT
+  DIST = D
+  IF D = 1 : TRY_RIGHT1
+  LEFT
+  GOTO ENERGISE
+  TRY_RIGHT1:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD1
+  RIGHT
+  GOTO ENERGISE
+  GOTO TRY_AGAIN1
+  TURN_RIGHT1:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : TRY_LEFT1
+  RIGHT
+  GOTO ENERGISE
+  TRY_LEFT1:
+  ACT LEFT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD1
+  LEFT
+  GOTO ENERGISE
+  MOVE_FORWARD1:
+  STEP
+  GOTO TRY_AGAIN1
+  
+RANDOM_TURN2:
+  RIGHT
+  RIGHT
+  TRY_AGAIN2:
+  IF R > 500 : TURN_RIGHT2
+  ACT LEFT
+  DIST = D
+  IF D = 1 : TRY_RIGHT2
+  LEFT
+  GOTO REARM
+  TRY_RIGHT2:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD2
+  RIGHT
+  GOTO REARM
+  GOTO TRY_AGAIN2
+  TURN_RIGHT2:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : TRY_LEFT2
+  RIGHT
+  GOTO REARM
+  TRY_LEFT2:
+  ACT LEFT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD2
+  LEFT
+  GOTO REARM
+  MOVE_FORWARD2:
+  STEP
+  GOTO TRY_AGAIN2
+
+RANDOM_TURN3:
+  RIGHT
+  RIGHT
+  TRY_AGAIN3:
+  IF R > 500 : TURN_RIGHT3
+  ACT LEFT
+  DIST = D
+  IF D = 1 : TRY_RIGHT3
+  LEFT
+  GOTO MAIN
+  TRY_RIGHT3:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD3
+  RIGHT
+  GOTO MAIN
+  GOTO TRY_AGAIN3
+  TURN_RIGHT3:
+  ACT RIGHT
+  DIST = D
+  IF D = 1 : TRY_LEFT3
+  RIGHT
+  GOTO MAIN
+  TRY_LEFT3:
+  ACT LEFT
+  DIST = D
+  IF D = 1 : MOVE_FORWARD3
+  LEFT
+  GOTO MAIN
+  MOVE_FORWARD3:
+  STEP
+  GOTO TRY_AGAIN3
+
+REARM:
+  IF M > 10 : MAIN
+  ACT LEFT
+  DIST = D
+  IF N = 3 : MISSILE_LEFT
+  IF N = 6 : FIRE_LEFT
+  ACT RIGHT
+  DIST = D
+  IF N = 3 : MISSILE_RIGHT
+  IF N = 6 : FIRE_RIGHT
+  ACT FRONT
+  DIST = D
+  IF N = 3 : MISSILE_FRONT
+  IF N = 6 : FIRE_FRONT
+  IF D = 1 : RANDOM_TURN2
+  STEP
+  REARM1:
+  ACT LEFT
+  DIST = D
+  IF N = 3 : MISSILE_LEFT
+  IF N = 6 : FIRE_LEFT
+  ACT RIGHT
+  DIST = D
+  IF N = 3 : MISSILE_RIGHT
+  IF N = 6 : FIRE_RIGHT
+  ACT FRONT
+  DIST = D
+  IF N = 6 : FIRE_FRONT
+  IF D = 1 : RANDOM_TURN2
+  STEP
+  GOTO REARM
+      
+MISSILE_LEFT:
+  LEFT
+  GOTO MISSILE_FRONT
+
+MISSILE_RIGHT:
+  RIGHT
+  GOTO MISSILE_FRONT
+
+MISSILE_FRONT:
+  IF DIST < 5 : SMALL_STEP1
+  STEP
+  STEP
+  STEP
+  STEP
+  STEP
+  DIST = DIST - 5
+  GOTO MISSILE_FRONT
+  SMALL_STEP1:
+  STEP
+  DIST = DIST - 1
+  IF DIST > 0 : SMALL_STEP1
+  GOTO MAIN
+
+FIRE_LEFT:
+  IF M = 0 : REARM
+  RIGHT
+  GOTO FIRE
+
+FIRE_RIGHT:
+  IF M = 0 : REARM
+  LEFT
+  GOTO FIRE
+
+FIRE_FRONT:
+  IF M = 0 : REARM
+  RIGHT
+  RIGHT
+  FIRE:
+  IF M < 20 : FIRE_FIVE
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  FIRE_FIVE:
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  IF M = 0 : REARM
+  LEFT
+  ACT LEFT
+  IF N <> 6 : MAIN
+  RIGHT
+  GOTO FIRE
+
+REACTOR_LEFT:
+  IF DIST < 3 : ACT_RIGHT
+  RIGHT
+  ACT BACK
+  GOTO ACT_RIGHT
+
+REACTOR_RIGHT:
+  IF DIST < 3 : ACT_FRONT
+  LEFT
+  ACT BACK
+  GOTO ACT_FRONT
+
+REACTOR_FRONT:
+  IF DIST < 3 : MAIN
+  LEFT
+  LEFT
+  ACT BACK
+  GOTO MAIN
+
+REAR_ATTACK:
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  ACT BACK
+  GOTO ACT_FRONT
+
+END

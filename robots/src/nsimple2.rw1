@@ -1,0 +1,93 @@
+robot "NewSimple-2"
+author "SANYA"
+
+color 000048
+
+front eye
+left  gun
+right gun
+
++rw1_std.rwi
+
+main()
+{
+   e_old = E
+   act front
+   if(N==@t_robot||N==@t_missle) call shoot
+   else
+   {
+//      say "See &N ( &D ) M=&M E=&E !"
+
+      if(N==@t_box&&D==1) 
+      {
+         step
+         continue
+      } 
+      if(E<e_old)
+      {
+         left
+         step
+         right
+         step
+         continue
+      }
+      if(D>1) 
+      {
+         stepd(D-1)
+      }
+      else
+      {
+         if(N==@t_reactor&&E<13) continue
+         if(R>500) right
+         else left
+      }
+   }
+}
+
+shoot()
+{
+  right
+  A = @left
+  for(aa=0,aa<3,aa++)
+  {
+     call shoota
+     if(M<5) break
+  }
+  left
+}
+
+shoota() // A - @right,@left,@front,@back
+{
+  act A
+  act A
+  act A
+  act A
+  act A
+}
+
+stepd() // A - number of steps
+{
+  goto(stlab+20-A)
+ stlab:
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+  step
+//  say "stop steps &D "
+}

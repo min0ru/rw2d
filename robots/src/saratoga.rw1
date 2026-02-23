@@ -1,0 +1,63 @@
+   % ================= Saratoga.RW1 ==================
+   
+   ROBOT "Saratoga"
+
+     COLOR 000000
+
+     FRONT EYE
+     LEFT  GUN
+  image  0  0  C  C  C  0  0  0   % Вот такая картинка
+  image  0  C  C  C  C  C  0  0
+  image  0  C  0  C  0  C  0  0
+  image  0  0  C  C  C  0  0  0
+  image  0  0  C  0  C  0  0  0
+  image  0  0  0  C  0  0  0  0
+  image  0  C  0  0  0  C  0  0
+  image  0  0  C  C  C  0  0  0
+
+   START:
+
+     ACT FRONT        % Смотрим вперед
+     if N!=6 : L1     % Если впереди робот, то
+        RIGHT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT
+        ACT LEFT       % стреляем
+        LEFT
+        GOTO START
+     L1:
+     if N!=3 : L3     % Если впереди ящик со снарядами, то
+        STEP          % идем вперед
+        GOTO START
+     L3:              % Если впереди нет ни ящика ни робота, то
+                      % это значит, что по направлению движения
+                      % какая-то преграда.
+     if D==1 : L4     % Если расстояние до нее больше 1, то
+        STEP          % шагаем вперед
+        GOTO START
+     L4:
+      LLL=R%2
+      IF LLL=0 : L5
+      RIGHT            % Если преграда в следующей клетке,
+     GOTO START       % то поворачиваемся по rnd
+     L5:
+       LEFT
+       GOTO START
+   END

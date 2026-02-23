@@ -1,0 +1,376 @@
+robot "alleye"
+color FFD010
+front eye
+back gun
+right eye
+left eye
+start:
+def type[5]
+def dist[5]
+c=0
+q=0
+p=1
+loopv=1
+s:
+act front
+if n!=6 :l1
+n1:
+if m=0 :fi3
+if m<13 :fi1
+right
+right
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+right
+right
+goto s
+fi1:
+right
+right
+loop50:
+act back
+if m=0 :fir4
+goto loop50
+fir4:
+left
+left
+goto fi3
+l1:
+if n=5 :n1
+fi3:
+type[1]=N
+dist[1]=D
+act right
+if n!=6 :l2
+n2:
+if m=0 :fi4
+if m<13 :fi5
+left
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+right
+fi5:
+left
+loop 51:
+act back
+if m=0 :fir1
+goto loop51
+fir1:
+right
+goto fi4
+l2:
+if n=5 :n2
+fi4:
+type[2]=N
+dist[2]=D
+act left
+if n!=6 :l3
+n3:
+if m=0 :fi6
+if m<13 :fi7
+right
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+left
+fi7:
+right
+loop 52:
+act back
+if m=0 :fir2
+goto loop52
+fir2:
+left
+goto fi6
+l3:
+if n=5 :n3
+fi6:
+type[3]=N
+dist[3]=D
+right
+act right
+left
+if n!=6 :l5
+n4:
+if m=0 :l5
+if m<13 :fi8
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+fi8:
+loop53:
+act back
+if m=0 :l5
+goto loop53
+l5:
+if n=5 :n4
+type[4]=N
+dist[4]=D
+x1:
+if type[1]=4 :l6
+if type[2]=4 :l7
+if type[3]=4 :l8
+if type[4]=4 :l9
+x100:
+if type[1]=3 :l10
+if type[2]=3 :l11
+if type[3]=3 :l12
+if type[4]=3 :l14
+c=c+1
+if c>=30 :f4
+if c!=15 :l20
+if m<=20 :l20
+f4:
+c=0
+right
+right
+act back
+act back
+act back
+act back
+act back
+left
+left
+goto s
+l20:
+if type[2]!=2 :l21
+c=c+1
+if c>=30 :f1
+if c!=15 :l21
+if m<=20 :l21
+f1:
+c=0
+left
+act back
+act back
+act back
+act back
+act back
+right
+goto s
+l21:
+if type[3]!=2 :l22
+if c>=30 :f2
+if c<=15 :l22
+if m<=20 :l22
+f2:
+c=0
+right
+act back
+act back
+act back
+act back
+act back
+left
+goto s
+l22:
+if type[4]!=2 :l23
+c=c+1
+if c>=30 :f3
+if c<=15 :l23
+if m<=20 :l23
+f3:
+c=0    
+act back
+act back
+act back
+act back
+act back
+goto s
+l23:
+if dist[1]<2 :l25
+step
+goto s
+l25:
+if dist[2]<2 :l26
+right
+step
+goto s
+l26:
+if dist[3]<2 :l27
+left
+step
+goto s
+l27:
+right
+right
+step
+goto s
+l10:
+loopv=0
+loop5:
+step
+loopv=loopv+1
+if loopv<dist[1] :loop5
+goto s
+l11:
+right
+loopv=0
+loop6:
+step
+loopv=loopv+1
+if loopv<dist[2] :loop6
+goto s
+l12:
+left
+loopv=0
+loop7:
+step
+loopv=loopv+1
+if loopv<dist[3] :loop7
+goto s
+l14:
+right
+right
+loopv=0
+loop9:
+step
+loopv=loopv+1
+if loopv<dist[4] :loop9
+goto s
+l6:
+if e=13 :x3
+if dist[1]>1 :x2
+right
+right
+right
+right
+goto x1
+x2:
+loopv=0
+loop10:
+step
+loopv=loopv+1
+if loopv<dist[1] :loop10
+goto s
+x3:
+if dist[1]<5 :x100
+right
+right
+act back
+left
+left
+goto x100
+l7:
+if e=13 :x6
+if dist[2]>1 :x4
+right
+right
+right
+right
+goto x1
+x4:
+right
+loopv=0
+loop11:
+step
+loopv=loopv+1
+if loopv<dist[2] :loop11
+goto s
+x6:
+if dist[2]<5 :x100
+left
+act back
+right
+goto x100
+l8:
+if e=13 :x8
+if dist[3]>1 :x7
+right
+right
+right
+right
+goto x1
+x7:
+right
+loopv=0
+loop12:
+step
+loopv=loopv+1
+if loopv<dist[3] :loop12
+goto s
+x8:
+if dist[3]<5 :x100
+right
+act back
+left
+goto x100
+
+l9:
+if e=13 :x10
+if dist[4]>1 :x9
+right
+right
+right
+right
+goto x1
+x9:
+right
+right
+loopv=0
+loop13:
+step
+loopv=loopv+1
+if loopv<dist[4] :loop13
+goto s
+x10:
+if dist[4]<5 :x100
+act back
+goto x100
+end
+
+

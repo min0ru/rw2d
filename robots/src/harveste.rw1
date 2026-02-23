@@ -1,0 +1,171 @@
+ROBOT "Harvester v.1"
+
+  COLOR 008080
+  front eye
+  right eye
+  back gun
+  left gun
+
+IMAGE 0 0 0 0 0 0 0 0
+IMAGE 0 2 2 2 2 2 0 0
+IMAGE 0 2 a 0 0 2 a 0
+IMAGE 0 2 a 0 0 2 a 0
+IMAGE 0 2 a 0 0 2 a 0
+IMAGE 0 2 a 0 0 2 a 0
+IMAGE 0 2 2 2 2 2 0 0
+IMAGE 0 0 0 0 0 0 0 0
+
+START:
+
+energy = E
+critical = energy - 4
+shootreactors = 2
+
+BEGIN:
+
+if E < energy : RUNAWAY
+shootdirection = 1
+act right
+if N == 10 : NORM
+if N >= 5 : ATTACK_R
+if N >= 3 : RESTORE_R
+
+NORM:
+
+energy = E
+shootdirection = 0
+act front
+if N == 10 : GO_RIGHT
+if N >= 5 : ATTACK
+if N >= 3 : RESTORE
+
+L2:
+
+if D >= 2 : GO
+
+GO_RIGHT:
+
+if E < energy : RUNAWAY
+if D >= 2 : GO
+
+L3:
+
+if R < 500 : L1
+left
+goto NORM
+
+L1:
+
+right
+act right
+if N == 10 : NORM
+if N >= 5 : ATTACK_R
+if N >= 3 : RESTORE_R
+goto NORM
+
+GO:
+
+if R < 100 : L3
+step
+left
+act front
+if N == 10 : FORVARD
+if N >= 5 : ATTACK
+if N >= 3 : RESTORE
+if E < energy : RUNAWAY
+
+FORVARD:
+
+right
+goto BEGIN
+
+ATTACK_R:
+
+left
+
+SHOOT_R:
+
+if E < 5 : RUNAWAY
+act back
+act back
+act back
+act back
+act back
+goto ANALYSE
+
+ATTACK:
+
+right
+
+SHOOT:
+
+if E < 5 : RUNAWAY
+act left
+act left
+act left
+act left
+act left
+
+ANALYSE:
+
+if E < critical : RUNAWAY
+spy
+if N >= 5 : SHOOTAGAIN
+goto BEGIN
+
+SHOOTAGAIN:
+
+if E < critical : RUNAWAY
+if N == 10 : BEGIN
+if M < 4 : BEGIN
+if shootdirection == 0: SHOOT
+goto SHOOT_R
+
+RUNAWAY:
+
+act right
+if D > 1 : L5
+if N == 3 : L1
+goto L3
+
+L5:
+
+right
+step
+goto L3
+
+RESTORE_R:
+
+right
+
+RESTORE:
+
+if N != 3 : REACTOR
+step
+goto NORM
+
+REACTOR:
+
+if E < 13 : GO_REACTOR
+if shootreactors == 0 : GO
+if D < 3 : GO_RIGHT
+shootreactors = shootreactors - 1
+right
+act left
+goto BEGIN
+
+GO_REACTOR:
+
+step
+if N != 4 : GO_REACTOR
+
+DOZAPRAVKA:
+
+if E == 13 : GO_RIGHT
+act right
+if N == 10 : DOZAPRAVKA
+if N > 4 : ATTACK_R
+right
+goto DOZAPRAVKA
+
+END

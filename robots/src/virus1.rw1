@@ -1,0 +1,319 @@
+  ROBOT "VIRuS 1"
+  COLOR FFFFFF
+
+  FRONT EYE
+  LEFT  GUN
+  RIGHT GUN
+  BACK EYE
+
+START:
+
+	def object[11]
+	object[0]=1
+	object[3]=1
+	object[1]=2
+	object[2]=2
+	object[4]=2
+	object[10]=2
+	object[5]=3
+	object[6]=3
+
+	%3 - враг или снаряд
+	%2 - непроходимо
+	%1 - проходимо
+
+	def memobj[4]
+
+	%0 - FRONT
+	%1 - BACK
+	%2 - LEFT
+	%3 - RIGHT
+
+	def distance[2]
+
+	seefront:
+ACT FRONT
+IF object[N]!=3 : seeback
+LEFT
+goto attak
+
+	seeback:
+memobj[0]=N
+ACT BACK
+IF object[N]!=3 : seeleft
+RIGHT
+goto attak
+
+	seeleft:
+memobj[1]=N
+LEFT
+ACT FRONT
+IF object[N]!=3 : seeright
+LEFT
+goto attak
+
+	seeright:
+memobj[2]=N
+ACT BACK
+IF object[N]!=3 : findammo
+RIGHT
+goto attak
+
+
+	findammo:
+memobj[3]=N
+RIGHT
+
+IF memobj[0]=3 : getammo
+IF memobj[1]=3 : getammoB
+IF memobj[2]=3 : getammoL
+IF memobj[3]=3 : getammoR
+
+goto findnrg
+
+getammoL:
+LEFT
+goto getammo
+getammoR:
+right
+goto getammo
+getammoB:
+RIGHT
+RIGHT
+getammo:
+STEP
+ACT BACK
+IF object[N]=3 : attakB
+ACT FRONT
+IF N=3 : getammo
+goto seefront
+
+
+findnrg:
+
+	checkenemyF:
+ACT FRONT
+IF object[N]!=3 : checkenemyB
+LEFT
+goto attak
+
+	checkenemyB:
+distance[0]=D
+ACT BACK
+IF object[N]!=3 : checked
+RIGHT
+goto attak
+checked:
+distance[1]=D
+
+
+IF E=13 : tryexplode
+
+IF memobj[0]=4 : getnrg
+IF memobj[1]=4 : getnrgB
+IF memobj[2]=4 : getnrgL
+IF memobj[3]=4 : getnrgR
+
+goto walk
+
+getnrgR:
+RIGHT
+goto getnrg
+getnrgL:
+LEFT
+goto getnrg
+getnrgB:
+RIGHT
+RIGHT
+getnrg:
+STEP
+ACT BACK
+IF object[N]=3 : attakB
+ACT FRONT
+IF D!=1 : getnrg
+
+charging:
+LEFT
+ACT BACK
+IF object[N]=3 : attakB
+ACT FRONT
+IF object[N]!=3 : ncharge
+LEFT
+goto attak
+ncharge:
+RIGHT
+ACT FRONT
+IF N!=4 : seefront
+ACT BACK
+IF object[N]=3 : attakB
+IF E!=13 : charging
+
+goto seefront
+
+
+tryexplode:
+
+IF memobj[0]!=4 : explB
+if distance[0]<3 : explB
+LEFT
+act right
+goto seefront
+
+explB:
+IF memobj[1]!=4 : checkfront
+if distance[1]<3 : checkfront
+RIGHT
+act right
+goto seefront
+
+
+	checkfront:
+ACT FRONT
+IF object[N]!=3 : checkback
+LEFT
+goto attak
+
+
+	checkback:
+memobj[0]=N
+ACT BACK
+IF object[N]!=3 : checkleft
+RIGHT
+goto attak
+
+	checkleft:
+LEFT
+memobj[1]=N
+ACT FRONT
+IF object[N]!=3 : checkright
+LEFT
+goto attak
+
+	checkright:
+memobj[2]=N
+ACT BACK
+IF object[N]!=3 : walk
+RIGHT
+goto attak
+
+
+walk:
+memobj[3]=N
+RIGHT
+
+IF R>500 : justeq
+RIGHT
+
+justeq:
+
+ACT FRONT
+IF object[N]=3 : prepare_attakF
+IF D>1 : aheadF
+
+ACT BACK
+IF object[N]=3 : prepare_attakB
+IF D>1 : aheadB
+
+IF R>500 : findway
+RIGHT
+
+findway:
+
+ACT FRONT
+IF object[N]=3 : prepare_attakF
+IF D>1 : aheadF
+
+ACT BACK
+IF object[N]=3 : prepare_attakB
+IF D>1 : aheadB
+
+IF N=10 : seefront
+IF N=1 : seefront
+RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+
+	goto seefront
+
+
+%------------------------subprograms:
+
+attakB:
+RIGHT
+attak:
+ACT FRONT
+if M<K : try_to_run
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+STEP
+IF D=1 : noregret
+SPY
+IF object[N]!=3 : seefront
+RIGHT
+RIGHT
+STEP
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+IF object[N]!=3 : seefront
+RIGHT
+RIGHT
+STEP
+goto attak
+
+noregret:
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+ACT RIGHT
+SPY
+IF object[N]!=3 : seefront
+goto noregret
+
+	try_to_run:
+IF D=1 : twiceturn
+STEP
+goto seefront
+twiceturn:
+RIGHT
+RIGHT
+ACT FRONT
+IF D=1 : seefront
+STEP
+goto seefront
+
+prepare_attakF:
+LEFT
+goto attak
+prepare_attakB:
+RIGHT
+goto attak
+
+aheadB:
+LEFT
+LEFT
+aheadF:
+step
+goto seefront
+
+
+END

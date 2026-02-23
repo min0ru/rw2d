@@ -1,0 +1,51 @@
+robot "First Jox"
+Color ff0000
+image 10011001
+image 01011010
+image 11111111
+image 00011000
+image 00011000
+image 00100100
+image 01100110
+image 11100111
+
+front gun
+left eye
+right eye
+
+Start:
+step
+right
+act left
+if n!=6 :cool1
+left
+act front
+act front
+act front
+goto start
+
+cool1:
+if n=1 : cool2
+if n=2 : cool2
+if n=3 : cool3
+if n=0 : start
+if n=10: cool2
+goto cool2
+cool2:
+left
+A=R%2
+if A==1 : cool4
+right
+goto start
+cool3:
+left
+step
+
+goto start
+cool4:
+left
+left
+
+goto start
+end
+

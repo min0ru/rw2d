@@ -1,0 +1,496 @@
+ROBOT "DEATH LIGHT++"
+
+COLOR 000000
+
+image 44400444
+image 40000004
+image 44000044
+image 00400400
+image 44000044
+image 40044004
+image 40400404
+image 04400440
+
+FRONT EYE
+BACK GUN
+RIGHT EYE
+LEFT EYE
+
+START:
+act front
+If n!=6 : k1
+right
+right
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+left
+left
+goto k4
+k1:
+act right
+if n!=6 : k2
+left
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+right
+right
+goto k4
+k2:
+act left
+if n!=6 : k4
+RIGHT
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+left
+left
+GOTO k4
+k4:
+def obj[11]
+obj[3]=14
+obj[4]=12
+obj[5]=4
+obj[6]=4
+ENG=E
+GOTO START1
+BEF_ST2:
+ACT FRONT
+If obj[N]=4 : FIRE
+If D>3 : FAST_S
+If D!=1 : st
+right
+ACT FRONT
+If obj[N]=4 : FIRE
+If D>3 : FAST_S
+If D!=1 : st
+right
+GOTO st
+BEF_ST:
+ACT FRONT
+If obj[N]=4 : FIRE
+If D>3 : FAST_S
+If D!=1 : st
+left
+ACT FRONT
+If obj[N]=4 : FIRE
+If D>3 : FAST_S
+If D!=1 : st
+left
+ST:
+step
+If E<ENG : LOOK_AROUND
+START1:
+ENG=E
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+If D>1 : LES_L
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+If D>1 : LES_R
+ACT FRONT
+If obj[N]=4 : FIRE
+If obj[N]>=E : OBJ_F
+If D>3 : FAST_S
+If D!=1 : st
+ROTATE:
+If R<45 : Dem
+t1:
+right
+right
+GOTO START1
+LOOK_AROUND:
+radar 6
+If x=0 : y1
+right
+right
+step
+GOTO START1
+y1:
+If y<0 : ZALP_BACK
+right
+right
+ZALP_BACK:
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+ACT BACK
+If M=0 : R_R
+spy
+If obj[N]=4 : a3
+right
+right
+GOTO START1
+LES_R:
+ACT FRONT
+If obj[N]=4 : FIRE
+If obj[N]>=E : OBJ_F
+call s2
+call s1
+call s2
+call s1
+call s2
+call s1
+call s2
+call s1
+GOTO START1
+LES_L:
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+ACT FRONT
+If obj[N]=4 : FIRE
+If obj[N]>=E : OBJ_F
+call s1
+call s2
+call s1
+call s2
+call s1
+call s2
+call s1
+call s2
+GOTO START1
+s1:
+left
+If R>900 : START1
+step
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+ACT RIGHT
+If obj[N]>=E : OBJ_R
+If D=1 : BEF_ST
+ret
+s2:
+right
+If R>900 : START1
+step
+ACT LEFT
+If obj[N]=4 : FIRE_L
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+ACT LEFT
+If obj[N]>=E : OBJ_L
+If D=1 : BEF_ST2
+ret
+FAST_S:
+step
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+If E<ENG : LOOK_AROUND
+step
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT LEFT
+If obj[N]=4 : FIRE_L
+If obj[N]>=E : OBJ_L
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+If obj[N]>=E : OBJ_R
+left
+ACT LEFT
+If obj[N]=4 : FIRE_L2
+right
+step
+GOTO START1
+OBJ_L:
+left
+GOTO OBJ_F
+OBJ_R:
+right
+OBJ_F:
+Dist=D
+If obj[N]=12 : REAC_F
+AMMO:
+Dist=D
+a4:
+If Dist<3 : SLOW
+step
+step
+step
+Dist=Dist-3
+ACT FRONT
+If obj[N]=4 : FIRE
+GOTO a4
+SLOW:
+If Dist=0 : START1
+step
+Dist=Dist-1
+GOTO SLOW
+Reac_F:
+If Dist<=3 : i4
+Step
+Step
+Step
+ACT FRONT
+If obj[N]=4 : Fire
+Dist=Dist-3
+GOTO reac_f
+i4:
+If Dist=1 : i6
+step
+Dist=Dist-1
+GOTO i4
+i6:
+Right
+Right
+i5:
+If E=13 : SPECIAL
+ACT FRONT
+If obj[N]=4 : Fire
+ACT LEFT
+If obj[N]=4 : Fire_l2
+ACT RIGHT
+If obj[N]=4 : Fire_r2
+GOTO i5
+SPECIAL:
+ENG=E
+If R>500 : PRILIPALO
+GOTO TRY_TO_DESTROY
+PRILIPALO:
+If M<35 : TRY_TO_DESTROY
+PR:
+If E<13 : START1
+If T>5000 : START1
+ACT LEFT
+If obj[N]=4 : FIRE_L2
+ACT RIGHT
+If obj[N]=4 : FIRE_R2
+ACT FRONT
+If obj[N]=4 : FIRE
+GOTO PR
+TRY_TO_DESTROY:
+If M<10 : START1
+ACT FRONT
+If D>2 : DESTROY
+GOTO START1
+DESTROY:
+step
+step
+ACT BACK
+left
+left
+GOTO START1
+R_B:
+right
+right
+step
+ENG=E
+GOTO START1
+R_L:
+left
+step
+ENG=E
+GOTO START1
+R_R:
+right
+step
+ENG=E
+GOTO START1
+FIRE_R:
+If M=0 : R_B
+left
+a1:
+act back
+act back
+act back
+act back
+act back
+AAA1:
+left
+step
+If M<K : START1
+If M=0 : START1
+right
+right
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+ACT RIGHT
+If obj[N]=4 : FIRE_R
+step
+ACT RIGHT
+left
+If obj[N]=4 : ab
+left
+step
+ENG=E
+GOTO START1
+ab:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+GOTO AAA1
+FIRE_L:
+If m=0 : R_B
+right
+a2:
+act back
+act back
+act back
+act back
+act back
+AAB1:
+right
+step
+If M<K : START1
+If M=0 : START1
+right
+right
+ACT FRONT
+If obj[N]=4 : FIRE
+ACT LEFT
+If obj[N]=4 : FIRE_L
+ACT LEFT
+If obj[N]=4 : FIRE_L
+step
+ACT LEFT
+right
+If obj[N]=4 : aa
+right
+step
+ENG=E
+GOTO START1
+aa:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+GOTO AAB1
+FIRE:
+If m=0 : R_R
+right
+right
+a3:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+If M<K : R_R
+If m=0 : R_R
+spy
+If obj[N]=4 : a3
+right
+right
+ENG=E
+GOTO START1
+Dem:
+If M<10 : T1
+ACT FRONT
+If obj[N]=12 : t1
+If N=1 : t1
+right
+right
+act back
+act back
+act back
+act back
+act back
+right
+right
+GOTO START1
+FIRE_R2:
+If M=0 : R_B
+left
+a5:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+If M<K : R_L
+If m=0 : R_L
+spy
+If obj[N]=4 : a5
+right
+right
+ENG=E
+GOTO START1
+FIRE_L2:
+If m=0 : R_B
+right
+a6:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+If M<K : R_R
+If m=0 : R_R
+spy
+If obj[N]=4 : a6
+right
+right
+ENG=E
+GOTO START1
+FIRE2:
+If m=0 : R_R
+right
+right
+a7:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+If M<K : R_R
+If m=0 : R_R
+spy
+If obj[N]=4 : a7
+right
+right
+ENG=E
+GOTO START1
+END
+

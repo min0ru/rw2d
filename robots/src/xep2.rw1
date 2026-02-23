@@ -1,0 +1,540 @@
+robot "XEP II"
+author "ZHENYA25"
+color 000000
+image 0ff00000
+image 0ff00000
+image 0ff00000
+image 0ff00000
+image 0ff00000
+image 0fffffff
+image 0fffffff
+image 00000000
+front eye
+left eye
+right eye
+back gun
+start:
+def ob[11] = {2,2,2,70,70,90,90,2,2,2,2,2}
+act left
+ if d<ob[n] : whatl_d1
+ left
+ step
+ goto start1
+start1:
+ act right
+ if d<ob[n] : whatr_d1
+ right
+ step
+L1:
+ act left
+ if d<ob[n] : whatl_d1
+ left
+ step
+ goto start1
+whatr_d1:
+ if ob[n]>20 : usefulr
+ act front
+ if d<ob[n] : whatfr_d1
+ step
+ act right
+ if d<ob[n] : whatr2_d1
+ right
+ step
+ goto l1
+whatl_d1:
+ if ob[n]>20 : usefull
+ act front
+ if d<ob[n] : whatfl_d1
+ step
+ act left
+ if d<ob[n] : whatl2_d1
+ left
+ step
+ goto start1
+whatr2_d1:
+ if ob[n]>20 : usefulr1
+ act left
+ if d<ob[n] : whatl_d1
+ left
+ step
+ act right
+ if d<ob[n] : whatr_d1
+ right
+ step
+ act front
+ if d<ob[n] : whatf_d1
+ step
+ goto l1 
+whatl2_d1:
+ if ob[n]>20 : usefull1
+ act right
+ if d<ob[n] : whatr_d1
+ right
+ step
+ act left
+ if d<ob[n] : whatl_d1
+ left
+ step
+ act front
+ if d<ob[n] : whatf_d1
+ step
+ goto start1
+whatfr_d1:
+ if ob[n]>20 : usefulf
+ act left
+ if d<ob[n] : whatf3r_d1
+ left
+ step
+ goto start1
+whatfl_d1:
+ if ob[n]>20 : usefulf
+ act right
+ if d<ob[n] : whatf3l_d1
+ right
+ step
+ goto l1
+whatf3r_d1:
+ if ob[n]>20 : usefull
+ left
+ left
+ step
+ goto rand
+whatf3l_d1:
+ if ob[n]>20 : usefulr
+ right
+ right
+ step
+ goto rand
+whatf_d1:
+ if ob[n]>20 : usefulf
+ goto rand
+usefulr1:
+ if ob[n]>80 : vragr2
+ if n=3 : ammor
+ goto reactorr
+usefull1:
+ if ob[n]>80 : vragl2
+ if n=3 : ammol
+ goto reactorl
+usefulr:
+ if ob[n]>80 : vragr
+ if n=3 : ammor
+ goto reactorr
+usefull:
+ if ob[n]>80 : vragl
+ if n=3 : ammol
+ goto reactorl
+usefulf:
+ if ob[n]>80 : vragf 
+ if n=3 : ammof
+ goto reactorf
+usefulfr:
+ if ob[n]>80 : vragfr
+ if n=3 : ammof
+ goto reactorf
+usefulfl:
+ if ob[n]>80 : vragfl
+ if n=3 : ammof
+ goto reactorf
+ammor:
+ right
+ goto ammof
+ammol:
+ left
+ goto ammof
+ammof:
+ if d=1 : go1
+ if d=2 : go2
+ if d=3 : go3
+ if d=4 : go4 
+ step
+ step
+ step
+ step
+ step
+ act front
+ if n<>3 : start1
+ goto ammof
+reactorr:
+ if e=13 : blowfarr
+ right
+ goto zaradka
+reactorl:
+ if e=13 : blowfarl
+ left
+ goto zaradka
+reactorf:
+ if e=13 : blowfarf
+zaradka:
+ if d=1 : go1z
+ if d=2 : go2z
+ if d=3 : go3z
+ if d=4 : go4z
+ step
+ step
+ step
+ step
+ step
+ act front
+ if n<>4 : start1
+ goto zaradka
+zar1:
+ right
+ right
+zar2:
+ ee=e
+ act front
+ if ob[n]>80 : vragfz
+ if e=13 : blownear
+ act left
+ if ob[n]>80 : vraglz
+ act right
+ if ob[n]>80 : vragrz 
+ if e>ee : zar2
+ goto start1
+blownear:
+ if d<3 : rand
+ step
+ step
+ if d=3 : pli
+ step
+ if d=4 : pli
+ step
+pli:
+ act back
+ right
+ right
+ step
+ step
+ goto rand
+blowfarr:
+ dist=d
+ act left
+ sum=dist+d
+ if sum>4 : blowr
+ act front
+ if d=1 : zarnor
+ step
+ goto rand
+blowf:
+right
+right
+goto blowX
+blowl:
+ right
+ goto blowX
+ blowr:
+ left
+blowX:
+ if d=1 : pli
+ step
+ if d=2 : pli
+ step
+ if d=3 : pli
+ goto pli
+blowfarl:
+ dist=d
+ act right
+ sum=dist+d
+ if sum>4 : blowl
+ act front
+ if d=1 : zarnol
+ step
+ goto rand
+zarnor:
+ if dist<>1 : mover
+ left
+ goto l1
+mover:
+ right
+ step
+ goto rand
+zarnol:
+ if dist<>1 : movel
+ right
+ goto start1
+movel:
+ left
+ step
+ goto rand
+blowfarf:
+ dist=d
+ right
+ act right
+ sum=dist+d
+ if sum>4 : blowf
+ right
+ goto start1
+go1:
+ step
+ goto start1
+go2:
+ step
+ step
+ goto start1
+go3:
+ step
+ step
+ step
+ goto start1
+go4:
+ step
+ step
+ step
+ step
+ goto start1
+go1z:
+ step
+ goto zar1
+go2z:
+ step
+ step
+ goto zar1
+go3z:
+ step
+ step
+ step
+ goto zar1
+go4z:
+ step
+ step
+ step
+ step
+ goto zar1
+vragrz:
+ left
+ act back
+ act back
+ act back
+ act back
+ act back
+ right
+ goto zar2
+vraglz:
+ right
+ act back
+ act back
+ act back
+ act back
+ act back
+ left
+ goto zar2
+vragfz:
+ left
+ left
+ act back
+ act back
+ act back
+ act back
+ act back
+ right
+ right
+ goto zar2
+rand:
+ if r>500 : l1
+ goto start1
+%***********************************************
+vragf:
+ goto zalp
+vragr2:
+ left
+vr2:
+ act back
+ act back
+ act back
+ act back
+ act back
+ if m=0 : l1
+ spy
+ if ob[n]>80 : vr2
+ right
+ goto start1
+vragl2:
+ right
+ vl2:
+ act back
+ act back
+ act back
+ act back
+ act back
+ if m=0 : start1
+ spy
+ if ob[n]>80 : vl2
+ left
+ goto l1
+vragr:
+ left
+ act back
+ act back
+ act back
+ act back
+ act back
+ left
+ step
+ if m=0 : start1
+ dist=d
+ act left
+ if ob[n]>80 : vragl2
+ left
+ if d>dist : smartkillr
+ left
+stayr:
+ act right
+ if ob[n]>80 : vragr2
+ act front
+ if n=5 : stayr
+ step
+ act right
+ if ob[n]>80 : vragr2
+ right
+ goto findenemy
+vragl:
+ right
+ act back
+ act back
+ act back
+ act back
+ act back
+ right
+ step
+ if m=0 : l1
+ dist=d
+ act right
+ if ob[n]>80 : vragr2
+ right
+ if d>dist : smartkilll
+ right
+stayl:
+ act left
+ if ob[n]>80 : vragl2
+ act front
+ if n=5 : stayl
+ step
+ act left
+ if ob[n]>80 : vragl2
+ left
+ goto findenemy
+vragfr:
+ act left
+ if d=1 : zalp
+ left
+ step
+ act right
+ if ob[n]>80 : vragr
+ right
+ right
+ step
+ act left
+ if ob[n]>80 : vragl
+ left
+ goto l1
+vragfl:
+ act right
+ if d=1 : zalp
+ right
+ step
+ act left
+ if ob[n]>80 : vragl
+ left
+ left
+ act right
+ if ob[n]>80 : vragr
+ step
+ goto start1
+zalp:
+ right
+ right
+ act back
+ act back
+ act back
+ act back
+ act back
+ act back  
+ act back
+ act back
+ act back
+ act back 
+ spy
+ if m=0 : rand
+ if ob[n]<80 : rand
+ left
+ goto l1
+smartkillr:
+if dist=1 : kil1
+if dist=2 : kil2
+if dist=3 : kil3
+step
+step
+step
+step
+k1:
+ act left
+ if ob[n]>80 : vragl2
+ act front
+ if ob[n]>80 : vragf
+ goto l1
+kil1:
+ step
+ goto k1
+kil2:
+ step
+ step
+ goto k1
+kil3:
+ step
+ step
+ step
+ goto k1
+smartkilll:
+if dist=1 : kil1l
+if dist=2 : kil2l
+if dist=3 : kil3l
+step
+step
+step
+step
+k2:
+ act right
+ if ob[n]>80 : vragr2
+ act front
+ if ob[n]>80 : vragf
+ goto start1
+kil1l:
+ step
+ goto k2
+kil2l:
+ step
+ step
+ goto k2
+kil3l:
+ step
+ step
+ step
+ goto k2
+findenemy:
+ act front
+ if ob[n]>80 : vragf
+ step
+ if dist=1 : rand
+ step
+ if dist=2 : rand
+ step
+ if dist=3 : rand
+ step
+ if dist=4 : rand
+ step
+ goto rand
+Megax:
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+act back
+goto rand
+end
+

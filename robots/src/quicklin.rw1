@@ -1,0 +1,413 @@
+//===========================================================\\
+// Quickling is not a race or a profession - it is a destiny \\
+//===========================================================\\
+// Name: Quickling
+// Made by: [ArX]Elric!
+// Based on: Atomic_Executor by [ArX]Elric!
+// Version: 3.0
+robot "Quickling"
+author "[ArX]Elric!"
+
++RW1_STD.RWI
+
+color 00AA00
+
+IMAGE 2 2 2 A A 2 2 2
+IMAGE 2 2 A A A A 2 2
+IMAGE 2 A A A A A A 2
+IMAGE A A A A A A A A
+IMAGE 2 2 2 A A 2 2 2
+IMAGE 2 2 2 A A 2 2 2
+IMAGE 2 2 2 A A 2 2 2
+IMAGE 2 2 2 A A 2 2 2
+
+front eye
+left  eye
+right gun
+back  eye
+//==========================================================\\
+main()
+{
+DEF GO[20]={g,g,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18}
+DEF DESCRIPT[12]={g,move_directly,move_directly,init_box_detected,reactor_detected,robot_detected,robot_detected,g,g,g,move_directly,init_search}
+DEF FIRE[14]={g,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14}
+
+start1:
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+act front
+call DESCRIPT[N]
+if(N!=@t_robot)
+ {
+ call DESCRIPT[11]
+ }
+goto start1
+}
+
+//==========================================================\\
+init_search()
+{
+ DEF SEARCHDESCRIPT[11]={g,search,search,end_search,end_search_if,end_search,end_search,g,g,g,search}
+ DESCRIPT[11]=search_for_smth
+ call search_for_smth
+}
+
+//==========================================================\\
+search_for_smth()
+{
+begin_search:
+act front
+goto SEARCHDESCRIPT[N]
+
+search:
+if(D>1) step
+if(R>500) right
+else left
+goto begin_search
+
+end_search_if:
+if(E<13 || D>2) goto end_search
+else goto search
+
+end_search:
+}
+
+//==========================================================\\
+Move_Directly()
+{
+ call GO[D]
+ left
+}
+
+//==========================================================\\
+init_box_detected()
+{
+ DEF GOTOBOX[20]={g,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19}
+ DESCRIPT[3]=box_detected
+ call box_detected
+}
+
+//==========================================================\\
+box_detected()
+{
+ call GOTOBOX[D]
+}
+
+//==========================================================\\
+reactor_detected()
+{
+ if(E>12 && D>2)
+  {
+  left
+  act right
+  right
+  goto end_reactor_section
+  }
+
+ if(E<13)
+  {
+  call GO[D]
+  left
+  call wait_on_reactor
+  act front
+  goto end_reactor_section
+  }
+
+ if(E>12 && D<4)
+  {
+  call move_directly
+  }
+ end_reactor_section:
+}
+
+//==========================================================\\
+Robot_detected()
+{
+left
+call FIRE[K]
+right
+}
+
+//==========================================================\\
+wait_on_reactor()
+{
+ while(1==1)
+  {
+  act front
+  if(N==@t_robot) break
+  act left
+  if(N==@t_robot) break
+  act back
+  if(N==@t_robot) break
+  if(E>12) break
+  }
+}
+
+//==========================================================\\
+turn_left()
+{left}
+
+//==========================================================\\
+turn_right()
+{right}
+
+//==========================================================\\
+turn_back()
+{right;right}
+
+//==========================================================\\
+g()
+{}
+
+//==========================================================\\
+h()
+{aa=(aa+1)%2}
+
+
+//==========================================================\\
+s0()
+{}
+
+//==========================================================\\
+s1()
+{step}
+
+//==========================================================\\
+s2()
+{step;step}
+
+//==========================================================\\
+s3()
+{step;step;step}
+
+//==========================================================\\
+s4()
+{step;step;step;step}
+
+//==========================================================\\
+s5()
+{step;step;step;step;step}
+
+//==========================================================\\
+s6()
+{step;step;step;step;step;step}
+
+//==========================================================\\
+s7()
+{step;step;step;step;step;step;step}
+
+//==========================================================\\
+s8()
+{step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s9()
+{step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s10()
+{step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s11()
+{step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s12()
+{step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s13()
+{step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s14()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s15()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s16()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s17()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s18()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+s19()
+{step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step;step}
+
+//==========================================================\\
+f1()
+{act right}
+
+//==========================================================\\
+f2()
+{act right;act right}
+
+//==========================================================\\
+f3()
+{act right;act right;act right}
+
+//==========================================================\\
+f4()
+{act right;act right;act right;act right}
+
+//==========================================================\\
+f5()
+{act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f6()
+{act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f7()
+{act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f8()
+{act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f9()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f10()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f11()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f12()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f13()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+//==========================================================\\
+f14()
+{act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right;act right}
+
+
+
+
+
+
+//==========================================================\\
+// Old functions
+//==========================================================\\
+init_turn_randomly()
+{
+DEF RANDOM_TURN[5]={move_directly,move_directly,turn_left,turn_right,turn_back}
+DESCRIPT[11]=turn_randomly
+call turn_randomly
+}
+
+//==========================================================\\
+turn_randomly()
+{
+aa=R%5
+call RANDOM_TURN[aa]
+//call move_directly
+}
+
+//==========================================================\\
+shoot_5times()
+{
+ act right
+ act right
+ act right
+ act right
+ act right
+}
+
+//==========================================================\\
+step_3times()
+{
+step
+step
+step
+}
+
+//==========================================================\\
+choose_turning_dir()
+{
+ act left
+ if(D>1 || N==@t_box || N==@t_reactor || N==@t_robot) left
+ else right
+}
+
+//==========================================================\\
+random_move()
+{
+ while(1==1)
+  {
+  if(N==@t_reactor || N==@t_box || N==@t_robot || D>3) goto end_random_move_section
+  else if(R>200 && D>1) step
+  else if(R>500) left
+  else right
+  act front
+  }
+ end_random_move_section:
+}
+//==========================================================\\
+continuous_move()
+{
+ while(1==1)
+  {
+  call step_3times
+  act left
+  if(N==@t_box || N==@t_robot || (N==@t_reactor && E<13) || (N==@t_reactor && E>12 && D>3))
+   {
+   left
+   goto end_continuous_move_section
+   }
+  else
+   {
+   act front
+   if(N==@t_robot)
+    {
+    goto end_continuous_move_section
+    }
+   else
+    {
+    if(D<4)
+     {
+     goto end_continuous_move_section
+     }
+    }
+   }
+  }
+
+ end_continuous_move_section:
+}
+
+

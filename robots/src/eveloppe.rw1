@@ -1,0 +1,70 @@
+robot "EveloppPe"
+author "wesaq"
+
+
+front eye
+left  gun
+right gun
+ color CCCCCC
+Image f 9 9 9 9 9 9 f
+Image 9 9 4 9 9 4 9 9
+Image 9 4 a 4 4 a 4 9
+Image 9 8 8 8 8 8 8 9
+Image 9 9 9 1 1 9 9 9
+Image f 9 9 1 1 9 9 f
+Image 9 9 1 1 1 1 9 9
+Image 9 1 4 4 4 4 1 9
+
++rw1_std.rwi
+
+main()
+{
+ act 0
+ if(N==@t_robot) call shoot1
+ else
+ {
+      if(n==@t_box) step
+      else
+      {
+          if(N==4&&D>5) 
+          { 
+            left
+            act @left
+            right
+          }
+          else
+          {
+             if(N==@t_box||d>1)
+             { 
+                if(r>950) call shoot1
+                else step
+             }
+             else
+             {
+                if(R>500) right
+                else left
+             }
+         }
+      }
+  }
+}
+
+shoot1()
+{
+  right
+  A = @left
+
+
+     call shoota
+
+  left
+}
+
+shoota()
+{
+  act A
+  act A
+  act A
+  act A
+  act A
+}

@@ -1,0 +1,129 @@
+ROBOT "Monster"
+  COLOR FFD0D0
+  FRONT EYE
+  LEFT  GUN
+START:
+  eneg=E
+start1:
+  ACT FRONT   
+  if N!=6 : L1 
+  dist=D
+  RIGHT
+shoot:
+  ACT LEFT
+  ACT LEFT
+  IF M==0 : uhod
+  delta=eneg/E
+  if delta>=2 : last_stand
+  SPY
+  if N==6 : shoot
+  if 5>M : L6
+  LEFT
+pr1:
+  if 3>dist : pr2
+  STEP
+  STEP
+  STEP
+  dist=dist-3
+  goto pr1
+pr2:
+  if dist==0 : pr3
+  STEP
+  dist=dist-1
+  goto pr2
+pr3:
+  LEFT
+  ACT FRONT
+  RIGHT
+  if N==6 : shoot
+  RIGHT
+  goto start1
+L1:
+  if eneg>E : what
+  eneg=E
+  if N!=3 : L3
+L5:
+  STEP
+  goto start1
+L3:
+   if N!=4 : walk
+   if 13>E : reactor
+   if 4>D : walk
+   if 35>M : walk
+   RIGHT
+   ACT LEFT
+L6:
+   LEFT
+ %  eneg=e
+   GOTO walk1
+reactor:
+  if D!=1 : L5
+L7:
+  RIGHT
+  ACT FRONT
+  if N==6 : start1
+  if E == 13 : start1
+  goto L7
+walk:
+  if D==1 : L4
+  STEP
+  if r>80 : start1
+L4:
+  if r>500 : L6
+  RIGHT
+  goto walk1
+what:
+  if r>500 : wh1
+  RIGHT
+  goto uhod
+wh1:
+  left
+uhod:  
+  ACT FRONT
+  if D>1 : L9
+  RIGHT
+  RIGHT
+  ACT FRONT
+  if D>1 : L9
+  LEFT
+  ACT FRONT
+  if D>1 : L8
+  RIGHT
+L10:
+  RIGHT
+  STEP
+  RIGHT
+  ACT FRONT
+  if D>1 : L9
+  RIGHT
+  RIGHT
+  ACT FRONT
+  if D>1 : L9
+  goto L10
+L8:
+  STEP
+  LEFT
+  goto uhod
+L9:
+  STEP
+  eneg=E
+  goto start1
+LAST_STAND:
+  SPY
+  if N!=6 : L6
+  if 3>m : uhod
+  act left
+  act left
+  act left
+  act left
+  goto last_stand
+walk1:
+  act front
+  if d>1 : start1
+  if n==10 : walk2
+  if n>2 : start1
+walk2:
+  left
+  left
+  goto start1
+END

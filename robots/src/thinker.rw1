@@ -1,0 +1,158 @@
+% ThinkLover(Thinker) by Professor A. VIRuS
+
+  ROBOT "ThinkLover"
+
+  COLOR 000666
+
+  FRONT EYE
+  LEFT  GUN
+  RIGHT GUN
+  BACK EYE
+
+START:
+
+oborona=0         %t.k. v nachale igri oboronniy rezim ne vozmozen prishlos' vvesti
+                  %etu peremennuu
+
+start1:           %nachalo osnovnogo cycla
+
+seefront:         %smotrim perednim glazom
+ACT FRONT
+IF N!=6 : seeback %esli vraga ne vidno, smotrim zadnim glazom
+
+IF oborona=1 : rshoot
+
+rattak:
+IF K>M : runaway  %proveryaem hvatit li potronov esli net - bezim
+
+rshoot:           %uvideli vraga perednim glazom, ponyali, chto ubit'
+                  %smozem i strelyaem
+RIGHT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+ACT LEFT
+LEFT
+ACT FRONT
+IF N=6: rshoot    %esli vidim chto vrag ne sdoh ili ne ushel - strelyaem
+
+
+seeback:           %smotrim zadnim glazom
+ACT BACK
+IF N!=6 : next     %esli nikogo - dalshe
+
+if oborona=1 : lshoot
+
+lattak:
+IF K>M : runaway   %proveryaem hvatit li patronov
+
+lshoot:            %vraga ubit' smozem, strelyaem
+RIGHT
+act right
+act right
+act right
+act right
+act right
+LEFT
+ACT FRONT
+IF N=6 : lshoot    %esli vidim chto vrag ne sdoh ili ne ushel - strelyaem
+
+
+next:              %dumaem kak postupit' dalshe
+oborona=0          %\
+if M<13 : walk     %  = esli robot nedostatochno krut - on idet gulyat
+if E<11 : walk     %/
+RIGHT
+oborona=1          %peremennaya vvedena chtobi ne teryat' taktov na proverku sost.
+                   %kotoroe uje provereno pri krugovoy oborone
+goto start1        %esli je robot krutoy, to nikuda ne hodit, a derjit krugovuu oboronu
+
+
+walk:              %procidura progulki robota
+call explore       %\
+right              % \ robot smotrit vpered i nazad, esli nichego interesnogo
+call explore       % /\ povorachivaetsa i toje smotrit vpered i nazad
+left               %/ /
+                   % / esli opat' nichego interesnogo - krutitsa v ishodnoe polojenie
+call explore       %/ i opat' osmatrivaet okresnosti - poka krutilis mogli podoiti vragi
+
+act front
+if D=1 : turn      %\
+step               % \ esli vperedi prepyatstvie - povorot, esli net idem vpered
+goto walk          %  \
+turn:              %  /povorot i shag vpered
+right              % /
+step               % |
+goto walk          % |
+
+getammob:          %  /esli vidim patroni szadi, to
+right              % /
+right              %/razvorachivaemsya i...
+getammof:          %\
+step               % \ bezim za patronami speredi
+act front          % /
+if N!=3 : next     %/
+goto getammof      %esli patrony ne vzali - delaem eshe shag
+
+
+runaway:           %ubegaem esli vidim robota kotorogo ne mozem ubit'
+right
+act front
+call findforrun
+act back
+call findforrun
+right              %mesta dlya pobega net - pitaemsa spastis' eshe, mojet povezet
+step
+goto seefront
+
+stepfront:         %\
+step               % = ura!!! ubezali!! smotrim chto delat' dalshe
+goto next          %/
+
+% subprograms:
+
+%podprogramma progulki i issledovaniya mesnosti robota
+explore:
+act back
+if N=6 : lattak     %  /esli szadi ili speredi vrag - smotrim, smojem li ubit'
+act front           % /
+if N=6 : rattak     %/
+
+if N=3 : getammof   %  /esli vidim patroni - letim za nimi
+act back            % /
+if N=3 : getammob   %/
+
+IF E>12 : return    %\
+IF N=4 : rechargeb  % \esli malo energii i mi vidim reaktor
+act front           % /to bejim k nemu
+IF N=4 : rechargef  %/
+return:
+ret                 %konec podprogrammi
+
+%podprogramma poiska blizaisego mesta dlya  pobega
+findforrun:
+IF N=3 : stepfront  %\ esli vidim pustoe mesto ili
+IF N=0 : stepfront  %/ yaschik s patronami, to idem vpered
+ret
+
+%pseudopodprograma dlya zaryadki robota energiei
+rechargeb:          %  /esli reaktor szadi to...
+right               % /
+right               %/razvorachivaemsa...
+rechargef:          %reaktor speredi
+if D=1 : stayncharge
+step                %  /podhodim v plotnuu
+act front           % /k reaktoru
+goto rechargef      %/
+stayncharge:
+right
+right               %stanovimsa spinoy k reaktoru
+morechrg:
+IF E!=13 : morechrg %zaryazaemsa, poka ne zaryadimsa...
+step                %  /othodim na bezopasnoe rasstoyanie
+step                % /
+step                %/
+goto next
+
+END

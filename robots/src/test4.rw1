@@ -1,0 +1,160 @@
+Robot "TEST Robot"
+
+AUTHOR "SANYA"
+% test
+ % test
+  % test
+
+ @my100 = 100
+ +rw1_std.rwi
+
+  COLOR FFC0C0 % test
+  IMAGE F F F F F F F F
+  IMAGE F E E E E E E F
+  IMAGE F 0 F 0 F 0 F F
+  IMAGE F 0 F 0 F 0 F F
+  IMAGE F 0 0 0 0 0 F F
+  IMAGE F E E E E E E F
+  IMAGE F D D D D D D F
+  IMAGE F C C C C C C F
+
+  FRONT EYE
+  LEFT  GUN
+
+% START:
+main()
+{
+  DEF ARA[10]
+  DEF ARR[10] = {0,'0',1, L1, L2, #12, 0x12}
+  DEF ST1[10] = 'Shaba \x10'
+  DEF ST2[10] = "Shaba \x10"
+  nop;say "nop"
+  for(b=0;b<10;b++){shoot(0);shoot(1);}
+  if(a==0){say "a==0"}
+  a1 = #1
+  a2 = #12
+  a3 = #123
+  a4 = #1234
+  a5 = #12345
+  a6 = #FFF0
+  b1 = 0x1
+  b2 = 0x12
+  b3 = 0x123
+  b4 = 0x1234
+  b5 = 0x12345
+  b6 = 0xFFF0
+  shoot(1);
+  shoot(x,y);
+  shoot(a+2,r,a3+a2*a1);
+  SAY "A=&A ?"
+  color 2
+  pixel(x,y)
+  fill 10 5
+  select 1 2
+  set 5
+  A = 2
+  SAY "A=&arr[3] aa=&ARR[A] !"
+  ACT @LEFT; IF N!=6 : L1
+     CALL SHOOT;GOTO START
+     bb = a+b?1:100-t
+     A = K%@my100
+     B = K%3 % comment
+     C = K%3 // comment
+  L1: (N!=5); IFY L L2
+     CALL SHOOT;GOTO START
+  L2: (N!=3); IFY L L3
+     STEP;GOTO START
+  L3:
+
+   a=m&k % AND (побитное и)
+   a=m|k % OR (побитное или)
+   a=m^k % XOR (побитное исключающее или)
+   a=~m
+  (D==1); IFY L L4
+  (N==10); IFY L LL
+  (N==1); IFY L LL
+  AA = @MIN(10,2)+100
+  BB = @MAX(10,@MIN(20,30))+100
+  LL: STEP; GOTO START
+  L4:
+     (N==@LEFT); IFY L LLL
+     (N==1); IFY L LLL
+     ACT  0
+  (N==0); IFY L LL
+LLL:
+
++test4.rwi
+
+  (R>500); IFY L L5
+     RIGHT
+     GOTO START
+  L5:
+     LEFT
+     GOTO START
+
+}
+
+shoot() // A,B,C are arguments
+{
+  if(M==0) goto LR
+  SAY "Banzai A=&A B=&B C=&C !"
+  RIGHT
+  while(M==0)
+  {
+     say "&M "
+     continue
+     a = 2+c/10
+     break
+     b = 1-c/10
+  }
+  ACT 3
+  ACT(3)
+  SEND(A,B)
+  do
+  {
+    say "yes"
+    continue
+    break
+  }while(a==b)
+  LEFT
+  for(a=0,a<10,a++)
+  {
+    say "yes FOR"
+    continue
+    break
+    if(a==1)
+    {
+       break
+    }
+    say "1"
+    if(b==2)
+    {
+       say "??"
+    }
+    else
+    {
+gog:       continue
+    }
+    if(c==3)
+    {
+       say "333"
+       goto gog
+    }
+    else break
+    if(b==101) say "???"
+    if(b==102) break
+    else continue
+    if(b==103) b=1
+    else
+    {
+       a = shoot-lr
+       continue
+    }
+  }
+  SAY ""
+LR:
+  return a+3;
+}
+
+
+% END

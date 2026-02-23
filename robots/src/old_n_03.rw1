@@ -1,0 +1,131 @@
+ROBOT "Old Nick 03"
+  COLOR A0A0A0
+  FRONT EYE
+  RIGHT EYE
+  LEFT  GUN
+  BACK EYE
+  IMAGE 7 7 B B B B 7 7
+  IMAGE 7 7 B B B B 7 7
+  IMAGE 7 7 7 B B 7 B B
+  IMAGE 0 0 0 7 7 B B B
+  IMAGE 0 0 0 7 7 B B B
+  IMAGE 7 7 7 B B 7 B B
+  IMAGE 7 7 B B B B 7 7
+  IMAGE 7 7 B B B B 7 7
+START:
+  def object[11]
+  def R_O[11]
+  object[0]=3
+  object[1]=0
+  object[2]=1
+  object[3]=5
+  object[4]=4
+  object[10]=2
+  object[5]=6
+  object[6]=7
+  R_O[0]=0
+  R_O[1]=1
+  R_O[2]=1
+  R_O[3]=0
+  R_O[4]=1
+  R_O[5]=1
+  R_O[6]=1
+  R_O[10]=1
+  goto start1
+m6:
+  act back
+  if object[N]>=6:enemy_back
+  right
+  if R_O[N]>=D:m1
+s0:
+  right  
+s1:
+  step
+start1:
+  act right
+  if object[N]>=6:enemy_right
+  if N==3:s0
+  act back
+  if object[N]>=6:enemy_back
+m1:
+  ACT FRONT   
+  if object[N]>=6:enemy_front
+  if R_O[N]<D:s1  
+  if R>500:rot_l
+  right
+  act front
+  if object[N]>=6:enemy_front
+  if R_O[N]>=D:m6
+  act back
+  if object[N]>=6:enemy_back
+  if N!=3:s1
+  right
+  goto s0
+rot_l:
+  left
+m7:
+  act front
+  if object[N]>=6:enemy_front
+  if R_O[N]<D:m8
+  act back
+  if object[N]>=6:enemy_back
+  left
+  if R_O[N]>=D:m1
+  left
+  goto s1
+m8:
+  act back
+  if object[N]<6:s1
+enemy_back:
+  left
+last_stand_b:
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:m1
+b4:
+  spy
+  if object[N]>=6:last_stand_b
+  if N==0:b4
+  left
+  goto m1
+enemy_right:
+  right
+enemy_front:
+  right
+last_stand_f:
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  act left
+  if m==0:m1
+f4:
+  spy
+  if object[N]>=6:last_stand_f
+  if N==0:f4
+  left
+  goto m1
+END

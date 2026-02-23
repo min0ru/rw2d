@@ -1,0 +1,34 @@
+name: Build and Test
+
+on:
+  push:
+    branches: ["port/cross-platform", "port/**"]
+  pull_request:
+    branches: ["port/cross-platform"]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y build-essential cmake clang clang-format clang-tidy libsdl2-dev mingw-w64
+
+      - name: Build
+        run: cmake -B build && cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Lint (porting files only)
+        run: make lint
+
+      - name: Format check (porting files only)
+        run: make format && git diff --exit-code
+
+      - name: Cross-compile for Windows (MinGW-w64)
+        run: make cross
