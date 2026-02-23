@@ -92,6 +92,24 @@ foreach(src ${_rw1_sources})
     endif()
 endforeach()
 
+# Smoke compile tests: verify rw1_comp exits 0 for every .rw1 source file.
+# Robots that fail document known compiler bugs (e.g. xep1 hits error 99).
+# New sources added to robots/src/ are picked up automatically after re-running cmake.
+file(GLOB _all_rw1_sources "${CMAKE_SOURCE_DIR}/robots/src/*.rw1")
+foreach(src ${_all_rw1_sources})
+    get_filename_component(robot "${src}" NAME_WE)
+    add_test(NAME smoke_compile_${robot}
+        COMMAND ${CMAKE_COMMAND}
+            -DCOMPILER=$<TARGET_FILE:rw1_comp>
+            -DSOURCE=${src}
+            -DWORKDIR=${CMAKE_BINARY_DIR}
+            -P ${CMAKE_SOURCE_DIR}/cmake/test_smoke_compile.cmake
+    )
+    set_tests_properties(smoke_compile_${robot} PROPERTIES
+        DEPENDS rw1_comp
+    )
+endforeach()
+
 # Smoke test: headless duel — two pre-compiled robots, 500 ticks, must exit 0
 add_test(NAME rw1_arena_headless
     COMMAND rw1_arena_headless
