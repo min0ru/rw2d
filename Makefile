@@ -31,8 +31,8 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 # Cross-compile for 64-bit Windows using MinGW-w64.
-# Produces build-windows/rw1_comp.exe and build-windows/rw1_arena.exe.
-# Requires: sudo apt install mingw-w64
+# Produces build-windows/rw1_comp.exe, build-windows/rw1_arena_headless.exe,
+# and build-windows/rw1_arena_win.exe.
 cross:
 	cmake -B $(CROSS_BUILD_DIR) -DCMAKE_TOOLCHAIN_FILE=$(TOOLCHAIN)
 	cmake --build $(CROSS_BUILD_DIR)
@@ -46,7 +46,7 @@ clean-cross:
 WINE64 ?= /usr/lib/wine/wine64
 test-wine: cross
 	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_comp.exe || true
-	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena.exe \
+	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena_headless.exe \
 		robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50
 	WINEDEBUG=-all $(WINE64) $(CROSS_BUILD_DIR)/rw1_arena_win.exe \
 		robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 &

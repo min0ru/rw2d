@@ -13,14 +13,14 @@ add_executable(rw1_comp
 target_include_directories(rw1_comp PRIVATE ${CMAKE_SOURCE_DIR})
 
 # Headless arena: game logic + no-op platform stubs
-add_executable(rw1_arena
+add_executable(rw1_arena_headless
     rw1_headless.c
     rw1_duel.c
     robotwar.c
     my_text.c
 )
-target_include_directories(rw1_arena PRIVATE ${CMAKE_SOURCE_DIR})
-target_link_libraries(rw1_arena m)
+target_include_directories(rw1_arena_headless PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(rw1_arena_headless m)
 
 # Windows GDI arena: original Win32 frontend cross-compiled with MinGW-w64.
 # Embeds tile bitmaps via windres and links against GDI32/User32.
@@ -97,7 +97,7 @@ endforeach()
 
 # Smoke test: headless duel — two pre-compiled robots, 500 ticks, must exit 0
 add_test(NAME rw1_arena_headless
-    COMMAND rw1_arena
+    COMMAND rw1_arena_headless
         ${ROBOTS_COMPILED}/nsimple.rw0
         ${ROBOTS_COMPILED}/nsimple.rw0
         -t500

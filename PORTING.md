@@ -49,7 +49,7 @@ make lint     # must produce zero warnings on PORTING_FILES
   exit code is 0. CTest alone is not sufficient — a binary can segfault after "passing"
   a CTest if the test's assertions are too weak:
   ```sh
-  ./build/rw1_arena robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50        # must exit 0
+  ./build/rw1_arena_headless robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50        # must exit 0
   env SDL_VIDEODRIVER=offscreen ./build/rw1_arena_sdl robots/compiled/nsimple.rw0 robots/compiled/nsimple.rw0 -t50  # must exit 0
   ```
 - Check every **Completion Criteria** bullet explicitly — do not guess.
@@ -335,7 +335,7 @@ are no longer needed.
 
 **Completion Criteria:**
 - `cmake -B build-windows -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake && cmake --build build-windows` succeeds
-- `build-windows/rw1_comp.exe` and `build-windows/rw1_arena.exe` exist as valid PE binaries (`file` command shows "PE32+")
+- `build-windows/rw1_comp.exe` and `build-windows/rw1_arena_headless.exe` exist as valid PE binaries (`file` command shows "PE32+")
 - `make build` (Linux native) still succeeds — SDL2 still builds for native target
 - `make test` still passes all tests
 - `clean.bat`, `make.bat`, `run.bat`, `run1.run` are gone from the repository

@@ -48,7 +48,7 @@ Install MinGW-w64 (Debian/Ubuntu):
 sudo apt install mingw-w64
 ```
 
-Build Windows binaries (`rw1_comp.exe`, `rw1_arena.exe`):
+Build Windows binaries (`rw1_comp.exe`, `rw1_arena_headless.exe`, `rw1_arena_win.exe`):
 
 ```sh
 make cross
@@ -59,7 +59,7 @@ Output is placed in `build-windows/`. Three binaries are produced:
 | Binary | Description |
 |---|---|
 | `rw1_comp.exe` | Robot source compiler (`.rw1` → `.rw0`) |
-| `rw1_arena.exe` | Headless arena — console only, no window |
+| `rw1_arena_headless.exe` | Headless arena — console only, no window |
 | `rw1_arena_win.exe` | **Windowed arena** — original Win32/GDI frontend |
 
 The SDL2 rendering backend (`rw1_arena_sdl.exe`) is omitted from the
