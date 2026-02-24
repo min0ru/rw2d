@@ -53,6 +53,14 @@ if(SDL2_FOUND AND NOT CMAKE_CROSSCOMPILING)
     )
     target_include_directories(rw1_arena_sdl PRIVATE ${CMAKE_SOURCE_DIR} ${SDL2_INCLUDE_DIRS})
     target_link_libraries(rw1_arena_sdl ${SDL2_LIBRARIES} m)
+    # Copy resources/ next to the built binary so it can be run from any
+    # working directory (CLion, IDEs, or direct invocation from the build dir).
+    add_custom_command(TARGET rw1_arena_sdl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/resources
+            $<TARGET_FILE_DIR:rw1_arena_sdl>/resources
+        COMMENT "Copying resources/ to build output directory"
+    )
 else()
     message(STATUS "SDL2 not found or cross-compiling — skipping rw1_arena_sdl target")
 endif()

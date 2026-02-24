@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 /* --- Constants ---------------------------------------------------------- */
@@ -65,7 +66,7 @@ static SDL_Texture *g_framebuffer = NULL; /* persistent backing texture (like a 
 static SDL_Texture *g_tiles[TILE_COUNT];  /* index = TILE_xxx constant */
 static SDL_Texture *g_sprites[MAX_SPRITES];
 static int g_sprite_count = 0;
-static char g_res_dir[512] = "resources"; /* path to resources/ */
+static char g_res_dir[512] = "resources"; /* path to resources/ — set in sdl_init() */
 
 /* --- Internal helpers --------------------------------------------------- */
 
@@ -146,6 +147,23 @@ static int sdl_init(void) {
     SDL_SetRenderTarget(g_renderer, g_framebuffer);
     SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
     SDL_RenderClear(g_renderer);
+
+    /* Locate the resources/ directory.
+     * Try, in order:
+     *   1. <exe_dir>/resources/  — works when binary is run from any working dir
+     *      (CLion cmake-build-debug/, installed prefix, etc.)
+     *   2. resources/             — fallback for running from the project root
+     * SDL_GetBasePath() returns the directory containing the executable. */
+    char *base = SDL_GetBasePath();
+    if (base) {
+        char candidate[600];
+        snprintf(candidate, sizeof(candidate), "%sresources", base);
+        SDL_free(base);
+        struct stat st;
+        if (stat(candidate, &st) == 0 && S_ISDIR(st.st_mode))
+            snprintf(g_res_dir, sizeof(g_res_dir), "%s", candidate);
+        /* else: keep default "resources" (relative to working dir) */
+    }
 
     /* Load tile textures */
     for (int i = 1; i < TILE_COUNT; i++)
